@@ -36,8 +36,6 @@ Kode is an open source compiled programming language created by Ecocee. It combi
 
 - Home: https://ecocee.in
 - Kode: https://ecocee.in/kode
-- Dotpaper: https://ecocee.in/dotpaper
-- Mero: https://ecocee.in/mero
 - Solutions: https://ecocee.in/solutions
 - Technology: https://ecocee.in/technology
 - About: https://ecocee.in/about

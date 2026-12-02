@@ -9,8 +9,6 @@ const footerGroups = [
   {
     title: "Products",
     links: [
-      { label: "Mero", href: "/mero" },
-      { label: "Dotpaper", href: "/dotpaper" },
       { label: "Kode", href: "/kode" },
     ],
   },

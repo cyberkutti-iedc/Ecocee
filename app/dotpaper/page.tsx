@@ -19,6 +19,11 @@ export const metadata: Metadata = {
     url: "https://ecocee.in/dotpaper",
     images: [{ url: "https://ecocee.in/og-banner.webp", width: 1200, height: 630 }],
   },
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: { index: false, follow: false },
+  },
 };
 
 /**

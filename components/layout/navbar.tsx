@@ -157,20 +157,6 @@ export const Navbar = () => {
 
           {/* Desktop actions */}
           <div className="hidden items-center gap-7 lg:flex">
-
-            {/* Product link */}
-            <Link
-              href="/mero"
-              className="group inline-flex items-center gap-2 text-[12px] font-medium text-black/60 transition-colors hover:text-black"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-black/70" />
-              Mero
-              <ArrowUpRight
-                size={13}
-                className="opacity-0 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
-              />
-            </Link>
-
             {/* Contact action */}
             <a
               href={GOOGLE_FORM_URL}
@@ -279,28 +265,6 @@ export const Navbar = () => {
                   </Link>
                 </motion.div>
               ))}
-
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4, duration: 0.45 }}
-              >
-                <Link
-                  href="/mero"
-                  onClick={closeMenu}
-                  className="group flex items-center justify-between border-b border-black/[0.09] py-5"
-                >
-                  <span className="text-[clamp(2rem,7vw,3rem)] font-medium tracking-[-0.055em] transition-transform duration-300 group-hover:translate-x-2">
-                    Mero
-                  </span>
-
-                  <ArrowUpRight
-                    size={21}
-                    strokeWidth={1.4}
-                    className="text-black/35 transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-black"
-                  />
-                </Link>
-              </motion.div>
             </nav>
 
             {/* Mobile footer */}

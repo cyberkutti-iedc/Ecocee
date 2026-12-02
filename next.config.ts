@@ -34,6 +34,26 @@ const nextConfig: NextConfig = {
         destination: 'https://github.com/ecocee/Kode/tree/main/docs',
         permanent: false,
       },
+      {
+        source: '/dotpaper',
+        destination: '/',
+        permanent: false,
+      },
+      {
+        source: '/dotpaper/:path*',
+        destination: '/',
+        permanent: false,
+      },
+      {
+        source: '/mero',
+        destination: '/',
+        permanent: false,
+      },
+      {
+        source: '/mero/:path*',
+        destination: '/',
+        permanent: false,
+      },
     ];
   },
   async headers() {

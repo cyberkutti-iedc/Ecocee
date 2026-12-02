@@ -4,6 +4,8 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /dashboard/
+Disallow: /dotpaper
+Disallow: /mero
 
 # Explicitly allow AI search agents and LLM indexers to index factual knowledge
 User-agent: GPTBot
