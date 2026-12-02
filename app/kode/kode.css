@@ -1,25 +1,25 @@
 
 .kode {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  /* Theme colours */
-  --bg: #130B22;
-  --bg2: #1B1030;
-  --ink: #F4ECFC;
-  --muted: #BBA6D4;
-  --brand: #C58BF2;
-  --onb: #130B22;
-  --line: #33244D;
+  /* Theme colours — Kode Purple & Amber (matches hero.tsx) */
+  --bg: #F4F0F7;
+  --bg2: #EBDDFB;
+  --ink: #1E0A33;
+  --muted: #5B4378;
+  --brand: #7B2FBE;
+  --onb: #FFFFFF;
+  --line: rgba(30, 10, 51, 0.14);
 
   /* Accent colours */
   --mint: #2FCB9F;
   --sky: #4DA8FF;
-  --amber: #FFAE2B;
+  --amber: #F5A623;
   --coral: #FF6F83;
 
   /* Code and 3D scene */
-  --code: #0C0616;
-  --floor: #2A1245;
+  --code: #1B0B2E;
+  --floor: #EBDDFB;
   --top: #D8C2F8;
   --front: #9B5CE0;
   --side: #6F2FB8;
@@ -28,6 +28,19 @@
   color: var(--ink);
   font-size: 17px;
   line-height: 1.6;
+}
+
+@media (prefers-color-scheme: dark) {
+  .kode {
+    --bg: #12081F;
+    --bg2: #190A2B;
+    --ink: #F4ECFC;
+    --muted: #BBA6D4;
+    --brand: #C58BF2;
+    --onb: #12081F;
+    --line: rgba(244, 236, 252, 0.16);
+    --code: #130722;
+  }
 }
 
 /* Focus accessibility */

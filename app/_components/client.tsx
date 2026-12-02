@@ -108,39 +108,42 @@ export function CodeTabs() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[200px_1fr]">
+    <div className="grid gap-4 lg:grid-cols-[190px_1fr]">
       <div role="tablist" aria-label="Code samples" className="flex gap-2 overflow-x-auto pb-2 scrollbar-none lg:overflow-visible lg:flex-col">
         {TABS.map((x, n) => (
           <button key={x.id} role="tab" aria-selected={i === n} onClick={() => { setI(n); setCopied(false); }}
-            className="shrink-0 rounded-xl px-4 py-3 text-left font-semibold transition-colors"
-            style={i === n ? { background: "var(--brand)", color: "var(--onb)" } : { border: "1px solid var(--line)", color: "var(--brand)" }}>
+            className={`shrink-0 rounded-[3px] px-4 py-2.5 text-left text-sm font-medium transition-colors ${
+              i === n
+                ? "bg-[#1E0A33] text-white dark:bg-[#F4ECFC] dark:text-[#12081F]"
+                : "border border-[#1E0A33]/15 bg-white text-[#5B4378] hover:border-[#7B2FBE] hover:text-[#1E0A33] dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E] dark:text-[#BBA6D4] dark:hover:text-white"
+            }`}>
             {x.id}
           </button>
         ))}
       </div>
-      <div className="overflow-hidden rounded-2xl text-[#F4ECFC] shadow-[0_30px_60px_-30px_rgba(60,20,110,.55)]" style={{ background: "var(--code)" }}>
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-3 text-sm text-[#BBA6D4]">
+      <div className="overflow-hidden rounded-[4px] border border-[#1E0A33]/15 text-[#F4ECFC] dark:border-[#F4ECFC]/15" style={{ background: "var(--code)" }}>
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-3 text-xs text-[#BBA6D4]">
           <div className="flex items-center gap-2">
-            <i className="h-2.5 w-2.5 rounded-full bg-[#FFAE2B]" /><i className="h-2.5 w-2.5 rounded-full bg-[#2FCB9F]" /><i className="h-2.5 w-2.5 rounded-full bg-[#4DA8FF]" />
-            <span className="mono ml-2">{t.file}</span>
+            <span className="h-2 w-2 rounded-full bg-[#F5A623]" />
+            <span className="mono">{t.file}</span>
           </div>
           <button
             type="button"
             onClick={handleCopyCode}
             aria-label={`Copy ${t.file} code`}
-            className="text-xs font-mono rounded px-2.5 py-1 text-[#BBA6D4] hover:text-white transition-colors hover:bg-white/10 border border-white/10"
+            className="rounded-[3px] border border-white/15 px-2.5 py-1 font-mono text-[11px] text-[#D9C8EE] transition-colors hover:border-[#F5A623] hover:text-white"
           >
             {copied ? "Copied" : "Copy"}
           </button>
         </div>
-        <pre role="tabpanel" className="mono min-h-[230px] overflow-x-auto p-5 text-[15px] leading-7"><code>
+        <pre role="tabpanel" className="mono min-h-[220px] overflow-x-auto p-5 text-[14px] leading-7"><code>
           {t.code.split("\n").map((ln, n) => (
             <div key={n} className="flex"><span className="w-8 shrink-0 select-none text-[#7D6A99]">{n + 1}</span><span>
-              {ln.split(TOK).map((p, k) => p.startsWith("//") ? <span key={k} className="text-[#9C88B8]">{p}</span> : p.startsWith('"') ? <span key={k} className="text-[#7FE0C4]">{p}</span> : KW.test(p) ? <span key={k} className="text-[#FFAE2B]">{p}</span> : TYP.test(p) ? <span key={k} className="text-[#C58BF2] font-medium">{p}</span> : p)}
+              {ln.split(TOK).map((p, k) => p.startsWith("//") ? <span key={k} className="text-[#9C88B8]">{p}</span> : p.startsWith('"') ? <span key={k} className="text-[#7FE0C4]">{p}</span> : KW.test(p) ? <span key={k} className="text-[#F5A623]">{p}</span> : TYP.test(p) ? <span key={k} className="font-medium text-[#C58BF2]">{p}</span> : p)}
             </span></div>
           ))}
         </code></pre>
-        {t.out && <div className="mono border-t border-white/10 px-5 py-3 text-sm"><span className="text-[#9C88B8]">output  </span><span className="text-[#7FE0C4]">{t.out}</span></div>}
+        {t.out && <div className="mono border-t border-white/10 px-5 py-3 text-xs"><span className="text-[#9C88B8]">output  </span><span className="text-[#7FE0C4]">{t.out}</span></div>}
       </div>
     </div>
   );
@@ -158,13 +161,13 @@ export function Copy({ text }: { text: string }) {
   };
 
   return (
-    <div className="mono flex items-center justify-between gap-4 rounded-xl px-5 py-4 text-[15px] text-[#F4ECFC]" style={{ background: "var(--code)" }}>
-      <code className="overflow-x-auto whitespace-nowrap"><span className="text-[#FFAE2B]">$ </span>{text}</code>
+    <div className="mono flex items-center justify-between gap-4 rounded-[3px] border border-white/15 px-4 py-3 text-[13.5px] text-[#F4ECFC]" style={{ background: "var(--code)" }}>
+      <code className="overflow-x-auto whitespace-nowrap"><span className="text-[#F5A623]">$ </span>{text}</code>
       <button
         type="button"
         onClick={handleCopy}
         aria-label={`Copy command: ${text}`}
-        className="shrink-0 rounded-lg border border-white/30 px-3 py-1 text-sm hover:bg-white/10"
+        className="shrink-0 rounded-[3px] border border-white/20 px-3 py-1 text-xs font-medium text-[#D9C8EE] transition-colors hover:border-[#F5A623] hover:text-white"
       >
         {ok ? "Copied" : "Copy"}
       </button>

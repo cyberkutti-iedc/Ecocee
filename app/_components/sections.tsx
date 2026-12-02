@@ -1,19 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import type { ReactNode } from "react";
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
 import { Figtree, JetBrains_Mono } from "next/font/google";
 import { CodeTabs, Copy } from "./client";
-import Link from "next/link";
 import { trackGithubClick } from "@/lib/analytics";
 
 /**
- * Kode landing page, everything below the hero.
- * Same system as hero.tsx: Android Developers layout, Google Labs shapes.
- * No SVG, no icons, no emoji, no scroll-reveal. Shapes are plain CSS.
- * ./art is no longer needed. ./client still provides CodeTabs and Copy.
- *
- * Anchors used by the hero: #why, #code, #footprint (Speed), #agents.
+ * Kode landing page sections below hero.tsx.
+ * Full-width editorial sections in simple, clear English,
+ * unified with hero.tsx's architectural Swiss-grid style and Kode's purple & amber palette.
  */
 
 const sans = Figtree({ subsets: ["latin"], display: "swap" });
@@ -21,517 +18,471 @@ const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap" });
 
 const GH = "https://github.com/ecocee/Kode";
 const DOC = `${GH}/blob/main/docs`;
-const ECOCEE_LOGO = "/logo.png"; // swap for the Ecocee logo file when you have one
 
-const wrap = "mx-auto max-w-[1320px] px-6 lg:px-10";
-const h2 =
-  "text-[clamp(2.5rem,5vw,4.25rem)] font-medium leading-[1.04] tracking-[-0.035em]";
-const lead = "mt-5 max-w-2xl text-xl leading-relaxed text-[#3B2459] dark:text-[#D9C8EE]";
+const wrap = "mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10";
+const h2 = "text-[clamp(1.9rem,3.6vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.03em]";
+const lead = "mt-4 max-w-2xl text-base leading-relaxed text-[#5B4378] dark:text-[#BBA6D4] sm:text-[17px]";
 const muted = "text-[#5B4378] dark:text-[#BBA6D4]";
+const eyebrow = `${mono.className} block text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#F5A623]`;
 const link =
-  "underline decoration-2 underline-offset-4 decoration-[#7B2FBE]/50 hover:decoration-[#7B2FBE] dark:decoration-[#C58BF2]/50 dark:hover:decoration-[#C58BF2]";
+  "font-medium underline decoration-[#7B2FBE]/50 decoration-1 underline-offset-4 transition-colors hover:text-[#7B2FBE] dark:decoration-[#C58BF2]/50 dark:hover:text-[#C58BF2]";
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7B2FBE] dark:focus-visible:outline-[#C58BF2]";
-const pillDark = `rounded-full bg-[#1E0A33] px-8 py-4 text-lg font-medium text-white transition-colors hover:bg-[#3A1C66] dark:bg-[#F4ECFC] dark:text-[#12081F] dark:hover:bg-white ${focus}`;
-const pillLine = `rounded-full border border-[#1E0A33]/30 px-8 py-[15px] text-lg font-medium text-[#1E0A33] transition-colors hover:bg-[#1E0A33]/8 dark:border-[#F4ECFC]/35 dark:text-[#F4ECFC] dark:hover:bg-[#F4ECFC]/10 ${focus}`;
-
-const M = ({ children }: { children: ReactNode }) => (
-  <code
-    className={`${mono.className} rounded-md bg-[#1E0A33]/8 px-1.5 py-0.5 text-[.9em] dark:bg-[#F4ECFC]/12`}
-  >
-    {children}
-  </code>
-);
+const btnDark = `inline-flex items-center gap-2 rounded-[3px] bg-[#1E0A33] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#3A1C66] dark:bg-[#F4ECFC] dark:text-[#12081F] dark:hover:bg-white ${focus}`;
+const btnLine = `inline-flex items-center gap-2 rounded-[3px] border border-[#1E0A33]/20 px-6 py-[11px] text-sm font-medium transition-colors hover:bg-[#1E0A33]/5 dark:border-[#F4ECFC]/25 dark:hover:bg-white/5 ${focus}`;
 
 function Sec({
   id,
   label,
-  className = "",
+  alt = false,
   children,
 }: {
   id?: string;
   label: string;
-  className?: string;
+  alt?: boolean;
   children: ReactNode;
 }) {
   return (
     <section
       id={id}
       aria-labelledby={label}
-      className={`${sans.className} bg-[#F4F0F7] py-24 text-[#1E0A33] dark:bg-[#12081F] dark:text-[#F4ECFC] lg:py-32 ${className}`}
+      className={`${sans.className} scroll-mt-16 border-b border-[#1E0A33]/10 py-16 text-[#1E0A33] dark:border-[#F4ECFC]/10 dark:text-[#F4ECFC] lg:py-24 ${
+        alt ? "bg-[#F9F6FC] dark:bg-[#160A24]" : "bg-white dark:bg-[#12081F]"
+      }`}
     >
-      {children}
+      <div className={wrap}>{children}</div>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Why Kode: dynamic editorial composition                             */
+/* 1. Why Kode                                                         */
 /* ------------------------------------------------------------------ */
 
 export function Why() {
+  const pillars = [
+    {
+      title: "Simple to read and write.",
+      body: "Clean syntax with type inference, optionals (?. and ??), pattern matching, and closures. Easy to pick up if you know Python or JavaScript.",
+      accent: "bg-[#7B2FBE]",
+    },
+    {
+      title: "Fast, tiny native files.",
+      body: "Compiles directly to machine code with LLVM. A release build is ~295 KB with no virtual machine, no runtime to install, and no GC pauses.",
+      accent: "bg-[#F5A623]",
+    },
+    {
+      title: "Made for people and AI.",
+      body: "Every compiler error has a clear numeric code (96 codes total), a plain hint, and JSON output so both humans and AI agents can fix issues fast.",
+      accent: "bg-[#5B4BD6]",
+    },
+  ];
+
   return (
     <Sec id="why" label="why-t">
-      <div className={`${wrap} grid gap-14 lg:grid-cols-[0.72fr_1.6fr] lg:gap-20`}>
-        <div className="lg:sticky lg:top-12 lg:self-start">
-          <h2 id="why-t" className={h2}>
-            Why Kode?
-          </h2>
-          <p className={lead}>
-            A compiled language designed for clarity, safety, and minimal resource overhead.
-          </p>
-        </div>
+      <div className="max-w-3xl">
+        <span className={eyebrow}>Why Kode</span>
+        <h2 id="why-t" className={`${h2} mt-3`}>
+          Simple to write.{" "}
+          <span className="text-[#5B4378] dark:text-[#BBA6D4]">Fast to run.</span>
+        </h2>
+        <p className={lead}>
+          Created by Ecocee for cloud backends, command-line tools, and AI-assisted coding.
+        </p>
+      </div>
 
-        <div className="flex flex-col gap-5">
-          {/* Flagship Asymmetric Panel */}
-          <div className="relative overflow-hidden rounded-[2.5rem] bg-[#7B2FBE] p-8 text-white sm:p-10 min-h-[19rem] flex flex-col justify-between">
-            <div className="absolute -right-[15%] -top-[30%] aspect-square w-[55%] rounded-full bg-[#9B57DB]" />
-            <div className="relative z-10">
-              <span className="inline-block rounded-full border border-white/30 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#DCCBF7]">
-                Clarity first
-              </span>
-              <h3 className="mt-4 text-3xl font-medium tracking-tight sm:text-4xl">
-                Clean, readable syntax
-              </h3>
-              <p className="mt-3 max-w-xl text-lg leading-relaxed text-white/90">
-                Type inference where you want it, explicit types where you need them. Variables need no boilerplate, string interpolation stays simple, and blocks use clean braces.
-              </p>
-            </div>
-            <div className={`${mono.className} relative z-10 mt-6 flex flex-wrap items-center gap-3 text-sm text-[#F4ECFC]`}>
-              <span className="rounded-xl bg-[#1B0B2E]/60 px-4 py-2 border border-white/10">name = &quot;Worker&quot;</span>
-              <span className="rounded-xl bg-[#1B0B2E]/60 px-4 py-2 border border-white/10">print(&quot;${'{'}name{'}'}: ready&quot;)</span>
-            </div>
+      <div className="mt-10 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+        {pillars.map((p) => (
+          <div key={p.title} className="p-8">
+            <span className={`block h-1 w-7 ${p.accent}`} />
+            <h3 className="mt-5 text-lg font-semibold tracking-tight">{p.title}</h3>
+            <p className={`mt-2.5 text-[15px] leading-relaxed ${muted}`}>{p.body}</p>
           </div>
-
-          {/* Staggered Paired Editorial Blocks */}
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div className="relative overflow-hidden rounded-[2.5rem] bg-[#F5A623] p-8 text-[#1E0A33] sm:p-10 min-h-[19rem] flex flex-col justify-between">
-              <div className="absolute -right-[18%] -top-[26%] aspect-square w-[62%] rounded-full bg-[#FFC857]" />
-              <div className="relative z-10">
-                <span className="inline-block rounded-full bg-black/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1E0A33]">
-                  Sound design
-                </span>
-                <h3 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
-                  Modern &amp; safe
-                </h3>
-                <p className="mt-3 text-base leading-relaxed text-[#1E0A33]/90 sm:text-lg">
-                  First-class closures, safe optionals with <code className="font-mono text-sm font-bold">?.</code> and <code className="font-mono text-sm font-bold">??</code>, pattern matching with <code className="font-mono text-sm font-bold">is</code> narrowing, and compile-time type verification that catches errors early.
-                </p>
-              </div>
-              <div className="relative z-10 mt-6 text-xs font-semibold uppercase tracking-wider opacity-70">
-                Zero undefined behavior
-              </div>
-            </div>
-
-            <div className="relative overflow-hidden rounded-[2.5rem] bg-[#1B0B2E] p-8 text-[#F4ECFC] sm:p-10 min-h-[19rem] flex flex-col justify-between">
-              <div className="absolute -right-[18%] -top-[26%] aspect-square w-[62%] rounded-full bg-[#5A22A0]" />
-              <div className="relative z-10">
-                <span className="inline-block rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#C58BF2]">
-                  Cloud &amp; Agents
-                </span>
-                <h3 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl text-white">
-                  Small binaries, agent-ready
-                </h3>
-                <p className="mt-3 text-base leading-relaxed text-[#BBA6D4] sm:text-lg">
-                  A hello world builds to ~302 KB stripped with zero VM overhead. Diagnostics output as JSON with error codes and actionable hints so AI agents can write and repair code autonomously.
-                </p>
-              </div>
-              <div className={`${mono.className} relative z-10 mt-6 flex items-center gap-2 text-xs text-[#F5A623]`}>
-                <span>~302 KB stripped</span>
-                <span>•</span>
-                <span>JSON diagnostics</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
     </Sec>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Code samples                                                        */
+/* 2. Code Examples                                                    */
 /* ------------------------------------------------------------------ */
 
 export function Code() {
   return (
-    <Sec id="code" label="code-t">
-      <div className={wrap}>
-        <div className="grid gap-8 lg:grid-cols-[0.72fr_1.6fr] lg:gap-20">
-          <div>
-            <h2 id="code-t" className={h2}>
-              Read it once. Write it twice.
-            </h2>
-            <p className={lead}>
-              The first sample is from the README. More one-idea programs are in{" "}
-              <a className={link} href={`${GH}/tree/main/examples`}>
-                examples/
-              </a>
-              , and the language fits on a{" "}
-              <a className={link} href={`${DOC}/cheatsheet.md`}>
-                one-page cheat sheet
-              </a>
-              .
-            </p>
-          </div>
-
-          <div className="rounded-[2.5rem] bg-[#DCCBF7] p-3 dark:bg-[#3A1C66] sm:p-4">
-            <div className="rounded-[2rem] bg-white p-4 dark:bg-[#1F1034] sm:p-6">
-              <CodeTabs />
-            </div>
-          </div>
+    <Sec id="code" label="code-t" alt>
+      <div className="grid gap-10 lg:grid-cols-[0.75fr_1.5fr] lg:gap-16">
+        <div>
+          <span className={eyebrow}>Code tour</span>
+          <h2 id="code-t" className={`${h2} mt-3`}>
+            See how Kode looks.{" "}
+            <span className="text-[#5B4378] dark:text-[#BBA6D4]">Try real examples.</span>
+          </h2>
+          <p className={lead}>
+            Browse working programs from{" "}
+            <a className={link} href={`${GH}/tree/main/examples`} target="_blank" rel="noopener noreferrer">
+              examples/
+            </a>
+            {" "}or check the{" "}
+            <a className={link} href={`${DOC}/cheatsheet.md`} target="_blank" rel="noopener noreferrer">
+              one-page cheat sheet
+            </a>
+            .
+          </p>
         </div>
+
+        <CodeTabs />
       </div>
     </Sec>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Speed: verified benchmarks, memory, and runtime size split         */
+/* 3. Speed & Full Language Comparison (from benchmarks/report.md)     */
 /* ------------------------------------------------------------------ */
 
 export function Speed() {
   const benchmarks = [
-    { name: "loop_mod", kode: "11 ms", c: "11 ms", go: "29 ms", node: "49 ms", py: "3,026 ms", ratio: "1.01× C" },
-    { name: "mandel", kode: "13 ms", c: "11 ms", go: "13 ms", node: "30 ms", py: "1,155 ms", ratio: "1.16× C" },
-    { name: "collatz", kode: "200 ms", c: "150 ms", go: "228 ms", node: "1,799 ms", py: "14,166 ms", ratio: "1.33× C" },
-    { name: "sieve", kode: "30 ms", c: "12 ms", go: "21 ms", node: "151 ms", py: "2,231 ms", ratio: "2.58× C" },
-    { name: "fib(38)", kode: "4 ms", c: "57 ms", go: "91 ms", node: "194 ms", py: "4,815 ms", ratio: "0.07× C ¹" },
+    { name: "fib(38)", kode: "4 ms", c: "59 ms", go: "145 ms", node: "366 ms", py: "3,115 ms", rss: "1.77 MB" },
+    { name: "loop_mod", kode: "12 ms", c: "12 ms", go: "30 ms", node: "52 ms", py: "4,011 ms", rss: "1.77 MB" },
+    { name: "mandel", kode: "17 ms", c: "13 ms", go: "15 ms", node: "34 ms", py: "1,062 ms", rss: "1.76 MB" },
+    { name: "collatz", kode: "255 ms", c: "221 ms", go: "298 ms", node: "2,249 ms", py: "14,429 ms", rss: "1.76 MB" },
+    { name: "sieve", kode: "30 ms", c: "13 ms", go: "22 ms", node: "334 ms", py: "2,020 ms", rss: "13.7 MB" },
   ];
 
-  const runtimeSizes = [
-    { target: "hello (core runtime only)", size: "~302 KB", raw: "302,032 B stripped" },
-    { target: "plaintext HTTP server", size: "454 KB", raw: "454,328 B stripped" },
-    { target: "TLS server (serve_tls)", size: "2.78 MB", raw: "2,786,472 B stripped" },
-    { target: "PostgreSQL client", size: "2.96 MB", raw: "2,967,752 B stripped" },
+  const highlights = [
+    { stat: "1.01×", label: "vs C (-O2) on tight loops" },
+    { stat: "295 KB", label: "Release binary size (stripped)" },
+    { stat: "1.76 MB", label: "Peak memory (vs Python 14.5 MB, Node 48 MB)" },
+    { stat: "0.01×", label: "StringBuilder vs + text concat" },
   ];
 
   return (
-    <Sec id="footprint" label="speed-t" className="!bg-[#EBDDFB] dark:!bg-[#190A2B]">
-      <div className={`${wrap} space-y-16`}>
-        {/* Header */}
-        <div className="max-w-3xl">
-          <h2 id="speed-t" className={h2}>
-            Measured performance
-          </h2>
-          <p className={lead}>
-            Median wall-clock time measured with hyperfine on Apple silicon (macOS arm64, 10 cores).
-            Kode release vs <M>cc -O2</M>, plain <M>go build</M>, Node, and Python source.
-          </p>
-        </div>
-
-        {/* Benchmarks Grid */}
-        <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
-          {/* Benchmarks Table */}
-          <div className="rounded-[2.5rem] bg-[#1B0B2E] p-6 text-[#F4ECFC] sm:p-8">
-            <h3 className="text-xl font-medium text-white mb-6">Wall Clock (median, lower is better)</h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-[#BBA6D4]">
-                    <th className="pb-3 font-semibold">Program</th>
-                    <th className="pb-3 font-semibold text-[#F5A623]">Kode</th>
-                    <th className="pb-3 font-semibold">C (-O2)</th>
-                    <th className="pb-3 font-semibold">Go</th>
-                    <th className="pb-3 font-semibold">Node</th>
-                    <th className="pb-3 font-semibold">Python</th>
-                  </tr>
-                </thead>
-                <tbody className={`${mono.className} divide-y divide-white/5`}>
-                  {benchmarks.map((b) => (
-                    <tr key={b.name} className="hover:bg-white/[0.02]">
-                      <td className="py-3 font-medium text-white">{b.name}</td>
-                      <td className="py-3 font-bold text-[#F5A623]">{b.kode}</td>
-                      <td className="py-3 text-[#C58BF2]">{b.c}</td>
-                      <td className="py-3 text-white/80">{b.go}</td>
-                      <td className="py-3 text-white/60">{b.node}</td>
-                      <td className="py-3 text-white/40">{b.py}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <p className="mt-6 text-xs leading-relaxed text-[#BBA6D4]">
-              ¹ Optimizer artifact, not a language comparison: Kode's MIR inliner inlines the recursion once before clang sees it (5 <M>bl</M> sites in the Kode binary vs 2 in C).
-            </p>
-            <p className="mt-2 text-xs text-[#BBA6D4]">
-              On tight loops and mandelbrot, Kode performs within 1.01×–1.16× of optimized C.
-            </p>
-          </div>
-
-          {/* Unified Architectural Telemetry Panel */}
-          <div className="rounded-[2.5rem] bg-white p-8 dark:bg-[#1F1034] text-[#1E0A33] dark:text-[#F4ECFC] shadow-sm flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/5">
-                <h3 className="text-xl font-semibold tracking-tight">Modular runtime size</h3>
-                <span className="rounded-full bg-[#7B2FBE]/10 dark:bg-[#C58BF2]/10 px-3 py-1 text-xs font-semibold text-[#7B2FBE] dark:text-[#C58BF2]">
-                  Zero VM
-                </span>
-              </div>
-              <p className={`mt-3 text-sm leading-relaxed ${muted}`}>
-                Plaintext programs link only the core runtime (~302 KB). TLS and PostgreSQL are included only when imported and used.
-              </p>
-              <ul className="mt-5 space-y-3">
-                {runtimeSizes.map((s) => (
-                  <li key={s.target} className="flex items-baseline justify-between border-b border-black/5 dark:border-white/5 pb-2 text-sm">
-                    <span className="font-medium">{s.target}</span>
-                    <span className={`${mono.className} font-semibold text-[#7B2FBE] dark:text-[#C58BF2]`}>{s.size}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="mt-8 pt-6 border-t border-black/10 dark:border-white/10">
-              <h4 className="text-base font-semibold tracking-tight">Lean memory footprint</h4>
-              <p className={`mt-2 text-sm leading-relaxed ${muted}`}>
-                Peak RSS on loop and collatz benchmarks: <strong className="text-[#1E0A33] dark:text-white">1.7 MB</strong> for Kode (comparable to C at 1.7 MB, vs 4.3 MB for Go, 47 MB for Node, and 9 MB for Python).
-              </p>
-              <div className="mt-4 rounded-xl bg-[#F4F0F7] dark:bg-white/[0.04] p-3 text-xs text-[#5B4378] dark:text-[#BBA6D4] flex items-center justify-between">
-                <span>String building:</span>
-                <span className={`${mono.className} font-semibold text-[#7B2FBE] dark:text-[#C58BF2]`}>StringBuilder 2.3 ms vs 188.4 ms (0.01×)</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Sec>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Compiler: real pipeline from source to binary                      */
-/* ------------------------------------------------------------------ */
-
-const STAGES: [string, string, string][] = [
-  ["Lexer", "token stream", "bg-[#DCCBF7] text-[#1E0A33]"],
-  ["Parser", "syntax validation", "bg-[#C9A8F2] text-[#1E0A33]"],
-  ["AST", "abstract syntax tree", "bg-[#B58BEA] text-[#1E0A33]"],
-  ["Type check", "sound type verification", "bg-[#9B57DB] text-white"],
-  ["MIR", "retain/release elimination (KODE_RC_ELIM)", "bg-[#7B2FBE] text-white"],
-  ["LLVM IR", "lowered directly from MIR", "bg-[#6824A8] text-white"],
-  ["Clang", "native object emission", "bg-[#5A22A0] text-white"],
-  ["Linker", "self-contained binary (~302 KB)", "bg-[#2B0F47] text-white"],
-];
-
-export function Compiler() {
-  return (
-    <Sec id="compiler" label="comp-t">
-      <div className={`${wrap} grid items-center gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20`}>
+    <Sec id="footprint" label="speed-t">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h2 id="comp-t" className={h2}>
-            One compiler, written in Rust
+          <span className={eyebrow}>Speed and size</span>
+          <h2 id="speed-t" className={`${h2} mt-3`}>
+            Compare Kode with C, Go, Node, and Python.
           </h2>
-          <p className={lead}>
-            Pipeline: <M>source → lexer → parser → AST → type check → MIR → LLVM IR → clang → object → linker → binary</M>.
-          </p>
-          <p className={`mt-5 max-w-xl text-lg leading-relaxed ${muted}`}>
-            Written in Rust with an LLVM backend and reference-counted memory. Every program compiles to a single self-contained binary containing only the runtime parts it actually uses. Built with version <strong>0.3.6</strong> and runtime <strong>ABI 0006</strong>.
-          </p>
-          <p className={`mt-4 max-w-xl text-sm leading-relaxed ${muted}`}>
-            Run <M>kode mir file.kode</M> to view the MIR, <M>kode doctor</M> to inspect your toolchain and runtime ABI, and <M>kode check --format=json</M> for machine-readable diagnostics.
-          </p>
         </div>
+        <a
+          href={`${GH}/blob/main/benchmarks/report.md`}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackGithubClick("kode")}
+          className={`${mono.className} shrink-0 text-xs uppercase tracking-wider ${link}`}
+        >
+          benchmarks/report.md ↗
+        </a>
+      </div>
 
-        <ol className="space-y-2.5">
-          {STAGES.map(([name, note, tone], i) => (
-            <li
-              key={name}
-              className={`flex w-[82%] items-center gap-4 rounded-full px-5 py-3 sm:w-[75%] ${tone}`}
-              style={{ marginLeft: `${i * 3.5}%` }}
-            >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-black/15 text-xs font-semibold">
-                {i + 1}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-base font-medium leading-tight">{name}</span>
-                {note && <span className="block truncate text-xs opacity-85">{note}</span>}
-              </span>
-            </li>
-          ))}
-        </ol>
+      <p className={lead}>
+        Measured on Apple silicon (10 cores) using hyperfine 2.0.0. Kode runs near C speed and uses a fraction of the memory of Node or Python.
+      </p>
+
+      <div className="mt-8 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+        {highlights.map((h) => (
+          <div key={h.label} className="p-5">
+            <div className={`${mono.className} text-2xl font-semibold tracking-tight text-[#7B2FBE] dark:text-[#F5A623]`}>
+              {h.stat}
+            </div>
+            <p className={`mt-1 text-xs ${muted}`}>{h.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-6 rounded-[4px] border border-[#1E0A33]/15 bg-[#140A20] p-5 text-[#F4ECFC] dark:border-[#F4ECFC]/15 sm:p-7">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-[#BBA6D4]">
+                <th className="pb-3 font-semibold">Program</th>
+                <th className="pb-3 font-semibold text-[#F5A623]">Kode</th>
+                <th className="pb-3 font-semibold">C (-O2)</th>
+                <th className="pb-3 font-semibold">Go</th>
+                <th className="pb-3 font-semibold">Node v24</th>
+                <th className="pb-3 font-semibold">Python 3.14</th>
+                <th className="pb-3 text-right font-semibold">Kode RSS</th>
+              </tr>
+            </thead>
+            <tbody className={`${mono.className} divide-y divide-white/5`}>
+              {benchmarks.map((b) => (
+                <tr key={b.name} className="hover:bg-white/[0.02]">
+                  <td className="py-3 font-medium text-white">{b.name}</td>
+                  <td className="py-3 font-bold text-[#F5A623]">{b.kode}</td>
+                  <td className="py-3 text-[#C58BF2]">{b.c}</td>
+                  <td className="py-3 text-white/80">{b.go}</td>
+                  <td className="py-3 text-white/60">{b.node}</td>
+                  <td className="py-3 text-white/40">{b.py}</td>
+                  <td className="py-3 text-right text-xs text-[#7FE0C4]">{b.rss}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-4 border-t border-white/10 pt-4 text-xs text-[#BBA6D4]">
+          Note: In <code className="font-mono text-[#F5A623]">fib(38)</code>, Kode&apos;s optimizer inlines one recursive step before LLVM; <code className="font-mono text-[#F5A623]">sieve</code> is a known outlier. Full numbers and unoptimized runs are in <code className="font-mono text-[#F5A623]">benchmarks/report.md</code>.
+        </p>
       </div>
     </Sec>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* What is in v0.3.6                                                  */
+/* 4. What Ships Today (v0.3.7 Features from docs/STATUS.md)           */
 /* ------------------------------------------------------------------ */
 
 export function Inside() {
+  const features = [
+    {
+      title: "Core & Data",
+      items: "64-bit int, float, bool, string, bytes; lists [T], maps {string: T}, slicing, sort, StringBuilder, classes with interfaces, enums with payloads, and try / catch / finally.",
+    },
+    {
+      title: "Web, TLS & PostgreSQL",
+      items: "Built-in HTTP/1.1 server, Router, HTTP client, TLS via rustls, and a native PostgreSQL client with SCRAM-SHA-256 and connection pooling (pg.pool).",
+    },
+    {
+      title: "Packages & Cross-Compile",
+      items: "kode.toml, kode.lock, path dependencies, plus prebuilt runtime packs for macOS arm64, Linux x86-64/arm64 (gnu & musl), and Windows x86-64.",
+    },
+  ];
+
   return (
-    <Sec id="inside" label="in-t" className="!bg-[#EBDDFB] dark:!bg-[#190A2B]">
-      <div className={wrap}>
-        <h2 id="in-t" className={h2}>
-          What is in v0.3.6
-        </h2>
-        <p className={lead}>
-          A working native compiler (runtime ABI 0006) and an active standard library.
-          Every program links only the runtime parts it actually uses.
-        </p>
+    <Sec id="inside" label="in-t" alt>
+      <span className={eyebrow}>What is included in v0.3.7</span>
+      <h2 id="in-t" className={`${h2} mt-3`}>
+        Everything built into one tool.
+      </h2>
+      <p className={lead}>
+        No extra web frameworks or database drivers needed. Kode includes the compiler, standard library, formatter, test runner, and language server.
+      </p>
 
-        <div className="mt-14 grid gap-6 lg:grid-cols-3">
-          {/* PostgreSQL Feature Showcase */}
-          <div className="rounded-[2.5rem] bg-[#7B2FBE] p-8 text-white sm:p-10 lg:col-span-2 flex flex-col justify-between">
-            <div>
-              <span className="inline-block rounded-full border border-white/30 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#DCCBF7]">
-                Native Database Driver
-              </span>
-              <h3 className="mt-4 text-3xl font-medium tracking-tight">PostgreSQL, built in</h3>
-              <p className="mt-3 max-w-xl text-lg leading-relaxed opacity-90">
-                A native client in the runtime with SCRAM-SHA-256 authentication, <M>sslmode=prefer</M>,
-                connection pooling (<M>pg.pool</M>), and JSON query results. Speaks plain TCP and connects cleanly with zero external driver dependencies.
-              </p>
-              <div className={`${mono.className} mt-6 flex flex-wrap gap-2 text-sm`}>
-                {["pg.connect", "pg.exec", "pg.query", "pg.close", "pg.pool"].map((x) => (
-                  <span key={x} className="rounded-full border border-white/40 px-4 py-1.5 bg-black/10">
-                    {x}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <p className="mt-6 text-sm opacity-90 border-t border-white/15 pt-4">
-              Worked example:{" "}
-              <a className="underline underline-offset-4 font-medium hover:text-[#FFC857]" href={`${GH}/blob/main/examples/db/postgres.kode`}>
-                examples/db/postgres.kode
-              </a>
-            </p>
+      <div className="mt-10 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 bg-white dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+        {features.map((f) => (
+          <div key={f.title} className="p-8">
+            <h3 className="text-lg font-semibold tracking-tight">{f.title}</h3>
+            <p className={`mt-2.5 text-[14.5px] leading-relaxed ${muted}`}>{f.items}</p>
           </div>
-
-          {/* Memory Lifecycle */}
-          <div className="rounded-[2.5rem] bg-white p-8 dark:bg-[#1F1034] text-[#1E0A33] dark:text-[#F4ECFC] shadow-sm flex flex-col justify-between">
-            <div>
-              <span className="inline-block rounded-full bg-[#7B2FBE]/10 dark:bg-[#C58BF2]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#C58BF2]">
-                Zero GC pauses
-              </span>
-              <h3 className="mt-4 text-2xl font-semibold tracking-tight">Deterministic Memory</h3>
-              <p className={`mt-3 text-base leading-relaxed ${muted}`}>
-                Reference counted with atomic counts, MIR retain/release elimination (<M>KODE_RC_ELIM</M>), and a built-in leak checker (<M>KODE_LEAK_CHECK=1</M>).
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-black/5 dark:border-white/5 text-xs text-[#5B4378] dark:text-[#BBA6D4]">
-              Clean teardown with zero dangling pointers
-            </div>
-          </div>
-
-          {/* Technical Specification Grid */}
-          <div className="rounded-[2.5rem] bg-white p-8 dark:bg-[#1F1034] text-[#1E0A33] dark:text-[#F4ECFC] shadow-sm lg:col-span-3">
-            <h3 className="text-xl font-semibold tracking-tight">Core Language Specifications</h3>
-            <div className="mt-6 grid gap-8 sm:grid-cols-3">
-              <div className="border-t border-black/5 dark:border-white/5 pt-4">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#C58BF2]">
-                  Syntax &amp; Control
-                </span>
-                <p className={`mt-2 text-sm leading-relaxed ${muted}`}>
-                  <M>int</M>, <M>float</M>, <M>bool</M>, <M>string</M>; bitwise <M>&amp; | ^ ~ &lt;&lt; &gt;&gt;</M>; <M>if</M>, <M>while</M>, <M>for</M>, <M>match</M> with payload bindings and <M>is</M> narrowing. Closures and generic functions.
-                </p>
-              </div>
-
-              <div className="border-t border-black/5 dark:border-white/5 pt-4">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#C58BF2]">
-                  Data &amp; Errors
-                </span>
-                <p className={`mt-2 text-sm leading-relaxed ${muted}`}>
-                  Lists <M>[T]</M>, maps <M>{"{string: T}"}</M>, generic classes with methods and defaults, enums with payloads, optionals <M>T?</M> with <M>?.</M>, <M>??</M>, <M>!</M>, and <M>expr catch e {"{ }"}</M>.
-                </p>
-              </div>
-
-              <div className="border-t border-black/5 dark:border-white/5 pt-4">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#C58BF2]">
-                  Concurrency &amp; I/O
-                </span>
-                <p className={`mt-2 text-sm leading-relaxed ${muted}`}>
-                  Tasks with <M>spawn</M> and <M>await</M>, typed <M>Channel&lt;T&gt;</M>, a web server with <M>serve</M>, <M>serve_tls</M> and <M>Router</M>, JSON, an HTTP client, and native files.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Tested & Verified Quality Assurance */}
-          <div className="rounded-[2.5rem] bg-[#1B0B2E] p-8 text-white sm:p-10 lg:col-span-3">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-white/10 pb-6">
-              <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#F5A623]">
-                  Quality Assurance
-                </span>
-                <h3 className="mt-1 text-2xl font-bold tracking-tight">
-                  Tested and verified: 223 passed, 0 failed
-                </h3>
-              </div>
-              <span className={`${mono.className} w-fit rounded-full bg-[#F5A623] px-4 py-1.5 text-xs font-bold text-[#1E0A33]`}>
-                100% Passing
-              </span>
-            </div>
-            <div className={`mt-6 grid gap-6 text-sm leading-relaxed text-[#BBA6D4] sm:grid-cols-3`}>
-              <div>
-                <strong className="block text-white mb-1">Zero Leaks Verified</strong>
-                <M>223 passed, 0 failed</M> under <M>KODE_LEAK_CHECK=1 cargo test --workspace</M>.
-              </div>
-              <div>
-                <strong className="block text-white mb-1">Full CLI Suite</strong>
-                Complete developer toolchain: <M>kode run</M>, <M>build</M>, <M>check --format=json</M>, <M>fmt</M>, <M>test</M>, <M>mir</M>, <M>doc</M>, <M>lsp</M>, <M>doctor</M>, and <M>explain</M>.
-              </div>
-              <div>
-                <strong className="block text-white mb-1">Minimal Footprint</strong>
-                Self-contained native output: plaintext programs link only the core runtime (~302 KB stripped).
-              </div>
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
     </Sec>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Agents                                                              */
+/* 5. Works With AI Tools                                              */
 /* ------------------------------------------------------------------ */
 
 export function Agents() {
   const lines = [
     "kode check service.kode --format=json",
     "kode explain E0201",
-    "kode test",
+    "kode doctor",
     "kode build service.kode --release",
   ];
   return (
     <Sec id="agents" label="ag-t">
-      <div className={`${wrap} grid items-center gap-14 lg:grid-cols-2 lg:gap-20`}>
+      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
         <div>
-          <h2 id="ag-t" className={h2}>
-            Built for the age of agents
+          <span className={eyebrow}>Works with AI tools</span>
+          <h2 id="ag-t" className={`${h2} mt-3`}>
+            Clear errors for humans and AI agents.
           </h2>
           <p className={lead}>
-            Errors carry codes and hints, diagnostics come out as JSON, and a language server runs on stdio. An
-            agent can write Kode and fix it from the compiler output.
+            JSON error output, 96 documented error codes with hints, and a built-in LSP server (<code className="font-mono text-sm">kode lsp</code>) let AI coding tools inspect and fix code on their own.
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <a href={`${GH}/blob/main/AGENTS.md`} className={pillDark}>
-              Read AGENTS.md
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a
+              href={`${GH}/blob/main/AGENTS.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackGithubClick("kode")}
+              className={btnDark}
+            >
+              <span>Read AGENTS.md</span>
+              <span aria-hidden="true">›</span>
             </a>
-            <a href={`${GH}/tree/main/docs`} className={pillLine}>
-              See the docs
+            <a
+              href={`${GH}/tree/main/docs`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackGithubClick("kode")}
+              className={btnLine}
+            >
+              <span>Read the docs</span>
+              <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
 
-        <div className="rounded-[2.5rem] bg-[#DCCBF7] p-3 dark:bg-[#3A1C66] sm:p-4">
-          <div
-            className={`${mono.className} rounded-[2rem] bg-[#1B0B2E] p-6 text-[14px] leading-8 text-[#F4ECFC] sm:p-8 sm:text-[15px]`}
-            role="img"
-            aria-label="Commands an agent can run: check with JSON output, explain an error code, test, and build"
-          >
-            {lines.map((l) => (
-              <div key={l} className="overflow-x-auto whitespace-nowrap">
-                <span className="text-[#F5A623]">$ </span>
-                {l}
-              </div>
-            ))}
-            <span
-              aria-hidden="true"
-              className="mt-1 inline-block h-5 w-2.5 bg-[#F5A623] motion-safe:animate-pulse"
-            />
+        <div
+          className={`${mono.className} rounded-[4px] border border-[#1E0A33]/15 bg-[#140A20] p-6 text-[13.5px] leading-8 text-[#F4ECFC] dark:border-[#F4ECFC]/15 sm:p-8`}
+          role="img"
+          aria-label="Commands an agent can run: check with JSON output, explain an error code, run doctor, and build"
+        >
+          {lines.map((l) => (
+            <div key={l} className="overflow-x-auto whitespace-nowrap">
+              <span className="text-[#F5A623]">$ </span>
+              {l}
+            </div>
+          ))}
+          <span
+            aria-hidden="true"
+            className="mt-1 inline-block h-4 w-2 bg-[#F5A623] motion-safe:animate-pulse"
+          />
+        </div>
+      </div>
+    </Sec>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Install, Setup & How to Use (macOS, Linux, Windows)              */
+/* ------------------------------------------------------------------ */
+
+type Platform = "mac" | "linux" | "windows";
+
+const PLATFORMS: Record<
+  Platform,
+  {
+    label: string;
+    note: string;
+    installCmd: string;
+    prereqTitle: string;
+    prereqCmd: string;
+    prereqDesc: string;
+  }
+> = {
+  mac: {
+    label: "macOS",
+    note: "Prebuilt binary for Apple Silicon (arm64). Intel Macs can build from source.",
+    installCmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/install.sh | sh",
+    prereqTitle: "C compiler & linker",
+    prereqCmd: "xcode-select --install && kode doctor",
+    prereqDesc: "Installs clang and cc needed to link native binaries, then checks your setup.",
+  },
+  linux: {
+    label: "Linux",
+    note: "Prebuilt .tar.gz and .deb for x86-64. ARM64 builds from source.",
+    installCmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/install.sh | sh",
+    prereqTitle: "Clang 15+ or GCC",
+    prereqCmd: "sudo apt install -y clang && kode doctor",
+    prereqDesc: "Needs clang (15+) or gcc on PATH to link programs. Run kode doctor to verify.",
+  },
+  windows: {
+    label: "Windows (Preview)",
+    note: "PowerShell installer for Windows x86-64. Uses MinGW-w64 (MSVC cl.exe is not supported).",
+    installCmd: "irm https://raw.githubusercontent.com/ecocee/Kode/main/install.ps1 | iex",
+    prereqTitle: "MinGW-w64 gcc",
+    prereqCmd: "winget install BrechtSanders.WinLibs.POSIX.UCRT && kode doctor",
+    prereqDesc: "Add the MinGW-w64 bin folder (gcc.exe) to your PATH, then run kode doctor.",
+  },
+};
+
+export function Start() {
+  const [os, setOs] = useState<Platform>("mac");
+  const current = PLATFORMS[os];
+
+  return (
+    <Sec id="start" label="st-t" alt>
+      <div className="max-w-3xl">
+        <span className={eyebrow}>Install and setup</span>
+        <h2 id="st-t" className={`${h2} mt-3`}>
+          How to install, set up, and run Kode.
+        </h2>
+        <p className={lead}>
+          Choose your operating system below. Every release download is verified with <code className="font-mono text-sm">SHA256SUMS.txt</code> and installs to your user folder with no admin rights required.
+        </p>
+      </div>
+
+      {/* OS Tabs */}
+      <div role="tablist" aria-label="Operating system install instructions" className="mt-8 flex flex-wrap gap-2">
+        {(["mac", "linux", "windows"] as Platform[]).map((key) => {
+          const active = os === key;
+          return (
+            <button
+              key={key}
+              role="tab"
+              aria-selected={active}
+              onClick={() => setOs(key)}
+              className={`rounded-[3px] px-5 py-2.5 text-sm font-medium transition-colors ${
+                active
+                  ? "bg-[#7B2FBE] text-white"
+                  : "border border-[#1E0A33]/15 bg-white text-[#5B4378] hover:border-[#7B2FBE] hover:text-[#1E0A33] dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E] dark:text-[#BBA6D4] dark:hover:text-white"
+              } ${focus}`}
+            >
+              {PLATFORMS[key].label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Setup Steps Grid */}
+      <div
+        role="tabpanel"
+        className="mt-6 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 bg-white dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E] lg:grid-cols-2 lg:divide-x lg:divide-y-0"
+      >
+        <div className="space-y-6 p-7 sm:p-8">
+          <div>
+            <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#F5A623]`}>
+              Step 1 · Install Kode
+            </span>
+            <p className={`mt-1.5 text-sm ${muted}`}>{current.note}</p>
+            <div className="mt-3">
+              <Copy text={current.installCmd} />
+            </div>
+          </div>
+
+          <div>
+            <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#F5A623]`}>
+              Step 2 · {current.prereqTitle}
+            </span>
+            <p className={`mt-1.5 text-sm ${muted}`}>{current.prereqDesc}</p>
+            <div className="mt-3">
+              <Copy text={current.prereqCmd} />
+            </div>
+          </div>
+        </div>
+
+        {/* How to use Kode */}
+        <div className="flex flex-col justify-between bg-[#140A20] p-7 text-[#F4ECFC] sm:p-8">
+          <div>
+            <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#F5A623]`}>
+              Step 3 · Write &amp; Run Your First Program
+            </span>
+            <p className="mt-2 text-sm text-[#BBA6D4]">
+              Create a file or a new package, run it in one command, or build a standalone binary:
+            </p>
+            <div className="mt-4 space-y-2.5">
+              <Copy text='printf "print(\"hello world\")\n" > hello.kode' />
+              <Copy text="kode run hello.kode" />
+              <Copy text="kode build hello.kode --release -o hello && ./hello" />
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
+            <a
+              href={`${DOC}/install.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackGithubClick("kode")}
+              className="inline-flex items-center gap-2 rounded-[3px] bg-[#F5A623] px-5 py-2.5 text-sm font-semibold text-[#140A20] transition-colors hover:bg-[#FFC857]"
+            >
+              <span>Full install guide</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              href={`${GH}/releases`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackGithubClick("kode")}
+              className="inline-flex items-center gap-2 rounded-[3px] border border-white/25 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
+            >
+              <span>Download releases</span>
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </div>
       </div>
@@ -540,267 +491,147 @@ export function Agents() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Roadmap & Journey: From v0.0.1 to today and beyond                */
+/* 7. Roadmap                                                          */
 /* ------------------------------------------------------------------ */
 
 export function Roadmap() {
   const journey = [
     {
-      phase: "Genesis",
-      tag: "Shipped",
-      version: "v0.0.1",
-      body: "The initial proof-of-concept: basic lexer, hand-written recursive-descent parser, AST, and compiling trivial expressions directly to machine instructions.",
+      tag: "Done",
+      version: "v0.0.1 — v0.2.0",
+      body: "Core syntax, type checker, mid-level IR, reference counting, tasks, and channels.",
       current: false,
     },
     {
-      phase: "Architecture",
-      tag: "Shipped",
-      version: "v0.1.0",
-      body: "Introduced the Mid-level Intermediate Representation (MIR), type checking, structured functions, loops, and first-class closures.",
-      current: false,
-    },
-    {
-      phase: "Memory & Concurrency",
-      tag: "Shipped",
-      version: "v0.2.0",
-      body: "Reference-counted memory model, leak detection (KODE_LEAK_CHECK=1), lightweight concurrent tasks (spawn/await), and typed channels.",
-      current: false,
-    },
-    {
-      phase: "Current Toolchain",
-      tag: "Current Release",
-      version: "v0.3.6 (ABI 0006)",
-      body: "LLVM/Clang backend, ~302 KB stripped binaries, native PostgreSQL client, HTTP server (serve/serve_tls), CLI suite, and 223 passed tests.",
+      tag: "Current",
+      version: "v0.3.6 — v0.3.7",
+      body: "LLVM native backend, ~295 KB binaries, bytes, try/catch/finally, HTTP/TLS, PostgreSQL, and 96 error codes.",
       current: true,
     },
     {
-      phase: "Runtime Expansion",
       tag: "Next",
-      version: "M9 Track",
-      body: "Cycle-safe memory, byte buffers, full enum payload pattern matching, and generalized asynchronous I/O.",
+      version: "v0.4.0-alpha",
+      body: "Weak references for cycle safety, bundled LLVM 21.1 toolchain, and expanded standard library.",
       current: false,
     },
     {
-      phase: "Horizon",
-      tag: "Planned",
-      version: "v1.0 & Self-Hosting",
-      body: "Branch next/selfhost compiler byte-parity with the Rust compiler; native backend, Windows MSVC target, and formal v1.0 specifications.",
+      tag: "Goal",
+      version: "v1.0",
+      body: "Self-hosting compiler written in Kode, full cross-compilation packs, and stable v1.0 spec.",
       current: false,
     },
   ];
 
   return (
-    <Sec id="roadmap" label="rm-t" className="!bg-[#EBDDFB] dark:!bg-[#190A2B]">
-      <div className={wrap}>
-        <div className="max-w-3xl">
-          <h2 id="rm-t" className={h2}>
-            The journey: From v0.0.1 to today and beyond
-          </h2>
-          <p className={lead}>
-            How an experimental compiler evolved into a native language for cloud backends, and where we are heading next.
-          </p>
-        </div>
+    <Sec id="roadmap" label="rm-t">
+      <span className={eyebrow}>Roadmap</span>
+      <h2 id="rm-t" className={`${h2} mt-3`}>
+        Where Kode is going.
+      </h2>
+      <p className={lead}>
+        Developed in the open by Ecocee — from early prototype to a self-hosting v1.0 release.
+      </p>
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {journey.map((item, idx) => (
-            <div
-              key={item.version}
-              className={`relative flex flex-col justify-between rounded-[2rem] p-7 sm:p-8 transition-shadow ${
-                item.current
-                  ? "bg-[#1B0B2E] text-white shadow-xl ring-2 ring-[#F5A623]"
-                  : "bg-white text-[#1E0A33] dark:bg-[#1F1034] dark:text-[#F4ECFC]"
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 border-b border-black/5 dark:border-white/5 pb-3">
-                  <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#C58BF2]">
-                    <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
-                      item.current ? "bg-[#F5A623] text-[#1E0A33]" : "bg-black/5 dark:bg-white/10"
-                    }`}>
-                      {idx + 1}
-                    </span>
-                    {item.phase}
-                  </span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                      item.current
-                        ? "bg-[#F5A623] text-[#1E0A33] font-semibold"
-                        : "bg-black/5 text-[#5B4378] dark:bg-white/10 dark:text-[#BBA6D4]"
-                    }`}
-                  >
-                    {item.tag}
-                  </span>
-                </div>
-
-                <h3 className="mt-4 text-2xl font-bold tracking-tight">
-                  {item.version}
-                </h3>
-
-                <p
-                  className={`mt-2.5 text-sm leading-relaxed ${
-                    item.current
-                      ? "text-[#F4ECFC]/80"
-                      : "text-[#5B4378] dark:text-[#BBA6D4]"
-                  }`}
-                >
-                  {item.body}
-                </p>
-              </div>
-
-              <div className="mt-6 pt-3 border-t border-black/5 dark:border-white/5 flex items-center justify-between text-xs">
-                <span className="opacity-70">
-                  {item.current ? "Active toolchain" : item.tag === "Shipped" ? "Milestone complete" : "In development"}
-                </span>
-                <span className="font-mono opacity-50">
-                  {item.version.split(" ")[0]}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <p className="mt-12 text-center text-sm text-[#5B4378] dark:text-[#BBA6D4]">
-          Follow specifications, milestones, and development in{" "}
-          <a className={link} href={`${GH}/tree/main/docs`}>
-            github.com/ecocee/Kode/docs
-          </a>
-          .
-        </p>
-      </div>
-    </Sec>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Start                                                               */
-/* ------------------------------------------------------------------ */
-
-export function Start() {
-  return (
-    <Sec id="start" label="st-t">
-      <div className={wrap}>
-        <div className="relative overflow-hidden rounded-[3rem] bg-[#7B2FBE] p-8 text-white sm:p-12 lg:p-16">
+      <div className="mt-10 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+        {journey.map((item) => (
           <div
-            aria-hidden="true"
-            className="absolute -right-[10%] -top-[40%] hidden aspect-square w-[52%] rounded-full bg-[#9B57DB] lg:block"
-          />
-          <div className="relative grid items-center gap-12 lg:grid-cols-[1.2fr_auto]">
+            key={item.version}
+            className={`flex flex-col justify-between p-6 ${
+              item.current
+                ? "bg-[#140A20] text-white"
+                : "bg-white text-[#1E0A33] dark:bg-[#1B0B2E]/60 dark:text-[#F4ECFC]"
+            }`}
+          >
             <div>
-              <h2 id="st-t" className={h2}>
-                Build Kode from source
-              </h2>
-              <p className="mt-5 max-w-xl text-xl leading-relaxed opacity-90">
-                Needs Rust 1.91 or newer and a C compiler. On macOS, run <M>xcode-select --install</M> first.
+              <span
+                className={`${mono.className} inline-block rounded-[3px] px-2 py-0.5 text-[11px] font-semibold ${
+                  item.current
+                    ? "bg-[#F5A623] text-[#140A20]"
+                    : "border border-[#1E0A33]/15 text-[#5B4378] dark:border-white/15 dark:text-[#BBA6D4]"
+                }`}
+              >
+                {item.tag}
+              </span>
+              <h3 className="mt-4 text-lg font-semibold tracking-tight">{item.version}</h3>
+              <p className={`mt-2 text-sm leading-relaxed ${item.current ? "text-[#F4ECFC]/80" : muted}`}>
+                {item.body}
               </p>
-              <div className="mt-8 grid max-w-xl gap-3">
-                {[
-                  "cargo build --workspace",
-                  "cargo test --workspace",
-                  "./target/debug/kode run examples/hello.kode",
-                ].map((c) => (
-                  <Copy key={c} text={c} />
-                ))}
-              </div>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <a
-                  href={GH}
-                  onClick={() => trackGithubClick("kode")}
-                  className="rounded-full bg-white px-8 py-4 text-lg font-medium text-[#7B2FBE] transition-colors hover:bg-[#F4ECFC] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                >
-                  Star on GitHub
-                </a>
-                <a
-                  href={`${GH}/blob/main/CONTRIBUTING.md`}
-                  onClick={() => trackGithubClick("kode")}
-                  className="rounded-full border border-white/70 px-8 py-[15px] text-lg font-medium transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                >
-                  Contribute
-                </a>
-              </div>
-            </div>
-
-            <div className="relative hidden h-[300px] w-[300px] lg:block">
-              <div className="absolute inset-0 rounded-full bg-[#F5A623]" />
-              <Image
-                src="/kode/logo.png"
-                alt="Kode owl mascot"
-                width={300}
-                height={300}
-                className="relative h-[300px] w-[300px] scale-125"
-              />
             </div>
           </div>
-        </div>
+        ))}
       </div>
     </Sec>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* FAQ                                                                 */
+/* 8. FAQ                                                              */
 /* ------------------------------------------------------------------ */
 
 export function KodeFAQ() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
   const faqs = [
     {
-      q: "What is Kode?",
-      a: "Kode is an open source compiled programming language with clean syntax, native performance, and small binaries, built for cloud software, backends, and AI-assisted development.",
+      q: "What is Kode and who develops it?",
+      a: "Kode is a compiled, statically typed programming language developed by Ecocee (Ernakulam, Kerala, India). It pairs easy-to-read syntax with LLVM native speed and ~295 KB binaries.",
     },
     {
-      q: "What license is Kode released under?",
-      a: "Kode is released under the Apache-2.0 open source license.",
+      q: "How do I install Kode on macOS, Linux, or Windows?",
+      a: "On macOS and Linux, run curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/install.sh | sh. On Windows (preview), run irm https://raw.githubusercontent.com/ecocee/Kode/main/install.ps1 | iex in PowerShell and install MinGW-w64 gcc.",
     },
     {
-      q: "How do I build Kode from source?",
-      a: "Clone https://github.com/ecocee/Kode, then run cargo build --workspace to compile, and cargo test --workspace to run tests.",
+      q: "What else do I need to compile Kode programs?",
+      a: "You need a C compiler/linker: xcode-select --install on macOS, clang 15+ or gcc on Linux, or MinGW-w64 gcc on Windows. Run kode doctor anytime to check your setup.",
     },
     {
-      q: "What are the requirements to build Kode?",
-      a: "Building Kode requires Rust 1.91 or newer and a C compiler. On macOS, run xcode-select --install first.",
+      q: "How does Kode compare to Python, Node, Go, or C?",
+      a: "Kode reads cleanly like Python or JS, but compiles to native code like C and Go — running tight loops at ~1.01× of C (-O2) while using ~1.76 MB of memory.",
     },
     {
-      q: "Which operating systems are supported, and is Windows supported?",
-      a: "Kode supports Linux and macOS. Windows support is currently available as a preview.",
-    },
-    {
-      q: "How can I contribute to Kode?",
-      a: "Contributions are welcome on GitHub at https://github.com/ecocee/Kode through bug reports, feature discussions, and pull requests following CONTRIBUTING.md.",
+      q: "What license is Kode under?",
+      a: "Kode is free and open source under the Apache-2.0 license.",
     },
   ];
 
   return (
-    <Sec id="faq" label="faq-heading">
-      <div className={wrap}>
-        <div className="max-w-2xl">
-          <h2 id="faq-heading" className={h2}>
-            Frequently asked questions
-          </h2>
-          <p className={lead}>
-            Key facts about the Kode language, toolchain, and platform support.
-          </p>
-        </div>
-        <div className="mt-12 grid gap-x-12 gap-y-8 md:grid-cols-2">
-          {faqs.map((f) => (
-            <div
-              key={f.q}
-              className="border-t border-[#1E0A33]/15 pt-6 dark:border-[#F4ECFC]/15"
-            >
-              <h3 className="text-xl font-medium tracking-tight text-[#1E0A33] dark:text-[#F4ECFC]">
-                {f.q}
-              </h3>
-              <p className="mt-3 text-base leading-relaxed text-[#5B4378] dark:text-[#BBA6D4]">
-                {f.a}
-              </p>
+    <Sec id="faq" label="faq-heading" alt>
+      <span className={eyebrow}>Common questions</span>
+      <h2 id="faq-heading" className={`${h2} mt-3`}>
+        Frequently asked questions.
+      </h2>
+
+      <div className="mt-8 divide-y divide-[#1E0A33]/10 border-y border-[#1E0A33]/10 dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10">
+        {faqs.map((f, idx) => {
+          const isOpen = openIndex === idx;
+          return (
+            <div key={f.q}>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpenIndex(isOpen ? null : idx)}
+                className={`flex w-full items-center justify-between gap-4 py-5 text-left text-base font-medium transition-colors hover:text-[#7B2FBE] dark:hover:text-[#F5A623] ${focus}`}
+              >
+                <span>{f.q}</span>
+                <span className={`${mono.className} shrink-0 text-lg text-[#5B4378] dark:text-[#BBA6D4]`}>
+                  {isOpen ? "−" : "+"}
+                </span>
+              </button>
+              {isOpen && (
+                <p className={`pb-5 pr-8 text-[15px] leading-relaxed ${muted}`}>
+                  {f.a}
+                </p>
+              )}
             </div>
-          ))}
-        </div>
+          );
+        })}
       </div>
     </Sec>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Footer                                                              */
+/* 9. Footer                                                          */
 /* ------------------------------------------------------------------ */
 
 export function Footer() {
@@ -809,113 +640,98 @@ export function Footer() {
       "Learn Kode",
       [
         ["Documentation", `${GH}/tree/main/docs`],
-        ["Get started", `${GH}/tree/main/docs`],
+        ["Install guide", `${DOC}/install.md`],
         ["Cheat sheet", `${DOC}/cheatsheet.md`],
-        ["Language specification", `${GH}/tree/main/docs/spec`],
         ["Examples", `${GH}/tree/main/examples`],
       ],
     ],
     [
       "Explore",
       [
-        ["What's included", "#inside"],
+        ["Why Kode", "#why"],
         ["Benchmarks", "#footprint"],
-        ["Compiler", "#compiler"],
-        ["AI agents", "#agents"],
-        ["Roadmap", `${DOC}/ROADMAP.md`],
+        ["Install & setup", "#start"],
+        ["Roadmap", "#roadmap"],
       ],
     ],
     [
       "Community",
       [
         ["GitHub repository", GH],
+        ["Releases", `${GH}/releases`],
         ["Discussions", `${GH}/discussions`],
-        ["Report an issue", `${GH}/issues`],
         ["Contributing", `${GH}/blob/main/CONTRIBUTING.md`],
-        ["Security", `${GH}/blob/main/SECURITY.md`],
       ],
     ],
   ];
 
   return (
-    <footer className={`${sans.className} overflow-hidden bg-[#1B0B2E] text-[#F4ECFC]`}>
-      {/* Main footer */}
-      <div className={`${wrap} pt-20 lg:pt-28`}>
-        {/* Brand introduction */}
-        
-
-        {/* Navigation and brand details */}
-        <div className="grid gap-14 py-16 lg:grid-cols-[1.15fr_2fr] lg:gap-20 lg:py-20">
-          {/* Left brand column */}
+    <footer className={`${sans.className} overflow-hidden border-t border-[#1E0A33]/10 bg-[#140A20] text-[#F4ECFC] dark:border-[#F4ECFC]/10`}>
+      <div className={`${wrap} pt-16 lg:pt-20`}>
+        <div className="grid gap-14 py-10 lg:grid-cols-[1.15fr_2fr] lg:gap-20 lg:py-14">
           <div>
-            <Link
-              href="/"
-              aria-label="Kode home"
-              className={`inline-flex items-center gap-3 rounded-lg ${focus}`}
-            >
+            <Link href="/kode" aria-label="Kode home" className={`inline-flex items-center gap-3 ${focus}`}>
               <Image
                 src="/kode/logo.png"
                 alt="Kode logo"
-                width={42}
-                height={42}
-                className="h-[42px] w-[42px] object-contain"
+                width={36}
+                height={36}
+                className="h-9 w-9 object-contain"
               />
-              <span className="text-2xl font-semibold tracking-tight">
-                Kode
-              </span>
+              <span className="text-xl font-semibold tracking-tight text-white">Kode</span>
             </Link>
 
-            <p className="mt-5 max-w-sm text-base leading-relaxed text-[#BBA6D4]">
-              A modern, statically typed programming language combining
-              expressive syntax, native performance and developer tooling.
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#BBA6D4]">
+              A compiled, statically typed programming language developed by{" "}
+              <Link href="/" className="text-[#F5A623] underline underline-offset-4 hover:text-white">
+                Ecocee
+              </Link>
+              . Built for cloud backends and AI agents.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-white/15 px-3.5 py-1.5 text-xs text-[#D9C8EE]">
-                Open source
-              </span>
-              <span className="rounded-full border border-white/15 px-3.5 py-1.5 text-xs text-[#D9C8EE]">
-                Apache-2.0
-              </span>
-              <span className="rounded-full border border-white/15 px-3.5 py-1.5 text-xs text-[#D9C8EE]">
-                v0.3
-              </span>
+            <div className={`${mono.className} mt-6 flex flex-wrap items-center gap-2 text-xs`}>
+              <span className="rounded-[3px] border border-white/15 px-2.5 py-1 text-[#D9C8EE]">Apache-2.0</span>
+              <span className="rounded-[3px] border border-white/15 px-2.5 py-1 text-[#F5A623]">v0.3.7</span>
             </div>
           </div>
 
-          {/* Link columns */}
-          <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-3 sm:gap-x-10">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 sm:gap-x-10">
             {columns.map(([heading, links]) => (
               <nav key={heading} aria-label={heading}>
-                <h3 className="text-sm font-semibold tracking-wide text-white">
-                  {heading}
-                </h3>
-
-                <ul className="mt-6 space-y-4">
+                <h3 className="text-sm font-semibold tracking-wide text-white">{heading}</h3>
+                <ul className="mt-5 space-y-3.5">
                   {links.map(([label, url]) => {
                     const external = url.startsWith("http");
-
                     return (
                       <li key={label}>
-                        <a
-                          href={url}
-                          onClick={() => {
-                            if (url.includes("github.com/ecocee/Kode")) {
-                              trackGithubClick("kode");
-                            }
-                          }}
-                          className={`group inline-flex items-center gap-1.5 text-sm text-[#BBA6D4] transition-colors hover:text-white ${focus}`}
-                        >
-                          <span>{label}</span>
-                          {external && (
+                        {external ? (
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => {
+                              if (url.includes("github.com/ecocee/Kode")) {
+                                trackGithubClick("kode");
+                              }
+                            }}
+                            className={`group inline-flex items-center gap-1.5 text-sm text-[#BBA6D4] transition-colors hover:text-white ${focus}`}
+                          >
+                            <span>{label}</span>
                             <span
                               aria-hidden="true"
                               className="text-[11px] opacity-40 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
                             >
                               ↗
                             </span>
-                          )}
-                        </a>
+                          </a>
+                        ) : (
+                          <Link
+                            href={url}
+                            className={`text-sm text-[#BBA6D4] transition-colors hover:text-white ${focus}`}
+                          >
+                            {label}
+                          </Link>
+                        )}
                       </li>
                     );
                   })}
@@ -925,62 +741,47 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Large typographic signature */}
-        <div className="overflow-hidden border-t border-white/10 pt-8 pb-10">
+        <div className="overflow-hidden border-t border-white/10 pb-8 pt-6">
           <p
             aria-hidden="true"
             className="select-none whitespace-nowrap text-[clamp(5rem,17.5vw,15rem)] font-semibold leading-[0.82] tracking-[-0.09em] text-white/[0.055]"
           >
-            KODE<span className="text-[#F5A623]/30">.</span>
+            KODE<span className="text-[#F5A623]/35">.</span>
           </p>
         </div>
       </div>
 
-      {/* Bottom bar */}
       <div className="border-t border-white/10">
-        <div
-          className={`${wrap} flex flex-col gap-7 py-7 sm:flex-row sm:items-center sm:justify-between`}
-        >
+        <div className={`${wrap} flex flex-col gap-6 py-6 sm:flex-row sm:items-center sm:justify-between`}>
           <div className="flex flex-col gap-1">
-            <p className="text-sm text-[#D9C8EE]">
-              © 2026 Ecocee. All rights reserved.
-            </p>
-            <p className="text-xs text-[#8E78A5]">
-              Kode is released under the Apache-2.0 license.
-            </p>
+            <p className="text-sm text-[#D9C8EE]">© 2026 Ecocee. All rights reserved.</p>
+            <p className="text-xs text-[#8E78A5]">Kode is released under the Apache-2.0 license.</p>
           </div>
 
-          <a
-            href="https://ecocee.in"
-            className={`group inline-flex w-fit items-center gap-3 rounded-xl transition-opacity hover:opacity-80 ${focus}`}
+          <Link
+            href="/"
+            className={`group inline-flex w-fit items-center gap-3 transition-opacity hover:opacity-85 ${focus}`}
           >
             <Image
               src="/logo.png"
               alt="Ecocee"
-              width={38}
-              height={38}
-              className="h-[38px] w-[38px] object-contain"
+              width={36}
+              height={36}
+              className="h-[36px] w-[36px] object-contain"
             />
-
             <span>
-              <span className="block text-xs text-[#8E78A5]">
-                Built by
+              <span className="block text-[11px] uppercase tracking-wider text-[#8E78A5]">
+                Developed by
               </span>
               <span className="block text-sm font-semibold text-white">
                 Ecocee
-                <span className="ml-2 font-normal text-[#BBA6D4]">
-                  · Kerala, India
-                </span>
+                <span className="ml-2 font-normal text-[#BBA6D4]">· Ernakulam, Kerala, India</span>
               </span>
             </span>
-
-            <span
-              aria-hidden="true"
-              className="ml-1 text-sm text-[#BBA6D4] transition-transform group-hover:translate-x-1"
-            >
+            <span aria-hidden="true" className="ml-1 text-sm text-[#BBA6D4] transition-transform group-hover:translate-x-1">
               ↗
             </span>
-          </a>
+          </Link>
         </div>
       </div>
     </footer>
