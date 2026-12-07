@@ -268,10 +268,11 @@ export function Hero() {
               <Image
                 src="/kode/logo.png"
                 alt="Kode"
-                width={28}
-                height={28}
-                className="h-7 w-7 object-contain"
+                width={44}
+                height={44}
+                className="h-11 w-11 rounded-[6px] object-contain"
                 priority
+                unoptimized
               />
               <span className="text-[19px] font-semibold tracking-tight">Kode</span>
             </Link>

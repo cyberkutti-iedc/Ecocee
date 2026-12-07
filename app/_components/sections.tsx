@@ -835,9 +835,10 @@ export function Footer() {
               <Image
                 src="/kode/logo.png"
                 alt="Kode logo"
-                width={36}
-                height={36}
-                className="h-9 w-9 object-contain"
+                width={48}
+                height={48}
+                className="h-12 w-12 rounded-[6px] object-contain"
+                unoptimized
               />
               <span className="text-xl font-semibold tracking-tight text-white">Kode</span>
             </Link>

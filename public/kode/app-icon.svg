@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="kodeAppBody" x1="16" y1="14" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9B57DB" />
+      <stop offset="60%" stop-color="#7B2FBE" />
+      <stop offset="100%" stop-color="#23123A" />
+    </linearGradient>
+    <linearGradient id="kodeAppGold" x1="28" y1="30" x2="36" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE082" />
+      <stop offset="50%" stop-color="#F5A623" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#140A20" />
+  <rect x="1" y="1" width="62" height="62" rx="13" stroke="#23123A" stroke-width="1.5" />
+  <path d="M17 15.5L24.5 20C26.8 19 29 18.4 30.8 18.2L32 14.5L33.4 18.2C35 18.4 37.2 19 39.5 20L47 15.5C48.8 21 49.2 26.8 48.6 32.5C47.8 42.5 41.2 50.5 32 50.5C22.8 50.5 16.2 42.5 15.4 32.5C14.8 26.8 15.2 21 17 15.5Z" fill="url(#kodeAppBody)" stroke="#C58BF2" stroke-width="0.9" />
+  <circle cx="25" cy="29" r="7.6" fill="#F4ECFC" />
+  <circle cx="39" cy="29" r="7.6" fill="#F4ECFC" />
+  <circle cx="25" cy="29" r="4.3" fill="#D97706" />
+  <circle cx="39" cy="29" r="4.3" fill="#D97706" />
+  <circle cx="25" cy="29" r="3.1" fill="#140A20" />
+  <circle cx="39" cy="29" r="3.1" fill="#140A20" />
+  <circle cx="26.4" cy="27.6" r="1.1" fill="#F4ECFC" />
+  <circle cx="40.4" cy="27.6" r="1.1" fill="#F4ECFC" />
+  <path d="M29.4 32C29.4 30.8 34.6 30.8 34.6 32L32 37.2L29.4 32Z" fill="url(#kodeAppGold)" />
+  <rect x="21.5" y="49" width="6.5" height="3.5" rx="1.75" fill="url(#kodeAppGold)" />
+  <rect x="36" y="49" width="6.5" height="3.5" rx="1.75" fill="url(#kodeAppGold)" />
+</svg>
