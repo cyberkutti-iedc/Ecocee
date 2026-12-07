@@ -21,7 +21,8 @@ const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap" });
 
 const GH = "https://github.com/ecocee/Kode";
 const DOCS = `${GH}/tree/main/docs`;
-const INSTALL_CMD = "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/install.sh | sh";
+const INSTALL_CMD = "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh";
+const SETUP_EXE = "https://github.com/ecocee/Kode/releases/latest/download/Kode-Setup.exe";
 
 const NAV = [
   { label: "Why Kode", href: "#why" },
@@ -229,7 +230,7 @@ function ComboStage() {
             </g>
 
             <text x="58" y="-14" fill="#F5A623" fontSize="10" fontFamily="monospace" fontWeight="600">
-              v0.3.7
+              v0.3.10
             </text>
           </g>
         </svg>
@@ -384,7 +385,7 @@ export function Hero() {
       <section className="flex min-h-[calc(100svh-4rem)] flex-col justify-between">
         <div className={`${wrap} w-full pb-12 pt-16 sm:pt-24 lg:pb-14 lg:pt-28`}>
           <h1 className="max-w-[46rem] text-[clamp(2.5rem,5vw,3.75rem)] font-medium leading-[1.08] tracking-[-0.03em]">
-            Write. Compile. Ship.
+            One file in, one native binary out.
           </h1>
 
           {/* Two-tone subhead (/php + /go + /rust) */}
@@ -401,7 +402,7 @@ export function Hero() {
                 onClick={() => trackGithubClick("kode")}
                 className="underline decoration-[#7B2FBE]/50 underline-offset-4 transition-colors hover:text-[#1E0A33] dark:decoration-[#C58BF2]/50 dark:hover:text-white"
               >
-                on GitHub
+                v0.3.10 on GitHub
               </a>
               .
             </span>
@@ -417,12 +418,13 @@ export function Hero() {
                 <span>Get started</span>
                 <span aria-hidden="true">›</span>
               </a>
-              <Link
-                href="#code"
+              <a
+                href={SETUP_EXE}
+                onClick={() => trackGithubClick("kode")}
                 className={`inline-flex w-full items-center justify-center rounded-[3px] border border-[#1E0A33]/20 bg-white px-6 py-[13px] text-[15px] font-medium text-[#1E0A33] transition-colors hover:border-[#7B2FBE] dark:border-[#F4ECFC]/20 dark:bg-[#1B0B2E] dark:text-[#F4ECFC] sm:w-auto ${focus}`}
               >
-                See examples
-              </Link>
+                Download Kode-Setup.exe
+              </a>
             </div>
 
             <div className="hidden items-center justify-between gap-4 rounded-[3px] border border-[#1E0A33]/15 bg-[#FBF8FF] px-4 py-3 dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E] lg:flex">

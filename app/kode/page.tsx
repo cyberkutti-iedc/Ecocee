@@ -53,13 +53,13 @@ const softwareSourceCodeSchema = {
   "@type": "SoftwareSourceCode",
   name: "Kode",
   description: DESC,
-  version: "0.3.7",
+  version: "0.3.10",
   codeRepository: "https://github.com/ecocee/Kode",
-  downloadUrl: "https://github.com/ecocee/Kode/releases/tag/v0.3.6",
+  downloadUrl: "https://github.com/ecocee/Kode/releases/tag/v0.3.10",
   programmingLanguage: "Kode",
   runtimePlatform: "macOS arm64, Linux x86-64, Windows x86-64 (preview)",
   operatingSystem: "macOS, Linux, Windows (preview)",
-  requirements: "Prebuilt binaries via install.sh / install.ps1, or Rust 1.91+ and clang 15+ from source",
+  requirements: "One-line setup via setup.sh / setup.ps1 or Kode-Setup.exe, or Rust 1.91+ and clang 15+ from source",
   license: "https://www.apache.org/licenses/LICENSE-2.0",
   author: {
     "@type": "Organization",
@@ -97,7 +97,7 @@ const faqPageSchema = {
       name: "How do I install Kode?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Install the v0.3.6 release on macOS or Linux with curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/install.sh | sh, or on Windows (preview) with irm https://raw.githubusercontent.com/ecocee/Kode/main/install.ps1 | iex. All downloads are verified against SHA256SUMS.txt.",
+        text: "On macOS or Linux, run curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh. On Windows (preview), run irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex or download Kode-Setup.exe from GitHub Releases. All downloads are verified against SHA256SUMS.txt.",
       },
     },
     {
@@ -121,7 +121,7 @@ const faqPageSchema = {
       name: "Which platforms are supported?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Prebuilt v0.3.6 releases are published for macOS arm64, Linux x86-64 (tar.gz and .deb), and Windows x86-64 (preview). Linux arm64 and macOS Intel can be built from source.",
+        text: "Prebuilt v0.3.10 releases are published for macOS arm64, Linux x86-64 (tar.gz and .deb), and Windows x86-64 (tar.gz preview and Kode-Setup.exe). Linux arm64 and macOS Intel can be built from source.",
       },
     },
     {

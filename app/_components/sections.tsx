@@ -251,7 +251,7 @@ export function Inside() {
 
   return (
     <Sec id="inside" label="in-t" alt>
-      <span className={eyebrow}>What is included in v0.3.7</span>
+      <span className={eyebrow}>What is included in v0.3.10</span>
       <h2 id="in-t" className={`${h2} mt-3`}>
         Everything built into one tool.
       </h2>
@@ -357,29 +357,58 @@ const PLATFORMS: Record<
 > = {
   mac: {
     label: "macOS",
-    note: "Prebuilt binary for Apple Silicon (arm64). Intel Macs can build from source.",
-    installCmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/install.sh | sh",
-    prereqTitle: "C compiler & linker",
-    prereqCmd: "xcode-select --install && kode doctor",
-    prereqDesc: "Installs clang and cc needed to link native binaries, then checks your setup.",
+    note: "Full setup for Apple Silicon (arm64). Installs Kode and checks your C toolchain (compiler-only: install.sh).",
+    installCmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
+    prereqTitle: "Check your setup",
+    prereqCmd: "kode doctor",
+    prereqDesc: "If clang/cc is missing, run xcode-select --install, then verify with kode doctor.",
   },
   linux: {
     label: "Linux",
-    note: "Prebuilt .tar.gz and .deb for x86-64. ARM64 builds from source.",
-    installCmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/install.sh | sh",
-    prereqTitle: "Clang 15+ or GCC",
-    prereqCmd: "sudo apt install -y clang && kode doctor",
-    prereqDesc: "Needs clang (15+) or gcc on PATH to link programs. Run kode doctor to verify.",
+    note: "Full setup for x86-64 (.tar.gz and .deb also available below). ARM64 builds from source.",
+    installCmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
+    prereqTitle: "Check your setup",
+    prereqCmd: "kode doctor",
+    prereqDesc: "Requires clang 15+ or gcc on PATH. Run kode doctor to verify the compiler and linker.",
   },
   windows: {
     label: "Windows (Preview)",
-    note: "PowerShell installer for Windows x86-64. Uses MinGW-w64 (MSVC cl.exe is not supported).",
-    installCmd: "irm https://raw.githubusercontent.com/ecocee/Kode/main/install.ps1 | iex",
-    prereqTitle: "MinGW-w64 gcc",
-    prereqCmd: "winget install BrechtSanders.WinLibs.POSIX.UCRT && kode doctor",
-    prereqDesc: "Add the MinGW-w64 bin folder (gcc.exe) to your PATH, then run kode doctor.",
+    note: "One-line PowerShell setup (installs Kode + LLVM + MinGW-w64), or download Kode-Setup.exe for a guided window.",
+    installCmd: "irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex",
+    prereqTitle: "Or use the GUI installer",
+    prereqCmd: "kode doctor",
+    prereqDesc: "Kode-Setup.exe installs Kode, offers LLVM clang & MinGW-w64 gcc via winget, sets KODE_CLANG/KODE_CC, and runs kode doctor.",
   },
 };
+
+const VERSION = "0.3.10";
+const RELEASE_ASSETS = [
+  {
+    platform: "macOS (Apple Silicon arm64)",
+    file: `kode-v${VERSION}-macos-arm64.tar.gz`,
+    href: `${GH}/releases/download/v${VERSION}/kode-v${VERSION}-macos-arm64.tar.gz`,
+  },
+  {
+    platform: "Linux (x86-64 tarball)",
+    file: `kode-v${VERSION}-linux-x86_64.tar.gz`,
+    href: `${GH}/releases/download/v${VERSION}/kode-v${VERSION}-linux-x86_64.tar.gz`,
+  },
+  {
+    platform: "Linux (Debian / Ubuntu .deb)",
+    file: `kode-v${VERSION}-linux-x86_64.deb`,
+    href: `${GH}/releases/download/v${VERSION}/kode-v${VERSION}-linux-x86_64.deb`,
+  },
+  {
+    platform: "Windows (x86-64 preview archive)",
+    file: `kode-v${VERSION}-windows-x86_64.tar.gz`,
+    href: `${GH}/releases/download/v${VERSION}/kode-v${VERSION}-windows-x86_64.tar.gz`,
+  },
+  {
+    platform: "Windows (Guided Installer)",
+    file: "Kode-Setup.exe",
+    href: `${GH}/releases/latest/download/Kode-Setup.exe`,
+  },
+];
 
 export function Start() {
   const [os, setOs] = useState<Platform>("mac");
@@ -388,12 +417,22 @@ export function Start() {
   return (
     <Sec id="start" label="st-t" alt>
       <div className="max-w-3xl">
-        <span className={eyebrow}>Install and setup</span>
+        <span className={eyebrow}>Install and download · v{VERSION}</span>
         <h2 id="st-t" className={`${h2} mt-3`}>
           How to install, set up, and run Kode.
         </h2>
         <p className={lead}>
-          Choose your operating system below. Every release download is verified with <code className="font-mono text-sm">SHA256SUMS.txt</code> and installs to your user folder with no admin rights required.
+          Choose your operating system below. Every release download is verified against{" "}
+          <a
+            href={`${GH}/releases/download/v${VERSION}/SHA256SUMS.txt`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={link}
+          >
+            SHA256SUMS.txt
+          </a>{" "}
+          (compiler-only scripts: <code className="font-mono text-sm">install.sh</code> /{" "}
+          <code className="font-mono text-sm">install.ps1</code>).
         </p>
       </div>
 
@@ -464,26 +503,62 @@ export function Start() {
 
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
             <a
-              href={`${DOC}/install.md`}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={`${GH}/releases/latest/download/Kode-Setup.exe`}
               onClick={() => trackGithubClick("kode")}
               className="inline-flex items-center gap-2 rounded-[3px] bg-[#F5A623] px-5 py-2.5 text-sm font-semibold text-[#140A20] transition-colors hover:bg-[#FFC857]"
             >
-              <span>Full install guide</span>
-              <span aria-hidden="true">↗</span>
+              <span>Download Kode-Setup.exe</span>
+              <span aria-hidden="true">↓</span>
             </a>
             <a
-              href={`${GH}/releases`}
+              href={`${DOC}/install.md`}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackGithubClick("kode")}
               className="inline-flex items-center gap-2 rounded-[3px] border border-white/25 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
             >
-              <span>Download releases</span>
+              <span>Full install guide</span>
               <span aria-hidden="true">↗</span>
             </a>
           </div>
+        </div>
+      </div>
+
+      {/* Published Assets Table */}
+      <div className="mt-8 border border-[#1E0A33]/10 bg-white dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E0A33]/10 px-6 py-4 dark:border-[#F4ECFC]/10">
+          <h3 className="text-sm font-semibold tracking-tight">
+            Release v{VERSION} Downloads
+          </h3>
+          <a
+            href={`${GH}/releases/download/v${VERSION}/SHA256SUMS.txt`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${mono.className} text-xs ${link}`}
+          >
+            SHA256SUMS.txt ↗
+          </a>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <tbody className="divide-y divide-[#1E0A33]/10 dark:divide-[#F4ECFC]/10">
+              {RELEASE_ASSETS.map((asset) => (
+                <tr key={asset.file} className="hover:bg-[#F9F6FC] dark:hover:bg-white/[0.02]">
+                  <td className="px-6 py-3.5 font-medium">{asset.platform}</td>
+                  <td className={`${mono.className} px-6 py-3.5 text-xs ${muted}`}>{asset.file}</td>
+                  <td className="px-6 py-3.5 text-right">
+                    <a
+                      href={asset.href}
+                      onClick={() => trackGithubClick("kode")}
+                      className={`${mono.className} text-xs font-semibold text-[#7B2FBE] hover:underline dark:text-[#F5A623]`}
+                    >
+                      Download ↓
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </Sec>
@@ -504,8 +579,8 @@ export function Roadmap() {
     },
     {
       tag: "Current",
-      version: "v0.3.6 — v0.3.7",
-      body: "LLVM native backend, ~295 KB binaries, bytes, try/catch/finally, HTTP/TLS, PostgreSQL, and 96 error codes.",
+      version: "v0.3.10",
+      body: "LLVM native backend, ~295 KB binaries, setup.sh/ps1 & Kode-Setup.exe, bytes, try/catch/finally, HTTP/TLS, PostgreSQL, and 96 error codes.",
       current: true,
     },
     {
@@ -578,7 +653,7 @@ export function KodeFAQ() {
     },
     {
       q: "How do I install Kode on macOS, Linux, or Windows?",
-      a: "On macOS and Linux, run curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/install.sh | sh. On Windows (preview), run irm https://raw.githubusercontent.com/ecocee/Kode/main/install.ps1 | iex in PowerShell and install MinGW-w64 gcc.",
+      a: "On macOS and Linux, run curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh. On Windows (preview), run irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex or download Kode-Setup.exe.",
     },
     {
       q: "What else do I need to compile Kode programs?",
@@ -691,7 +766,7 @@ export function Footer() {
 
             <div className={`${mono.className} mt-6 flex flex-wrap items-center gap-2 text-xs`}>
               <span className="rounded-[3px] border border-white/15 px-2.5 py-1 text-[#D9C8EE]">Apache-2.0</span>
-              <span className="rounded-[3px] border border-white/15 px-2.5 py-1 text-[#F5A623]">v0.3.7</span>
+              <span className="rounded-[3px] border border-white/15 px-2.5 py-1 text-[#F5A623]">v0.3.10</span>
             </div>
           </div>
 
