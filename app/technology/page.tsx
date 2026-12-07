@@ -9,6 +9,20 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://ecocee.in/technology",
   },
+  openGraph: {
+    title: "Technology — Ecocee | AI, Software & Product Engineering",
+    description: "Explore Ecocee's technology stack across LLMs, RAG, Next.js, Rust, Kode, ESP32/STM32, and cloud infrastructure.",
+    url: "https://ecocee.in/technology",
+    siteName: "Ecocee",
+    type: "website",
+    images: [{ url: "https://ecocee.in/og-banner.webp", width: 1200, height: 630, alt: "Ecocee Technology Stack" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Technology — Ecocee | AI, Software & Product Engineering",
+    description: "Explore Ecocee's technology stack across AI, software, embedded systems, and cloud infrastructure.",
+    images: ["https://ecocee.in/og-banner.webp"],
+  },
 };
 
 const stacks = [

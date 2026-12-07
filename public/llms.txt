@@ -1,46 +1,46 @@
 # Ecocee
 
-> Ecocee is an engineering and technology company based in Ernakulam, Kerala, India. It builds custom AI agents, private AI infrastructure, embedded and IoT hardware, and publishes Kode, an open source programming language.
+> Ecocee is an AI, software, and embedded systems engineering company based in Ernakulam & Thrissur, Kerala, India. We build custom AI agents, private on-premise AI infrastructure, edge computing, and IoT hardware for businesses across India and globally, and we develop Kode, an open source systems programming language.
 
-Ecocee takes ambitious ideas and engineers them into real systems across three domains:
-1. Intelligence: Custom AI agents, local models, and workflow automation for businesses.
-2. Software & Infrastructure: Private on-premise AI deployments and backend systems.
-3. Connected Hardware: Embedded systems, custom firmware, edge devices, and sensor networks.
-
+Full context: https://ecocee.in/llms-full.txt
 Contact: info@ecocee.in | Website: https://ecocee.in
 
 ---
 
-## Kode: The Programming Language
+## Commercial Services & Client Solutions
 
-Kode is an ahead-of-time compiled, statically typed programming language developed by Ecocee. It combines clean, expressive syntax with LLVM native performance and small native binaries (~295 KB stripped). It is built for cloud backends, systems programming, and AI agents.
+Ecocee partners with SMEs, industrial teams, and enterprises to take ideas from prototype to production across three core domains:
 
-- Version: 0.3.11 (beta, ABI 0006), development target: 0.4.0-alpha
-- Compiler: Written in Rust (`kode-syntax`, `kode-sema`, `kode-mir`, `kode-llvm`, `kode-link`), LLVM backend, reference-counted memory with leak detection
-- Pipeline: `source .kode → kode-syntax → AST → kode-sema → kode-mir → kode-llvm → clang / kode-codegen → kode-link → native executable`
-- Quality: 223 passed, 0 failed (`cargo test --workspace`)
-- License: Apache-2.0
-- Install (macOS/Linux): `curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh`
-- Install (Windows preview): `irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex` or `https://github.com/ecocee/Kode/releases/latest/download/Kode-Setup.exe`
-- Build Requirements: Rust 1.91+ and clang 15+ (plus a C linker driver)
-- Platform Support: Prebuilt releases for macOS arm64, Linux x86-64 (.tar.gz and .deb), and Windows x86-64 (preview). Linux arm64 and macOS Intel build from source.
-- Repository: https://github.com/ecocee/Kode
-- README: https://github.com/ecocee/Kode/blob/main/README.md
-- Documentation: https://github.com/ecocee/Kode/tree/main/docs
-- License file: https://github.com/ecocee/Kode/blob/main/LICENSE
-- Contributing: https://github.com/ecocee/Kode/blob/main/CONTRIBUTING.md
-- Security Policy: https://github.com/ecocee/Kode/blob/main/SECURITY.md
-- Discussions: https://github.com/ecocee/Kode/discussions
+1. **Custom AI Agents & Workflow Automation**: WhatsApp, email, web chat, CRM lead qualification, and internal RAG assistants connected to your live business data.
+   - https://ecocee.in/solutions/ai-automation-business
+2. **Private & On-Premise AI Infrastructure**: Self-hosted LLM and vector-search deployments with zero third-party data leakage for regulated teams.
+   - https://ecocee.in/solutions/private-ai-infrastructure
+3. **IoT, Edge Computing & Embedded Systems**: Custom ESP32/STM32 firmware, FreeRTOS, industrial telemetry pipelines, and real-time edge AI vision/inference.
+   - https://ecocee.in/solutions/iot-companies-kerala
+   - https://ecocee.in/solutions/embedded-systems-kerala
+   - https://ecocee.in/solutions/edge-computing-solutions
+
+- All Solutions: https://ecocee.in/solutions
+- Technology Stack: https://ecocee.in/technology
+- About & Leadership: https://ecocee.in/about
 
 ---
 
-## Key Site Links
+## Kode: Open Source Programming Language
 
-- Home: https://ecocee.in
-- Kode: https://ecocee.in/kode
-- Kode Language Guide: https://ecocee.in/kode/guide
-- Solutions: https://ecocee.in/solutions
-- Technology: https://ecocee.in/technology
-- About: https://ecocee.in/about
-- Privacy Policy: https://ecocee.in/privacy
-- Terms of Use: https://ecocee.in/terms
+Kode is a statically typed, ahead-of-time compiled programming language developed by Ecocee. It compiles through LLVM to a single native binary (~295 KB baseline) with deterministic reference counting, no garbage collector, and structured `--json` compiler diagnostics for coding agents.
+
+- Version: 0.3.11 (beta, Runtime ABI 0006, Apache-2.0)
+- Install (macOS / Linux): `curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh`
+- Install (Windows preview): `irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex` or `https://github.com/ecocee/Kode/releases/latest/download/Kode-Setup.exe`
+- Overview: https://ecocee.in/kode
+- Official Documentation: https://ecocee.in/kode/guide
+- Key Guides:
+  - Getting Started: https://ecocee.in/kode/guide/getting-started
+  - Installation: https://ecocee.in/kode/guide/installation
+  - Variables & Data Types: https://ecocee.in/kode/guide/variables-and-data-types
+  - Error Handling: https://ecocee.in/kode/guide/error-handling
+  - Standard Library: https://ecocee.in/kode/guide/standard-library
+  - Memory Management: https://ecocee.in/kode/guide/memory-management
+  - CLI & Compiler Reference: https://ecocee.in/kode/guide/cli-and-compiler
+- GitHub Repository: https://github.com/ecocee/Kode

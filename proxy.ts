@@ -16,13 +16,19 @@ export function proxy(req: NextRequest) {
   }
 
   if (hostname.startsWith("niti.")) {
-    url.pathname = `/niti${pathname === "/" ? "" : pathname}`;
-    return NextResponse.rewrite(url);
+    if (!pathname.startsWith("/niti")) {
+      url.pathname = `/niti${pathname === "/" ? "" : pathname}`;
+      return NextResponse.rewrite(url);
+    }
+    return NextResponse.next();
   }
 
   if (hostname.startsWith("kode.")) {
-    url.pathname = `/kode${pathname === "/" ? "" : pathname}`;
-    return NextResponse.rewrite(url);
+    if (pathname !== "/kode" && !pathname.startsWith("/kode/")) {
+      url.pathname = `/kode${pathname === "/" ? "" : pathname}`;
+      return NextResponse.rewrite(url);
+    }
+    return NextResponse.next();
   }
 
   return NextResponse.next();

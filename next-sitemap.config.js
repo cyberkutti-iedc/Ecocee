@@ -27,12 +27,12 @@ const config = {
     '/manifest.json',
   ],
   transform: async (config, path) => {
-    // Define priority based on route importance
-    const priorities = {
+    const exactPriorities = {
       '/': 1.0,
       '/kode': 0.9,
+      '/kode/guide': 0.85,
       '/solutions': 0.9,
-      '/solutions/*': 0.85,
+      '/technology': 0.8,
       '/about': 0.8,
       '/careers': 0.6,
       '/privacy': 0.5,
@@ -40,10 +40,21 @@ const config = {
       '/legal': 0.5,
     };
 
+    let priority = exactPriorities[path];
+    if (priority === undefined) {
+      if (path.startsWith('/solutions/')) {
+        priority = 0.85;
+      } else if (path.startsWith('/kode/guide/')) {
+        priority = 0.8;
+      } else {
+        priority = 0.5;
+      }
+    }
+
     return {
       loc: path,
       changefreq: path === '/' ? 'weekly' : 'monthly',
-      priority: priorities[path] || 0.5,
+      priority,
       lastmod: new Date().toISOString(),
     };
   },

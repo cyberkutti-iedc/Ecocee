@@ -21,7 +21,9 @@ import { AnimatedSection } from "@/components/ui/animated-section";
 
 import {
   organizationSchema,
+  localBusinessSchema,
   websiteSchema,
+  serviceCatalogSchema,
 } from "@/lib/seo/schemas";
 
 export const metadata: Metadata = {
@@ -81,7 +83,12 @@ export default function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify([organizationSchema, websiteSchema]),
+          __html: JSON.stringify([
+            organizationSchema,
+            localBusinessSchema,
+            websiteSchema,
+            serviceCatalogSchema,
+          ]),
         }}
       />
 

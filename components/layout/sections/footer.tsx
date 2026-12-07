@@ -9,17 +9,20 @@ const footerGroups = [
   {
     title: "Products",
     links: [
-      { label: "Kode", href: "/kode" },
+      { label: "Kode Language", href: "/kode" },
+      { label: "Kode Docs", href: "/kode/guide" },
+      { label: "Technology Stack", href: "/technology" },
     ],
   },
   {
-    title: "Capabilities",
+    title: "Solutions",
     links: [
-      { label: "AI & Intelligence", href: "/#capabilities" },
-      { label: "Software", href: "/#capabilities" },
-      { label: "Embedded Systems", href: "/#capabilities" },
-      { label: "Cloud Infrastructure", href: "/#capabilities" },
-      { label: "IoT & Connected Systems", href: "/#capabilities" },
+      { label: "All Solutions", href: "/solutions" },
+      { label: "AI Automation", href: "/solutions/ai-automation-business" },
+      { label: "Private AI", href: "/solutions/private-ai-infrastructure" },
+      { label: "IoT Solutions", href: "/solutions/iot-companies-kerala" },
+      { label: "Embedded Systems", href: "/solutions/embedded-systems-kerala" },
+      { label: "Edge Computing", href: "/solutions/edge-computing-solutions" },
     ],
   },
   {
@@ -60,12 +63,12 @@ export const FooterSection = () => {
               />
             </Link>
 
-            <p className="mb-8 max-w-sm text-sm leading-7 text-white/50">
+            <p className="mb-8 max-w-sm text-sm leading-7 text-white/70">
               Engineering intelligent products across AI, software,
               embedded systems and connected technologies.
             </p>
 
-            <p className="text-[11px] uppercase tracking-[0.16em] text-white/35">
+            <p className="text-xs uppercase tracking-[0.16em] text-white/60">
               Bits that Build the Future.
             </p>
           </div>
@@ -73,7 +76,7 @@ export const FooterSection = () => {
           {/* Navigation groups */}
           {footerGroups.map((group) => (
             <div key={group.title} className="lg:col-span-2">
-              <h3 className="mb-6 text-[10px] font-medium uppercase tracking-[0.18em] text-white/40">
+              <h3 className="mb-6 text-xs font-medium uppercase tracking-[0.18em] text-white/65">
                 {group.title}
               </h3>
 
@@ -99,19 +102,19 @@ export const FooterSection = () => {
 
           {/* Contact */}
           <div className="lg:col-span-2">
-            <h3 className="mb-6 text-[10px] font-medium uppercase tracking-[0.18em] text-white/40">
+            <h3 className="mb-6 text-xs font-medium uppercase tracking-[0.18em] text-white/65">
               Get in touch
             </h3>
 
             <a
               href="mailto:info@ecocee.in"
               onClick={() => trackContactClick("footer")}
-              className="text-sm text-white/65 transition-colors hover:text-white"
+              className="text-sm text-white/80 transition-colors hover:text-white"
             >
               info@ecocee.in
             </a>
 
-            <p className="mt-6 max-w-[180px] text-sm leading-7 text-white/40">
+            <p className="mt-6 max-w-[180px] text-sm leading-7 text-white/65">
               Kerala, India
             </p>
           </div>

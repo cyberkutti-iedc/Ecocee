@@ -41,10 +41,10 @@ export default function HeroSection() {
             >
               <span className="h-px w-7 bg-black/70" />
 
-              <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-black/50">
+              <span className="text-xs font-medium uppercase tracking-[0.2em] text-[#52525B]">
                 ECOCEE
-                <span className="mx-2 text-black/20">/</span>
-                Engineering & Technology
+                <span className="mx-2 text-black/25">/</span>
+                Engineering &amp; Technology
               </span>
             </motion.div>
 
@@ -67,7 +67,7 @@ export default function HeroSection() {
               Engineering
               <br />
 
-              <span className="text-black/35">
+              <span className="text-[#52525B]">
                 the next
               </span>
 
@@ -92,16 +92,16 @@ export default function HeroSection() {
             }}
             className="max-w-[390px] pb-2 lg:col-span-4 lg:justify-self-end"
           >
-            <p className="text-[15px] leading-[1.9] text-black/60 sm:text-base">
+            <p className="text-[15px] leading-[1.9] text-[#3F3F46] sm:text-base">
               Ecocee is an engineering and technology company based in Ernakulam, Kerala. We build custom AI agents, private infrastructure, embedded systems, and the open source Kode programming language.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
               <Link
-                href="/kode"
+                href="/solutions"
                 className="group inline-flex items-center gap-3 border-b border-black pb-2.5 text-sm font-medium text-black transition-colors hover:border-black/40 hover:text-black/60"
               >
-                See Kode
+                Explore Solutions
 
                 <ArrowUpRight
                   aria-hidden="true"
@@ -112,15 +112,22 @@ export default function HeroSection() {
               <a
                 href="#contact"
                 onClick={() => trackContactClick("home")}
-                className="group inline-flex items-center gap-2 text-sm text-black/50 transition-colors hover:text-black"
+                className="group inline-flex items-center gap-2 text-sm font-medium text-[#3F3F46] transition-colors hover:text-black"
               >
-                Contact
+                Start a Project
 
                 <ArrowUpRight
                   aria-hidden="true"
                   className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 />
               </a>
+
+              <Link
+                href="/kode"
+                className="group inline-flex items-center gap-1.5 text-sm text-[#52525B] transition-colors hover:text-black"
+              >
+                Kode Language
+              </Link>
             </div>
           </motion.div>
         </div>

@@ -60,7 +60,7 @@ export const localBusinessSchema = {
     latitude: "10.2326",
     longitude: "76.1951",
   },
-  areaServed: ["IN-KL", "IN-TG", "IN-KA", "IN-TN"],
+  areaServed: ["Ernakulam", "Kochi", "Thrissur", "Kerala", "India"],
   openingHoursSpecification: {
     "@type": "OpeningHoursSpecification",
     dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
@@ -247,4 +247,43 @@ export const speakableSchema = {
     "@type": "SpeakableSpecification",
     cssSelector: [".speakable-hero", ".speakable-summary"],
   },
+};
+
+export const serviceCatalogSchema = {
+  "@context": "https://schema.org",
+  "@type": "OfferCatalog",
+  name: "Ecocee Engineering & AI Services",
+  url: `${SITE_URL}/solutions`,
+  itemListElement: [
+    {
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "Service",
+        name: "Custom AI Agents & Workflow Automation",
+        description:
+          "WhatsApp, email, web chat, CRM lead qualification, and RAG assistants tailored for business operations.",
+        url: `${SITE_URL}/solutions/ai-automation-business`,
+      },
+    },
+    {
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "Service",
+        name: "Private & On-Premise AI Infrastructure",
+        description:
+          "Self-hosted LLMs, vector search, and air-gapped or VPC deployments with zero third-party data retention.",
+        url: `${SITE_URL}/solutions/private-ai-infrastructure`,
+      },
+    },
+    {
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "Service",
+        name: "Embedded Systems, Edge AI & IoT Engineering",
+        description:
+          "Custom ESP32/STM32 firmware, FreeRTOS, real-time edge inference, and device-to-cloud telemetry pipelines.",
+        url: `${SITE_URL}/solutions/iot-companies-kerala`,
+      },
+    },
+  ],
 };

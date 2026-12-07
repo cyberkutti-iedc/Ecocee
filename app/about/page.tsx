@@ -28,6 +28,22 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://ecocee.in/about",
   },
+  openGraph: {
+    title: "About Ecocee — Technology & Product Engineering Company",
+    description:
+      "Meet Ecocee, an engineering company in Kerala building custom AI agents, private AI infrastructure, embedded systems, and Kode.",
+    url: "https://ecocee.in/about",
+    siteName: "Ecocee",
+    type: "website",
+    images: [{ url: "https://ecocee.in/og-banner.webp", width: 1200, height: 630, alt: "About Ecocee" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Ecocee — Technology & Product Engineering Company",
+    description:
+      "Engineering AI software, private infrastructure, embedded systems, and developer tools in Kerala.",
+    images: ["https://ecocee.in/og-banner.webp"],
+  },
 };
 
 const capabilities = [
