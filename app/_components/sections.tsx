@@ -596,6 +596,36 @@ export function Start() {
         </div>
       </div>
 
+      {/* Official VS Code Extension */}
+      <div className="mt-8 flex flex-col justify-between gap-6 border border-[#1E0A33]/10 bg-white p-6 dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E] lg:flex-row lg:items-center">
+        <div className="max-w-xl">
+          <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#F5A623]`}>
+            Editor Setup · Visual Studio Code
+          </span>
+          <h3 className="mt-1.5 text-lg font-semibold tracking-tight">
+            Official Kode VS Code Extension (<code className="font-mono text-sm">ECOCEE.kode</code>)
+          </h3>
+          <p className={`mt-1 text-sm ${muted}`}>
+            Get syntax highlighting, snippets, and language support for <code className="font-mono text-xs">.kode</code> files directly in VS Code.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="min-w-[260px]">
+            <Copy text="code --install-extension ECOCEE.kode" />
+          </div>
+          <a
+            href="https://marketplace.visualstudio.com/items?itemName=ECOCEE.kode"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-[3px] bg-[#7B2FBE] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#6522A3] ${focus}`}
+          >
+            <span>VS Code Marketplace</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
       {/* Published Assets Table */}
       <div className="mt-8 border border-[#1E0A33]/10 bg-white dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E0A33]/10 px-6 py-4 dark:border-[#F4ECFC]/10">
@@ -812,7 +842,8 @@ export function Footer() {
         ["Why Kode", "/kode#why"],
         ["Benchmarks", "/kode#footprint"],
         ["Install & download", "/kode#start"],
-        ["Beta limits", "/kode/guide#limits"],
+        ["VS Code extension", "https://marketplace.visualstudio.com/items?itemName=ECOCEE.kode"],
+        ["Beta limits", "/kode/guide/generics-and-advanced#beta-limits"],
       ],
     ],
     [

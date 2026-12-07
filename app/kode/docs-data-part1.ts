@@ -145,6 +145,18 @@ cd Kode
 cargo build --release`,
         },
       },
+      {
+        id: "vscode-extension",
+        title: "VS Code extension",
+        paragraphs: [
+          "Install the official Kode extension (`ECOCEE.kode`) from the Visual Studio Marketplace for `.kode` syntax highlighting and editor support.",
+        ],
+        code: {
+          filename: "Terminal",
+          language: "bash",
+          code: `code --install-extension ECOCEE.kode`,
+        },
+      },
     ],
   },
   {
