@@ -21,8 +21,42 @@ const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap" });
 
 const GH = "https://github.com/ecocee/Kode";
 const DOCS = `${GH}/tree/main/docs`;
-const INSTALL_CMD = "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh";
-const SETUP_EXE = "https://github.com/ecocee/Kode/releases/latest/download/Kode-Setup.exe";
+const REL = `${GH}/releases/latest/download`;
+
+type PlatformOS = "mac" | "linux" | "windows";
+
+const PLATFORM_INFO: Record<
+  PlatformOS,
+  {
+    label: string;
+    downloadLabel: string;
+    downloadHref: string;
+    prompt: string;
+    cmd: string;
+  }
+> = {
+  mac: {
+    label: "macOS",
+    downloadLabel: "Download for macOS",
+    downloadHref: `${REL}/kode-v0.3.11-macos-arm64.tar.gz`,
+    prompt: "$",
+    cmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
+  },
+  linux: {
+    label: "Linux",
+    downloadLabel: "Download for Linux",
+    downloadHref: `${REL}/kode-v0.3.11-linux-x86_64.tar.gz`,
+    prompt: "$",
+    cmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
+  },
+  windows: {
+    label: "Windows",
+    downloadLabel: "Download Kode-Setup.exe",
+    downloadHref: `${REL}/Kode-Setup.exe`,
+    prompt: "PS>",
+    cmd: "irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex",
+  },
+};
 
 const NAV = [
   { label: "Why Kode", href: "#why" },
@@ -246,9 +280,24 @@ function ComboStage() {
 export function Hero() {
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [os, setOs] = useState<PlatformOS>("mac");
+
+  useEffect(() => {
+    const ua = navigator.userAgent.toLowerCase();
+    const plat = (navigator.platform || "").toLowerCase();
+    if (ua.includes("win") || plat.includes("win")) {
+      setOs("windows");
+    } else if (ua.includes("linux") && !ua.includes("android")) {
+      setOs("linux");
+    } else {
+      setOs("mac");
+    }
+  }, []);
+
+  const activePlatform = PLATFORM_INFO[os];
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(INSTALL_CMD).then(() => {
+    navigator.clipboard.writeText(activePlatform.cmd).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     });
@@ -409,7 +458,7 @@ export function Hero() {
             </span>
           </p>
 
-          {/* /php Dual CTAs (left) + /go /rust CLI Copy Box (right) */}
+          {/* /php Dual CTAs (left) + OS-aware CLI Copy Box (right) */}
           <div className="mt-10 flex flex-col items-stretch justify-between gap-4 lg:flex-row lg:items-center">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
@@ -420,50 +469,70 @@ export function Hero() {
                 <span aria-hidden="true">›</span>
               </a>
               <a
-                href={SETUP_EXE}
+                href={activePlatform.downloadHref}
                 onClick={() => trackGithubClick("kode")}
                 className={`inline-flex w-full items-center justify-center rounded-[3px] border border-[#1E0A33]/20 bg-white px-6 py-[13px] text-[15px] font-medium text-[#1E0A33] transition-colors hover:border-[#7B2FBE] dark:border-[#F4ECFC]/20 dark:bg-[#1B0B2E] dark:text-[#F4ECFC] sm:w-auto ${focus}`}
               >
-                Download Kode-Setup.exe
+                {activePlatform.downloadLabel}
               </a>
             </div>
 
-            <div className="hidden items-center justify-between gap-4 rounded-[3px] border border-[#1E0A33]/15 bg-[#FBF8FF] px-4 py-3 dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E] lg:flex">
-              <code className={`${mono.className} flex items-center text-[13px] text-[#3B2459] dark:text-[#D9C8EE]`}>
-                <span className="mr-2 font-semibold text-[#7B2FBE] dark:text-[#F5A623]">$</span>
-                <span>{INSTALL_CMD}</span>
-                <span
-                  aria-hidden="true"
-                  className="ml-1 inline-block h-4 w-1.5 bg-[#F5A623] motion-safe:animate-pulse"
-                />
-              </code>
-              <button
-                type="button"
-                onClick={handleCopy}
-                aria-label="Copy install command"
-                className={`shrink-0 text-[#5B4378] transition-colors hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:text-white ${focus}`}
-              >
-                {copied ? (
-                  <span className={`${mono.className} text-xs font-semibold text-[#7B2FBE] dark:text-[#F5A623]`}>
-                    Copied
-                  </span>
-                ) : (
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-end gap-2 text-[11px]">
+                {(["mac", "linux", "windows"] as PlatformOS[]).map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setOs(key)}
+                    className={`rounded-[3px] px-2 py-0.5 font-medium transition-colors ${
+                      os === key
+                        ? "bg-[#7B2FBE]/15 text-[#7B2FBE] dark:bg-[#C58BF2]/20 dark:text-[#C58BF2]"
+                        : "text-[#5B4378] hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:text-white"
+                    }`}
                   >
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                  </svg>
-                )}
-              </button>
+                    {PLATFORM_INFO[key].label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center justify-between gap-4 rounded-[3px] border border-[#1E0A33]/15 bg-[#FBF8FF] px-4 py-3 dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E]">
+                <code className={`${mono.className} flex items-center overflow-x-auto text-[13px] text-[#3B2459] dark:text-[#D9C8EE]`}>
+                  <span className="mr-2 shrink-0 font-semibold text-[#7B2FBE] dark:text-[#F5A623]">
+                    {activePlatform.prompt}
+                  </span>
+                  <span className="whitespace-nowrap">{activePlatform.cmd}</span>
+                  <span
+                    aria-hidden="true"
+                    className="ml-1 inline-block h-4 w-1.5 shrink-0 bg-[#F5A623] motion-safe:animate-pulse"
+                  />
+                </code>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  aria-label="Copy install command"
+                  className={`shrink-0 text-[#5B4378] transition-colors hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:text-white ${focus}`}
+                >
+                  {copied ? (
+                    <span className={`${mono.className} text-xs font-semibold text-[#7B2FBE] dark:text-[#F5A623]`}>
+                      Copied
+                    </span>
+                  ) : (
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
 
