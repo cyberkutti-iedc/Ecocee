@@ -26,9 +26,9 @@ const SETUP_EXE = "https://github.com/ecocee/Kode/releases/latest/download/Kode-
 
 const NAV = [
   { label: "Why Kode", href: "#why" },
+  { label: "Docs", href: "/kode/guide" },
   { label: "Examples", href: "#code" },
   { label: "Benchmarks", href: "#footprint" },
-  { label: "Docs", href: DOCS, external: true },
   { label: "Community", href: `${GH}/discussions`, external: true },
 ];
 
@@ -230,7 +230,7 @@ function ComboStage() {
             </g>
 
             <text x="58" y="-14" fill="#F5A623" fontSize="10" fontFamily="monospace" fontWeight="600">
-              v0.3.10
+              v0.3.11
             </text>
           </g>
         </svg>
@@ -385,16 +385,16 @@ export function Hero() {
       <section className="flex min-h-[calc(100svh-4rem)] flex-col justify-between">
         <div className={`${wrap} w-full pb-12 pt-16 sm:pt-24 lg:pb-14 lg:pt-28`}>
           <h1 className="max-w-[46rem] text-[clamp(2.5rem,5vw,3.75rem)] font-medium leading-[1.08] tracking-[-0.03em]">
-            One file in, one native binary out.
+            Write. Compile. Ship.
           </h1>
 
           {/* Two-tone subhead (/php + /go + /rust) */}
           <p className="mt-5 max-w-[43rem] text-lg leading-[1.6] sm:text-[19px]">
             <strong className="font-medium text-[#1E0A33] dark:text-white">
-              A statically typed compiled language by Ecocee for cloud backends and AI agents.
+              A statically typed language by Ecocee that compiles to one native binary.
             </strong>{" "}
             <span className="text-[#5B4378] dark:text-[#BBA6D4]">
-              Clean syntax, ~295 KB native binaries, deterministic memory, and built-in HTTP, PostgreSQL, and JSON diagnostics. Open source{" "}
+              No runtime to install, no garbage collector, and a small language that fits on one page. Currently in beta ({" "}
               <a
                 href={GH}
                 target="_blank"
@@ -402,9 +402,9 @@ export function Hero() {
                 onClick={() => trackGithubClick("kode")}
                 className="underline decoration-[#7B2FBE]/50 underline-offset-4 transition-colors hover:text-[#1E0A33] dark:decoration-[#C58BF2]/50 dark:hover:text-white"
               >
-                v0.3.10 on GitHub
+                v0.3.11 on GitHub
               </a>
-              .
+              ).
             </span>
           </p>
 

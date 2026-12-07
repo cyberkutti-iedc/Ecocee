@@ -17,82 +17,94 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
 
 const TABS = [
   {
+    id: "Hello world",
+    file: "hello.kode",
+    out: "hello, world",
+    code: `print("hello, world")`,
+  },
+  {
+    id: "Types",
+    file: "types.kode",
+    out: "Asha is 42",
+    code: `n: int = 42
+f = 3.5                # inferred
+name = "Asha"
+ok = true
+print("\${name} is \${n}")`,
+  },
+  {
     id: "Functions",
-    file: "fib.kode",
-    out: "Worker: fib(30) = 832040",
-    code: `fn fib(n: int) -> int {
-    if n < 2 {
-        return n
-    }
-    return fib(n - 1) + fib(n - 2)
+    file: "functions.kode",
+    out: "5\n42",
+    code: `fn add(a: int, b: int = 0) -> int {
+    return a + b
 }
 
-name = "Worker"
-print("\${name}: fib(30) =", fib(30))`
+fn double(n: int) -> int => n * 2
+
+print(add(2, 3))
+print(double(21))`,
   },
   {
-    id: "Concurrency",
+    id: "Classes",
+    file: "classes.kode",
+    out: "hi Asha",
+    code: `class User {
+    name: string
+    tags: [string] = []
+
+    fn greet() -> string => "hi \${name}"
+}
+
+u = User(name: "Asha")
+print(u.greet())`,
+  },
+  {
+    id: "Optionals",
+    file: "optionals.kode",
+    out: "5\n6",
+    code: `score: int? = none
+score = 5
+print(score ?? 0)
+if score != none {
+    print(score + 1)
+}`,
+  },
+  {
+    id: "Collections",
+    file: "collections.kode",
+    out: "1 4\nasha 30\nravi 25",
+    code: `xs = [1, 2, 3]
+xs.add(10)
+print(xs[0], xs.len())
+
+ages = {"asha": 30, "ravi": 25}
+for k, v in ages { print(k, v) }`,
+  },
+  {
+    id: "Errors",
+    file: "errors.kode",
+    out: "boom",
+    code: `try {
+    throw "boom"
+} catch e {
+    print(e.message)
+}`,
+  },
+  {
+    id: "Tasks",
     file: "tasks.kode",
-    out: "received: 10\nreceived: 20\nreceived: 30",
-    code: `// Lightweight tasks and typed channels
-ch = Channel<int>(capacity: 5)
+    out: "0",
+    code: `jobs: Channel<int> = channel()
 
-spawn {
-    for i in 1..=3 {
-        ch.send(i * 10)
-    }
-    ch.close()
-}
-
-while val = ch.recv() {
-    print("received:", val)
-}`
-  },
-  {
-    id: "HTTP Server",
-    file: "api.kode",
-    out: "Listening on http://localhost:8080",
-    code: `// Self-contained HTTP server — zero external dependencies
-router = Router()
-
-router.get("/health", |req| {
-    return Response.json({ status: "healthy", version: "0.3.6" })
-})
-
-router.get("/items/:id", |req| {
-    id = req.params["id"]
-    return Response.json({ id: id, ready: true })
-})
-
-serve(router, port: 8080)`
-  },
-  {
-    id: "PostgreSQL",
-    file: "db.kode",
-    out: "connected, 4 active records fetched",
-    code: `// Native client with SCRAM-SHA-256 and connection pooling
-conn = pg.connect("postgres://app:secret@localhost:5432/main")
-
-users = conn.query("SELECT id, name FROM users WHERE active = true")
-for u in users {
-    print(u["id"], u["name"])
-}
-
-conn.close()`
-  },
-  {
-    id: "CLI Tooling",
-    file: "terminal",
-    out: "",
-    code: `kode run examples/hello.kode
-kode check service.kode --format=json
-kode test
-kode build service.kode --release -o service`
+t = spawn produce(jobs)
+print(recv(jobs))
+await t`,
   },
 ];
-const TOK = /(\/\/.*|"[^"]*"|\b(?:fn|if|return|spawn|await|while|for|in|match|try|catch|throw|serve|Channel|Router|Response|pg)\b)/g;
-const KW = /^(fn|if|return|spawn|await|while|for|in|match|try|catch|throw)$/;
-const TYP = /^(Channel|Router|Response|pg|serve)$/;
+const TOK = /(#.*|"[^"]*"|\b(?:fn|if|else|return|spawn|await|while|for|in|try|catch|finally|throw|class|interface|implements|enum|match|const|pub|break|continue|and|or|not|none|Channel|User|Error)\b)/g;
+const KW = /^(fn|if|else|return|spawn|await|while|for|in|try|catch|finally|throw|class|interface|implements|enum|match|const|pub|break|continue|and|or|not|none)$/;
+const TYP = /^(Channel|User|Error)$/;
 
 export function CodeTabs() {
   const [i, setI] = useState(0);
@@ -139,7 +151,7 @@ export function CodeTabs() {
         <pre role="tabpanel" className="mono min-h-[220px] overflow-x-auto p-5 text-[14px] leading-7"><code>
           {t.code.split("\n").map((ln, n) => (
             <div key={n} className="flex"><span className="w-8 shrink-0 select-none text-[#7D6A99]">{n + 1}</span><span>
-              {ln.split(TOK).map((p, k) => p.startsWith("//") ? <span key={k} className="text-[#9C88B8]">{p}</span> : p.startsWith('"') ? <span key={k} className="text-[#7FE0C4]">{p}</span> : KW.test(p) ? <span key={k} className="text-[#F5A623]">{p}</span> : TYP.test(p) ? <span key={k} className="font-medium text-[#C58BF2]">{p}</span> : p)}
+              {ln.split(TOK).map((p, k) => p.startsWith("#") ? <span key={k} className="text-[#9C88B8]">{p}</span> : p.startsWith('"') ? <span key={k} className="text-[#7FE0C4]">{p}</span> : KW.test(p) ? <span key={k} className="text-[#F5A623]">{p}</span> : TYP.test(p) ? <span key={k} className="font-medium text-[#C58BF2]">{p}</span> : p)}
             </span></div>
           ))}
         </code></pre>

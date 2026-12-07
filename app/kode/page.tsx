@@ -53,9 +53,9 @@ const softwareSourceCodeSchema = {
   "@type": "SoftwareSourceCode",
   name: "Kode",
   description: DESC,
-  version: "0.3.10",
+  version: "0.3.11",
   codeRepository: "https://github.com/ecocee/Kode",
-  downloadUrl: "https://github.com/ecocee/Kode/releases/tag/v0.3.10",
+  downloadUrl: "https://github.com/ecocee/Kode/releases/tag/v0.3.11",
   programmingLanguage: "Kode",
   runtimePlatform: "macOS arm64, Linux x86-64, Windows x86-64 (preview)",
   operatingSystem: "macOS, Linux, Windows (preview)",
@@ -121,7 +121,7 @@ const faqPageSchema = {
       name: "Which platforms are supported?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Prebuilt v0.3.10 releases are published for macOS arm64, Linux x86-64 (tar.gz and .deb), and Windows x86-64 (tar.gz preview and Kode-Setup.exe). Linux arm64 and macOS Intel can be built from source.",
+        text: "Prebuilt v0.3.11 releases are published for macOS arm64 (tested), Linux x86-64 (tested, tar.gz and .deb), and Windows x86-64 (preview: CI builds not yet verified by hand, plus Kode-Setup.exe). Linux arm64 and macOS Intel build from source.",
       },
     },
     {

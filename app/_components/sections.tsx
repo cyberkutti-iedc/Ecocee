@@ -9,8 +9,8 @@ import { trackGithubClick } from "@/lib/analytics";
 
 /**
  * Kode landing page sections below hero.tsx.
- * Full-width editorial sections in simple, clear English,
- * unified with hero.tsx's architectural Swiss-grid style and Kode's purple & amber palette.
+ * Updated for Kode v0.3.11 (beta, ABI 0006, Apache-2.0) with beginner tour,
+ * benchmarks, v0.3.11 downloads, beta limitations, and links to /kode/guide.
  */
 
 const sans = Figtree({ subsets: ["latin"], display: "swap" });
@@ -18,6 +18,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap" });
 
 const GH = "https://github.com/ecocee/Kode";
 const DOC = `${GH}/blob/main/docs`;
+const VERSION = "0.3.11";
 
 const wrap = "mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10";
 const h2 = "text-[clamp(1.9rem,3.6vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.03em]";
@@ -56,25 +57,30 @@ function Sec({
 }
 
 /* ------------------------------------------------------------------ */
-/* 1. Why Kode                                                         */
+/* 1. Why Kode (4 Core Pillars)                                        */
 /* ------------------------------------------------------------------ */
 
 export function Why() {
   const pillars = [
     {
-      title: "Simple to read and write.",
-      body: "Clean syntax with type inference, optionals (?. and ??), pattern matching, and closures. Easy to pick up if you know Python or JavaScript.",
+      title: "One native binary.",
+      body: "Compiles to a single executable with no virtual machine and no runtime to install.",
       accent: "bg-[#7B2FBE]",
     },
     {
-      title: "Fast, tiny native files.",
-      body: "Compiles directly to machine code with LLVM. A release build is ~295 KB with no virtual machine, no runtime to install, and no GC pauses.",
+      title: "No garbage collector.",
+      body: "Memory is reference counted so cleanup happens deterministically without GC pauses.",
       accent: "bg-[#F5A623]",
     },
     {
-      title: "Made for people and AI.",
-      body: "Every compiler error has a clear numeric code (96 codes total), a plain hint, and JSON output so both humans and AI agents can fix issues fast.",
+      title: "Errors with codes.",
+      body: "Types are checked upfront and every error carries a stable code for kode explain.",
       accent: "bg-[#5B4BD6]",
+    },
+    {
+      title: "Fits on one page.",
+      body: "Functions, classes, optionals, tasks, channels, and HTTP in a small language.",
+      accent: "bg-[#1E0A33] dark:bg-[#C58BF2]",
     },
   ];
 
@@ -87,16 +93,16 @@ export function Why() {
           <span className="text-[#5B4378] dark:text-[#BBA6D4]">Fast to run.</span>
         </h2>
         <p className={lead}>
-          Created by Ecocee for cloud backends, command-line tools, and AI-assisted coding.
+          If you know Go, Python, TypeScript, Dart, Java, or Kotlin, the shapes will feel familiar. Created by Ecocee.
         </p>
       </div>
 
-      <div className="mt-10 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+      <div className="mt-10 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
         {pillars.map((p) => (
-          <div key={p.title} className="p-8">
+          <div key={p.title} className="p-7">
             <span className={`block h-1 w-7 ${p.accent}`} />
             <h3 className="mt-5 text-lg font-semibold tracking-tight">{p.title}</h3>
-            <p className={`mt-2.5 text-[15px] leading-relaxed ${muted}`}>{p.body}</p>
+            <p className={`mt-2 text-sm leading-relaxed ${muted}`}>{p.body}</p>
           </div>
         ))}
       </div>
@@ -105,7 +111,7 @@ export function Why() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. Code Examples                                                    */
+/* 2. Beginner Tour (CodeTabs + link to /kode/guide)                   */
 /* ------------------------------------------------------------------ */
 
 export function Code() {
@@ -113,22 +119,29 @@ export function Code() {
     <Sec id="code" label="code-t" alt>
       <div className="grid gap-10 lg:grid-cols-[0.75fr_1.5fr] lg:gap-16">
         <div>
-          <span className={eyebrow}>Code tour</span>
+          <span className={eyebrow}>Beginner tour</span>
           <h2 id="code-t" className={`${h2} mt-3`}>
             See how Kode looks.{" "}
             <span className="text-[#5B4378] dark:text-[#BBA6D4]">Try real examples.</span>
           </h2>
           <p className={lead}>
-            Browse working programs from{" "}
-            <a className={link} href={`${GH}/tree/main/examples`} target="_blank" rel="noopener noreferrer">
-              examples/
-            </a>
-            {" "}or check the{" "}
-            <a className={link} href={`${DOC}/cheatsheet.md`} target="_blank" rel="noopener noreferrer">
-              one-page cheat sheet
-            </a>
-            .
+            Start with hello world, types, functions, classes, optionals, collections, errors, and tasks.
           </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/kode/guide" className={btnDark}>
+              <span>Read full guide</span>
+              <span aria-hidden="true">›</span>
+            </Link>
+            <a
+              href={`${DOC}/cheatsheet.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={btnLine}
+            >
+              <span>Cheat sheet</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
 
         <CodeTabs />
@@ -230,42 +243,112 @@ export function Speed() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 4. What Ships Today (v0.3.7 Features from docs/STATUS.md)           */
+/* 4. Docs, Features & Beta Status                                     */
 /* ------------------------------------------------------------------ */
 
 export function Inside() {
-  const features = [
+  const docCards = [
     {
-      title: "Core & Data",
-      items: "64-bit int, float, bool, string, bytes; lists [T], maps {string: T}, slicing, sort, StringBuilder, classes with interfaces, enums with payloads, and try / catch / finally.",
+      title: "Language Guide",
+      desc: "Beginner tutorial covering types, functions, classes, optionals, errors, and tasks.",
+      href: "/kode/guide",
+      internal: true,
     },
     {
-      title: "Web, TLS & PostgreSQL",
-      items: "Built-in HTTP/1.1 server, Router, HTTP client, TLS via rustls, and a native PostgreSQL client with SCRAM-SHA-256 and connection pooling (pg.pool).",
+      title: "Cheat Sheet",
+      desc: "One-page syntax reference for quick lookup while coding.",
+      href: `${DOC}/cheatsheet.md`,
+      internal: false,
     },
     {
-      title: "Packages & Cross-Compile",
-      items: "kode.toml, kode.lock, path dependencies, plus prebuilt runtime packs for macOS arm64, Linux x86-64/arm64 (gnu & musl), and Windows x86-64.",
+      title: "Language Spec",
+      desc: "13 normative chapters covering Kode syntax and semantics.",
+      href: `${GH}/tree/main/docs/spec`,
+      internal: false,
+    },
+    {
+      title: "Examples",
+      desc: "CLI tools, HTTP routing, PostgreSQL, and concurrent workers.",
+      href: `${GH}/tree/main/examples`,
+      internal: false,
+    },
+    {
+      title: "Error Index",
+      desc: "All 96 compiler error codes explained, also via kode explain.",
+      href: `${DOC}/errors/index.md`,
+      internal: false,
+    },
+    {
+      title: "ADRs & Status",
+      desc: "Architecture decisions, platform support, and measured compiler limits.",
+      href: `${DOC}/STATUS.md`,
+      internal: false,
     },
   ];
 
   return (
     <Sec id="inside" label="in-t" alt>
-      <span className={eyebrow}>What is included in v0.3.10</span>
-      <h2 id="in-t" className={`${h2} mt-3`}>
-        Everything built into one tool.
-      </h2>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span className={eyebrow}>Documentation · v{VERSION}</span>
+          <h2 id="in-t" className={`${h2} mt-3`}>
+            Everything you need to learn Kode.
+          </h2>
+        </div>
+        <a
+          href={`${DOC}/README.md`}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackGithubClick("kode")}
+          className={`${mono.className} shrink-0 text-xs uppercase tracking-wider ${link}`}
+        >
+          Documentation map ↗
+        </a>
+      </div>
+
       <p className={lead}>
-        No extra web frameworks or database drivers needed. Kode includes the compiler, standard library, formatter, test runner, and language server.
+        Start with the interactive guide on this site, or jump straight to the specification, examples, and error index on GitHub.
       </p>
 
-      <div className="mt-10 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 bg-white dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
-        {features.map((f) => (
-          <div key={f.title} className="p-8">
-            <h3 className="text-lg font-semibold tracking-tight">{f.title}</h3>
-            <p className={`mt-2.5 text-[14.5px] leading-relaxed ${muted}`}>{f.items}</p>
-          </div>
-        ))}
+      <div className="mt-10 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 bg-white dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E] sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-3">
+        {docCards.map((d) =>
+          d.internal ? (
+            <Link
+              key={d.title}
+              href={d.href}
+              className={`group flex flex-col justify-between p-7 transition-colors hover:bg-[#F9F6FC] dark:hover:bg-white/[0.03] ${focus}`}
+            >
+              <div>
+                <h3 className="flex items-center justify-between text-base font-semibold tracking-tight">
+                  <span>{d.title}</span>
+                  <span aria-hidden="true" className="text-[#7B2FBE] transition-transform group-hover:translate-x-1 dark:text-[#F5A623]">
+                    →
+                  </span>
+                </h3>
+                <p className={`mt-2 text-sm leading-relaxed ${muted}`}>{d.desc}</p>
+              </div>
+            </Link>
+          ) : (
+            <a
+              key={d.title}
+              href={d.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackGithubClick("kode")}
+              className={`group flex flex-col justify-between p-7 transition-colors hover:bg-[#F9F6FC] dark:hover:bg-white/[0.03] ${focus}`}
+            >
+              <div>
+                <h3 className="flex items-center justify-between text-base font-semibold tracking-tight">
+                  <span>{d.title}</span>
+                  <span aria-hidden="true" className="text-xs text-[#5B4378] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 dark:text-[#BBA6D4]">
+                    ↗
+                  </span>
+                </h3>
+                <p className={`mt-2 text-sm leading-relaxed ${muted}`}>{d.desc}</p>
+              </div>
+            </a>
+          )
+        )}
       </div>
     </Sec>
   );
@@ -278,7 +361,7 @@ export function Inside() {
 export function Agents() {
   const lines = [
     "kode check service.kode --format=json",
-    "kode explain E0201",
+    "kode explain E0220",
     "kode doctor",
     "kode build service.kode --release",
   ];
@@ -291,7 +374,7 @@ export function Agents() {
             Clear errors for humans and AI agents.
           </h2>
           <p className={lead}>
-            JSON error output, 96 documented error codes with hints, and a built-in LSP server (<code className="font-mono text-sm">kode lsp</code>) let AI coding tools inspect and fix code on their own.
+            JSON error output (<code className="font-mono text-sm">--format=json</code>), 96 documented error codes with hints, and a stdio language server (<code className="font-mono text-sm">kode lsp</code>) let AI coding tools inspect and fix code on their own.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a
@@ -304,16 +387,9 @@ export function Agents() {
               <span>Read AGENTS.md</span>
               <span aria-hidden="true">›</span>
             </a>
-            <a
-              href={`${GH}/tree/main/docs`}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackGithubClick("kode")}
-              className={btnLine}
-            >
-              <span>Read the docs</span>
-              <span aria-hidden="true">↗</span>
-            </a>
+            <Link href="/kode/guide#cli" className={btnLine}>
+              <span>CLI reference</span>
+            </Link>
           </div>
         </div>
 
@@ -339,7 +415,7 @@ export function Agents() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. Install, Setup & How to Use (macOS, Linux, Windows)              */
+/* 6. Install, Setup & Release v0.3.11 Downloads                       */
 /* ------------------------------------------------------------------ */
 
 type Platform = "mac" | "linux" | "windows";
@@ -357,7 +433,7 @@ const PLATFORMS: Record<
 > = {
   mac: {
     label: "macOS",
-    note: "Full setup for Apple Silicon (arm64). Installs Kode and checks your C toolchain (compiler-only: install.sh).",
+    note: "Tested on Apple Silicon (arm64). Intel Macs build from source. Compiler-only installer: install.sh.",
     installCmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
     prereqTitle: "Check your setup",
     prereqCmd: "kode doctor",
@@ -365,23 +441,22 @@ const PLATFORMS: Record<
   },
   linux: {
     label: "Linux",
-    note: "Full setup for x86-64 (.tar.gz and .deb also available below). ARM64 builds from source.",
+    note: "Tested on x86-64 (.tar.gz and .deb available below). ARM64 builds from source.",
     installCmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
     prereqTitle: "Check your setup",
     prereqCmd: "kode doctor",
-    prereqDesc: "Requires clang 15+ or gcc on PATH. Run kode doctor to verify the compiler and linker.",
+    prereqDesc: "Requires clang 15+ or gcc on PATH. Run kode doctor to verify your compiler and linker.",
   },
   windows: {
     label: "Windows (Preview)",
-    note: "One-line PowerShell setup (installs Kode + LLVM + MinGW-w64), or download Kode-Setup.exe for a guided window.",
+    note: "Preview: builds run in CI, not yet verified by hand. Installs compiler + LLVM + MinGW-w64.",
     installCmd: "irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex",
-    prereqTitle: "Or use the GUI installer",
+    prereqTitle: "Or use Kode-Setup.exe",
     prereqCmd: "kode doctor",
     prereqDesc: "Kode-Setup.exe installs Kode, offers LLVM clang & MinGW-w64 gcc via winget, sets KODE_CLANG/KODE_CC, and runs kode doctor.",
   },
 };
 
-const VERSION = "0.3.10";
 const RELEASE_ASSETS = [
   {
     platform: "macOS (Apple Silicon arm64)",
@@ -485,17 +560,17 @@ export function Start() {
           </div>
         </div>
 
-        {/* How to use Kode */}
+        {/* First Program */}
         <div className="flex flex-col justify-between bg-[#140A20] p-7 text-[#F4ECFC] sm:p-8">
           <div>
             <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#F5A623]`}>
               Step 3 · Write &amp; Run Your First Program
             </span>
             <p className="mt-2 text-sm text-[#BBA6D4]">
-              Create a file or a new package, run it in one command, or build a standalone binary:
+              Save <code className="font-mono text-white">print(&quot;hello, world&quot;)</code> to <code className="font-mono text-white">hello.kode</code>, run it, or build a standalone binary:
             </p>
             <div className="mt-4 space-y-2.5">
-              <Copy text='printf "print(\"hello world\")\n" > hello.kode' />
+              <Copy text='printf "print(\"hello, world\")\n" > hello.kode' />
               <Copy text="kode run hello.kode" />
               <Copy text="kode build hello.kode --release -o hello && ./hello" />
             </div>
@@ -510,16 +585,13 @@ export function Start() {
               <span>Download Kode-Setup.exe</span>
               <span aria-hidden="true">↓</span>
             </a>
-            <a
-              href={`${DOC}/install.md`}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackGithubClick("kode")}
+            <Link
+              href="/kode/guide"
               className="inline-flex items-center gap-2 rounded-[3px] border border-white/25 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
             >
-              <span>Full install guide</span>
-              <span aria-hidden="true">↗</span>
-            </a>
+              <span>Full install &amp; guide</span>
+              <span aria-hidden="true">›</span>
+            </Link>
           </div>
         </div>
       </div>
@@ -527,9 +599,14 @@ export function Start() {
       {/* Published Assets Table */}
       <div className="mt-8 border border-[#1E0A33]/10 bg-white dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E0A33]/10 px-6 py-4 dark:border-[#F4ECFC]/10">
-          <h3 className="text-sm font-semibold tracking-tight">
-            Release v{VERSION} Downloads
-          </h3>
+          <div>
+            <h3 className="text-sm font-semibold tracking-tight">
+              Release v{VERSION} Downloads
+            </h3>
+            <p className={`mt-0.5 text-xs ${muted}`}>
+              Kode-Setup.exe also installs clang and gcc via winget and runs kode doctor.
+            </p>
+          </div>
           <a
             href={`${GH}/releases/download/v${VERSION}/SHA256SUMS.txt`}
             target="_blank"
@@ -566,7 +643,7 @@ export function Start() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 7. Roadmap                                                          */
+/* 7. Beta Status & Roadmap                                            */
 /* ------------------------------------------------------------------ */
 
 export function Roadmap() {
@@ -578,9 +655,9 @@ export function Roadmap() {
       current: false,
     },
     {
-      tag: "Current",
-      version: "v0.3.10",
-      body: "LLVM native backend, ~295 KB binaries, setup.sh/ps1 & Kode-Setup.exe, bytes, try/catch/finally, HTTP/TLS, PostgreSQL, and 96 error codes.",
+      tag: "Beta · Current",
+      version: `v${VERSION}`,
+      body: "Works today on macOS arm64 and Linux x86-64. Windows preview builds run in CI; features may change before 1.0.",
       current: true,
     },
     {
@@ -592,19 +669,27 @@ export function Roadmap() {
     {
       tag: "Goal",
       version: "v1.0",
-      body: "Self-hosting compiler written in Kode, full cross-compilation packs, and stable v1.0 spec.",
+      body: "Self-hosting compiler written in Kode, verified Windows binaries, and stable v1.0 spec.",
       current: false,
     },
   ];
 
   return (
     <Sec id="roadmap" label="rm-t">
-      <span className={eyebrow}>Roadmap</span>
-      <h2 id="rm-t" className={`${h2} mt-3`}>
-        Where Kode is going.
-      </h2>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span className={eyebrow}>Beta status and roadmap</span>
+          <h2 id="rm-t" className={`${h2} mt-3`}>
+            Where Kode is today.
+          </h2>
+        </div>
+        <Link href="/kode/guide#limits" className={`${mono.className} shrink-0 text-xs uppercase tracking-wider ${link}`}>
+          Read all limits →
+        </Link>
+      </div>
+
       <p className={lead}>
-        Developed in the open by Ecocee — from early prototype to a self-hosting v1.0 release.
+        Kode is beta software developed in the open by Ecocee. Language and tooling work today on macOS and Linux; Windows builds and the self-hosted front end are partial.
       </p>
 
       <div className="mt-10 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
@@ -649,19 +734,19 @@ export function KodeFAQ() {
   const faqs = [
     {
       q: "What is Kode and who develops it?",
-      a: "Kode is a compiled, statically typed programming language developed by Ecocee (Ernakulam, Kerala, India). It pairs easy-to-read syntax with LLVM native speed and ~295 KB binaries.",
+      a: "Kode is a statically typed language developed by Ecocee (Ernakulam, Kerala, India) that compiles to one native binary with reference-counted memory and no garbage collector.",
     },
     {
       q: "How do I install Kode on macOS, Linux, or Windows?",
       a: "On macOS and Linux, run curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh. On Windows (preview), run irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex or download Kode-Setup.exe.",
     },
     {
-      q: "What else do I need to compile Kode programs?",
-      a: "You need a C compiler/linker: xcode-select --install on macOS, clang 15+ or gcc on Linux, or MinGW-w64 gcc on Windows. Run kode doctor anytime to check your setup.",
+      q: "Is Kode production-ready or still in beta?",
+      a: "Kode is in beta (v0.3.11). The language and tooling work today on macOS arm64 and Linux x86-64; Windows builds run in CI and have not yet been verified by hand, and the self-hosted compiler is front-end only.",
     },
     {
-      q: "How does Kode compare to Python, Node, Go, or C?",
-      a: "Kode reads cleanly like Python or JS, but compiles to native code like C and Go — running tight loops at ~1.01× of C (-O2) while using ~1.76 MB of memory.",
+      q: "What are the current limitations?",
+      a: "int is 64-bit signed with wrapping arithmetic, reference-counted cycles currently leak (weak is designed, not implemented), there is no DWARF debug info or C FFI, and package dependencies are path-only. See the full list in the Language Guide.",
     },
     {
       q: "What license is Kode under?",
@@ -714,19 +799,20 @@ export function Footer() {
     [
       "Learn Kode",
       [
-        ["Documentation", `${GH}/tree/main/docs`],
+        ["Language guide", "/kode/guide"],
         ["Install guide", `${DOC}/install.md`],
         ["Cheat sheet", `${DOC}/cheatsheet.md`],
+        ["Docs map", `${DOC}/README.md`],
         ["Examples", `${GH}/tree/main/examples`],
       ],
     ],
     [
       "Explore",
       [
-        ["Why Kode", "#why"],
-        ["Benchmarks", "#footprint"],
-        ["Install & setup", "#start"],
-        ["Roadmap", "#roadmap"],
+        ["Why Kode", "/kode#why"],
+        ["Benchmarks", "/kode#footprint"],
+        ["Install & download", "/kode#start"],
+        ["Beta limits", "/kode/guide#limits"],
       ],
     ],
     [
@@ -734,7 +820,7 @@ export function Footer() {
       [
         ["GitHub repository", GH],
         ["Releases", `${GH}/releases`],
-        ["Discussions", `${GH}/discussions`],
+        ["Issues", `${GH}/issues`],
         ["Contributing", `${GH}/blob/main/CONTRIBUTING.md`],
       ],
     ],
@@ -757,16 +843,27 @@ export function Footer() {
             </Link>
 
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#BBA6D4]">
-              A compiled, statically typed programming language developed by{" "}
+              A statically typed language by{" "}
               <Link href="/" className="text-[#F5A623] underline underline-offset-4 hover:text-white">
                 Ecocee
               </Link>
-              . Built for cloud backends and AI agents.
+              {" "}that compiles to one native binary. Star the repo on{" "}
+              <a
+                href={GH}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackGithubClick("kode")}
+                className="text-white underline underline-offset-4 hover:text-[#F5A623]"
+              >
+                GitHub
+              </a>
+              .
             </p>
 
             <div className={`${mono.className} mt-6 flex flex-wrap items-center gap-2 text-xs`}>
               <span className="rounded-[3px] border border-white/15 px-2.5 py-1 text-[#D9C8EE]">Apache-2.0</span>
-              <span className="rounded-[3px] border border-white/15 px-2.5 py-1 text-[#F5A623]">v0.3.10</span>
+              <span className="rounded-[3px] border border-white/15 px-2.5 py-1 text-[#F5A623]">v{VERSION}</span>
+              <span className="rounded-[3px] border border-white/15 px-2.5 py-1 text-[#D9C8EE]">ABI 0006</span>
             </div>
           </div>
 
@@ -830,7 +927,9 @@ export function Footer() {
         <div className={`${wrap} flex flex-col gap-6 py-6 sm:flex-row sm:items-center sm:justify-between`}>
           <div className="flex flex-col gap-1">
             <p className="text-sm text-[#D9C8EE]">© 2026 Ecocee. All rights reserved.</p>
-            <p className="text-xs text-[#8E78A5]">Kode is released under the Apache-2.0 license.</p>
+            <p className="text-xs text-[#8E78A5]">
+              Apache-2.0 license. &quot;Kode&quot; and &quot;Ecocee&quot; are trademarks.
+            </p>
           </div>
 
           <Link

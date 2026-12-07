@@ -15,7 +15,7 @@ Contact: info@ecocee.in | Website: https://ecocee.in
 
 Kode is an ahead-of-time compiled, statically typed programming language developed by Ecocee. It combines clean, expressive syntax with LLVM native performance and small native binaries (~295 KB stripped). It is built for cloud backends, systems programming, and AI agents.
 
-- Version: 0.3.10 (ABI 0006), development target: 0.4.0-alpha
+- Version: 0.3.11 (beta, ABI 0006), development target: 0.4.0-alpha
 - Compiler: Written in Rust (`kode-syntax`, `kode-sema`, `kode-mir`, `kode-llvm`, `kode-link`), LLVM backend, reference-counted memory with leak detection
 - Pipeline: `source .kode → kode-syntax → AST → kode-sema → kode-mir → kode-llvm → clang / kode-codegen → kode-link → native executable`
 - Quality: 223 passed, 0 failed (`cargo test --workspace`)
@@ -38,6 +38,7 @@ Kode is an ahead-of-time compiled, statically typed programming language develop
 
 - Home: https://ecocee.in
 - Kode: https://ecocee.in/kode
+- Kode Language Guide: https://ecocee.in/kode/guide
 - Solutions: https://ecocee.in/solutions
 - Technology: https://ecocee.in/technology
 - About: https://ecocee.in/about
