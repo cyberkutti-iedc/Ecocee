@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Copy, Terminal } from "lucide-react";
+import { Terminal } from "lucide-react";
+import { ExpandingCopyButton } from "../../_components/motion-primitives";
 import type { DocLanguage } from "../docs-types";
 
 type TokenKind =
@@ -226,24 +227,12 @@ export function CodeBlock({
               {langLabel}
             </span>
           </div>
-          <button
-            type="button"
+          <ExpandingCopyButton
+            copied={copied}
             onClick={handleCopy}
-            aria-label="Copy code to clipboard"
-            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#D4D4D8] bg-white px-2 py-1 text-[11px] font-medium text-[#3F3F46] transition-colors hover:border-[#A1A1AA] hover:text-[#09090B] dark:border-[#32363F] dark:bg-[#16181C] dark:text-[#A1A7B3] dark:hover:border-[#4B515E] dark:hover:text-[#ECEEF2]"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3 w-3 text-[#116329] dark:text-[#7EE787]" />
-                <span>Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3 w-3" />
-                <span>Copy</span>
-              </>
-            )}
-          </button>
+            ariaLabel="Copy code to clipboard"
+            className="border border-[#D4D4D8] bg-white text-[11px] text-[#3F3F46] hover:border-[#A1A1AA] hover:text-[#09090B] dark:border-[#32363F] dark:bg-[#16181C] dark:text-[#A1A7B3] dark:hover:border-[#4B515E] dark:hover:text-[#ECEEF2]"
+          />
         </div>
 
         {/* Code body */}

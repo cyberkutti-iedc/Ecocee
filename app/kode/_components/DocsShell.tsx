@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,6 +17,7 @@ import {
   Sun,
   X,
 } from "lucide-react";
+import { MorphIcon, SPRING_PRESS, SPRING_SNAPPY } from "../../_components/motion-primitives";
 import {
   ALL_DOC_TOPICS,
   DOC_GROUPS,
@@ -40,6 +42,7 @@ export function DocsShell({
   children,
 }: DocsShellProps) {
   const router = useRouter();
+  const prefersReduced = useReducedMotion();
   const [themeMode, setThemeMode] = useState<"light" | "dark">("light");
   const [mounted, setMounted] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -221,30 +224,66 @@ export function DocsShell({
                 <ChevronDown className="h-3.5 w-3.5" />
               )}
             </button>
-            {!isCollapsed && (
-              <ul className="mt-1.5 space-y-0.5 border-l border-[#E4E4E7] dark:border-[#262930]">
-                {topics.map((topic) => {
-                  const isActive = activeTopic?.slug === topic.slug;
-                  return (
-                    <li key={topic.slug}>
-                      <Link
-                        href={`/kode/guide/${topic.slug}`}
-                        onClick={() => setMobileNavOpen(false)}
-                        className={`-ml-px block border-l-2 py-1.5 pl-3 pr-2 text-[13.5px] transition-colors ${
-                          isActive
-                            ? "border-[#C2410C] bg-[#FFF7ED] font-medium text-[#C2410C] dark:border-[#F97316] dark:bg-[#1C1F24] dark:text-[#FB923C]"
-                            : "border-transparent text-[#52525B] hover:border-[#D4D4D8] hover:text-[#09090B] dark:text-[#A1A7B3] dark:hover:border-[#3F4450] dark:hover:text-[#ECEEF2]"
-                        }`}
-                      >
-                        <span className="mr-1.5 font-mono text-[11px] opacity-65">
-                          {topic.number}.
-                        </span>
-                        {topic.shortTitle}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+            {mounted ? (
+              <AnimatePresence initial={false}>
+                {!isCollapsed && (
+                  <motion.ul
+                    initial={prefersReduced ? false : { opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
+                    transition={SPRING_SNAPPY}
+                    className="mt-1.5 space-y-0.5 overflow-hidden border-l border-[#E4E4E7] dark:border-[#262930]"
+                  >
+                    {topics.map((topic) => {
+                      const isActive = activeTopic?.slug === topic.slug;
+                      return (
+                        <li key={topic.slug}>
+                          <Link
+                            href={`/kode/guide/${topic.slug}`}
+                            onClick={() => setMobileNavOpen(false)}
+                            className={`-ml-px block border-l-2 py-1.5 pl-3 pr-2 text-[13.5px] transition-colors ${
+                              isActive
+                                ? "border-[#C2410C] bg-[#FFF7ED] font-medium text-[#C2410C] dark:border-[#F97316] dark:bg-[#1C1F24] dark:text-[#FB923C]"
+                                : "border-transparent text-[#52525B] hover:border-[#D4D4D8] hover:text-[#09090B] dark:text-[#A1A7B3] dark:hover:border-[#3F4450] dark:hover:text-[#ECEEF2]"
+                            }`}
+                          >
+                            <span className="mr-1.5 font-mono text-[11px] opacity-65">
+                              {topic.number}.
+                            </span>
+                            {topic.shortTitle}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </motion.ul>
+                )}
+              </AnimatePresence>
+            ) : (
+              !isCollapsed && (
+                <ul className="mt-1.5 space-y-0.5 border-l border-[#E4E4E7] dark:border-[#262930]">
+                  {topics.map((topic) => {
+                    const isActive = activeTopic?.slug === topic.slug;
+                    return (
+                      <li key={topic.slug}>
+                        <Link
+                          href={`/kode/guide/${topic.slug}`}
+                          onClick={() => setMobileNavOpen(false)}
+                          className={`-ml-px block border-l-2 py-1.5 pl-3 pr-2 text-[13.5px] transition-colors ${
+                            isActive
+                              ? "border-[#C2410C] bg-[#FFF7ED] font-medium text-[#C2410C] dark:border-[#F97316] dark:bg-[#1C1F24] dark:text-[#FB923C]"
+                              : "border-transparent text-[#52525B] hover:border-[#D4D4D8] hover:text-[#09090B] dark:text-[#A1A7B3] dark:hover:border-[#3F4450] dark:hover:text-[#ECEEF2]"
+                          }`}
+                        >
+                          <span className="mr-1.5 font-mono text-[11px] opacity-65">
+                            {topic.number}.
+                          </span>
+                          {topic.shortTitle}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )
             )}
           </div>
         );
@@ -260,14 +299,18 @@ export function DocsShell({
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2.5">
-              <button
+              <motion.button
                 type="button"
                 onClick={() => setMobileNavOpen((v) => !v)}
                 aria-label="Toggle documentation menu"
+                whileTap={prefersReduced ? undefined : { scale: 0.94 }}
+                transition={SPRING_PRESS}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#E4E4E7] text-[#3F3F46] hover:bg-[#F4F4F5] lg:hidden dark:border-[#262930] dark:text-[#A1A7B3] dark:hover:bg-[#1C1F24]"
               >
-                {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-              </button>
+                <MorphIcon iconKey={mobileNavOpen ? "close" : "menu"}>
+                  {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                </MorphIcon>
+              </motion.button>
               <Link href="/kode" className="flex items-center gap-2.5">
                 <Image
                   src="/kode/logo.png"
@@ -334,29 +377,35 @@ export function DocsShell({
               </kbd>
             </button>
 
-            <button
+            <motion.button
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle color theme"
               title={themeMode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              whileTap={prefersReduced ? undefined : { scale: 0.95 }}
+              transition={SPRING_PRESS}
               className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#E4E4E7] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#3F3F46] transition-colors hover:bg-[#F4F4F5] dark:border-[#262930] dark:bg-[#16181C] dark:text-[#A1A7B3] dark:hover:bg-[#1C1F24]"
             >
               {mounted ? (
                 themeMode === "dark" ? (
                   <>
-                    <Sun className="h-3.5 w-3.5 text-[#F5A623]" />
+                    <MorphIcon iconKey="sun">
+                      <Sun className="h-3.5 w-3.5 text-[#F5A623]" />
+                    </MorphIcon>
                     <span className="hidden sm:inline">Light</span>
                   </>
                 ) : (
                   <>
-                    <Moon className="h-3.5 w-3.5" />
+                    <MorphIcon iconKey="moon">
+                      <Moon className="h-3.5 w-3.5" />
+                    </MorphIcon>
                     <span className="hidden sm:inline">Dark</span>
                   </>
                 )
               ) : (
                 <span className="h-3.5 w-3.5" />
               )}
-            </button>
+            </motion.button>
           </div>
         </div>
       </header>

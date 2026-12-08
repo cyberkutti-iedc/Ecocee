@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./kode.css";
 import { Hero } from "../_components/hero";
 import { Why, Code, Speed, Inside, Agents, Roadmap, Start, KodeFAQ, Footer } from "../_components/sections";
+import { OwlGame } from "../_components/OwlGame";
 
 const URL = "https://ecocee.in/kode";
 const TITLE = "Kode — Compiled Language for Cloud & AI | Ecocee";
@@ -150,6 +151,7 @@ export default function Page() {
       <Speed />
       <Inside />
       <Agents />
+      <OwlGame />
       <Roadmap />
       <Start />
       <KodeFAQ />

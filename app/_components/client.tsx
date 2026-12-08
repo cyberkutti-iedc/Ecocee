@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, Reorder, motion, useReducedMotion } from "framer-motion";
 import { trackInstallCopy } from "@/lib/analytics";
+import { ExpandingCopyButton, SPRING_PRESS, SPRING_SNAPPY } from "./motion-primitives";
 
 export function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -106,10 +108,33 @@ const TOK = /(#.*|"[^"]*"|\b(?:fn|if|else|return|spawn|await|while|for|in|try|ca
 const KW = /^(fn|if|else|return|spawn|await|while|for|in|try|catch|finally|throw|class|interface|implements|enum|match|const|pub|break|continue|and|or|not|none)$/;
 const TYP = /^(Channel|User|Error)$/;
 
+const SLIDE_VARIANTS = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * 24 }),
+  center: { opacity: 1, x: 0 },
+  exit: (dir: number) => ({ opacity: 0, x: dir * -24 }),
+};
+
 export function CodeTabs() {
-  const [i, setI] = useState(0);
+  const prefersReduced = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  const [tabs, setTabs] = useState(TABS);
+  const [activeId, setActiveId] = useState(TABS[0].id);
+  const [direction, setDirection] = useState(1);
   const [copied, setCopied] = useState(false);
-  const t = TABS[i];
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const i = Math.max(0, tabs.findIndex((x) => x.id === activeId));
+  const t = tabs[i] ?? tabs[0];
+
+  const selectTab = (nextId: string) => {
+    const nextIdx = tabs.findIndex((x) => x.id === nextId);
+    setDirection(nextIdx >= i ? 1 : -1);
+    setActiveId(nextId);
+    setCopied(false);
+  };
 
   const handleCopyCode = () => {
     navigator.clipboard.writeText(t.code).then(() => {
@@ -121,41 +146,123 @@ export function CodeTabs() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[190px_1fr]">
-      <div role="tablist" aria-label="Code samples" className="flex gap-2 overflow-x-auto pb-2 scrollbar-none lg:overflow-visible lg:flex-col">
-        {TABS.map((x, n) => (
-          <button key={x.id} role="tab" aria-selected={i === n} onClick={() => { setI(n); setCopied(false); }}
-            className={`shrink-0 rounded-[3px] px-4 py-2.5 text-left text-sm font-medium transition-colors ${
-              i === n
-                ? "bg-[#1E0A33] text-white dark:bg-[#F4ECFC] dark:text-[#12081F]"
-                : "border border-[#1E0A33]/15 bg-white text-[#5B4378] hover:border-[#7B2FBE] hover:text-[#1E0A33] dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E] dark:text-[#BBA6D4] dark:hover:text-white"
-            }`}>
-            {x.id}
-          </button>
-        ))}
-      </div>
+      {mounted ? (
+        <Reorder.Group
+          axis="y"
+          values={tabs}
+          onReorder={setTabs}
+          role="tablist"
+          aria-label="Code samples"
+          className="flex gap-2 overflow-x-auto pb-2 scrollbar-none lg:flex-col lg:overflow-visible"
+        >
+          {tabs.map((x) => {
+            const active = x.id === t.id;
+            return (
+              <Reorder.Item
+                key={x.id}
+                value={x}
+                as="div"
+                whileDrag={prefersReduced ? undefined : { scale: 1.02 }}
+                transition={SPRING_SNAPPY}
+                className="relative shrink-0"
+              >
+                <motion.button
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => selectTab(x.id)}
+                  whileTap={prefersReduced ? undefined : { scale: 0.97 }}
+                  transition={SPRING_PRESS}
+                  className={`relative w-full cursor-grab rounded-[3px] px-4 py-2.5 text-left text-sm font-medium transition-colors active:cursor-grabbing ${
+                    active
+                      ? "text-white dark:text-[#12081F]"
+                      : "border border-[#1E0A33]/15 bg-white text-[#5B4378] hover:border-[#7B2FBE] hover:text-[#1E0A33] dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E] dark:text-[#BBA6D4] dark:hover:text-white"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="code-tab-indicator"
+                      transition={SPRING_SNAPPY}
+                      className="absolute inset-0 rounded-[3px] bg-[#1E0A33] dark:bg-[#F4ECFC]"
+                    />
+                  )}
+                  <span className="relative z-10">{x.id}</span>
+                </motion.button>
+              </Reorder.Item>
+            );
+          })}
+        </Reorder.Group>
+      ) : (
+        <div role="tablist" aria-label="Code samples" className="flex gap-2 overflow-x-auto pb-2 scrollbar-none lg:flex-col lg:overflow-visible">
+          {tabs.map((x) => {
+            const active = x.id === t.id;
+            return (
+              <button
+                key={x.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => selectTab(x.id)}
+                className={`shrink-0 rounded-[3px] px-4 py-2.5 text-left text-sm font-medium transition-colors ${
+                  active
+                    ? "bg-[#1E0A33] text-white dark:bg-[#F4ECFC] dark:text-[#12081F]"
+                    : "border border-[#1E0A33]/15 bg-white text-[#5B4378] hover:border-[#7B2FBE] hover:text-[#1E0A33] dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E] dark:text-[#BBA6D4] dark:hover:text-white"
+                }`}
+              >
+                {x.id}
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div className="overflow-hidden rounded-[4px] border border-[#1E0A33]/15 text-[#F4ECFC] dark:border-[#F4ECFC]/15" style={{ background: "var(--code)" }}>
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-3 text-xs text-[#BBA6D4]">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-[#F5A623]" />
             <span className="mono">{t.file}</span>
           </div>
-          <button
-            type="button"
+          <ExpandingCopyButton
+            copied={copied}
             onClick={handleCopyCode}
-            aria-label={`Copy ${t.file} code`}
-            className="rounded-[3px] border border-white/15 px-2.5 py-1 font-mono text-[11px] text-[#D9C8EE] transition-colors hover:border-[#F5A623] hover:text-white"
-          >
-            {copied ? "Copied" : "Copy"}
-          </button>
+            ariaLabel={`Copy ${t.file} code`}
+            className="border border-white/15 font-mono text-[11px] text-[#D9C8EE] hover:border-[#F5A623] hover:text-white"
+          />
         </div>
-        <pre role="tabpanel" className="mono min-h-[220px] overflow-x-auto p-5 text-[14px] leading-7"><code>
-          {t.code.split("\n").map((ln, n) => (
-            <div key={n} className="flex"><span className="w-8 shrink-0 select-none text-[#7D6A99]">{n + 1}</span><span>
-              {ln.split(TOK).map((p, k) => p.startsWith("#") ? <span key={k} className="text-[#9C88B8]">{p}</span> : p.startsWith('"') ? <span key={k} className="text-[#7FE0C4]">{p}</span> : KW.test(p) ? <span key={k} className="text-[#F5A623]">{p}</span> : TYP.test(p) ? <span key={k} className="font-medium text-[#C58BF2]">{p}</span> : p)}
-            </span></div>
-          ))}
-        </code></pre>
-        {t.out && <div className="mono border-t border-white/10 px-5 py-3 text-xs"><span className="text-[#9C88B8]">output  </span><span className="text-[#7FE0C4]">{t.out}</span></div>}
+        <div className="relative overflow-hidden">
+          {mounted ? (
+            <AnimatePresence initial={false} custom={direction}>
+              <motion.div
+                key={t.id}
+                custom={direction}
+                variants={prefersReduced ? undefined : SLIDE_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={SPRING_SNAPPY}
+              >
+                <pre role="tabpanel" className="mono min-h-[220px] overflow-x-auto p-5 text-[14px] leading-7"><code>
+                  {t.code.split("\n").map((ln, n) => (
+                    <div key={n} className="flex"><span className="w-8 shrink-0 select-none text-[#7D6A99]">{n + 1}</span><span>
+                      {ln.split(TOK).map((p, k) => p.startsWith("#") ? <span key={k} className="text-[#9C88B8]">{p}</span> : p.startsWith('"') ? <span key={k} className="text-[#7FE0C4]">{p}</span> : KW.test(p) ? <span key={k} className="text-[#F5A623]">{p}</span> : TYP.test(p) ? <span key={k} className="font-medium text-[#C58BF2]">{p}</span> : p)}
+                    </span></div>
+                  ))}
+                </code></pre>
+                {t.out && <div className="mono border-t border-white/10 px-5 py-3 text-xs"><span className="text-[#9C88B8]">output  </span><span className="text-[#7FE0C4]">{t.out}</span></div>}
+              </motion.div>
+            </AnimatePresence>
+          ) : (
+            <div>
+              <pre role="tabpanel" className="mono min-h-[220px] overflow-x-auto p-5 text-[14px] leading-7"><code>
+                {t.code.split("\n").map((ln, n) => (
+                  <div key={n} className="flex"><span className="w-8 shrink-0 select-none text-[#7D6A99]">{n + 1}</span><span>
+                    {ln.split(TOK).map((p, k) => p.startsWith("#") ? <span key={k} className="text-[#9C88B8]">{p}</span> : p.startsWith('"') ? <span key={k} className="text-[#7FE0C4]">{p}</span> : KW.test(p) ? <span key={k} className="text-[#F5A623]">{p}</span> : TYP.test(p) ? <span key={k} className="font-medium text-[#C58BF2]">{p}</span> : p)}
+                  </span></div>
+                ))}
+              </code></pre>
+              {t.out && <div className="mono border-t border-white/10 px-5 py-3 text-xs"><span className="text-[#9C88B8]">output  </span><span className="text-[#7FE0C4]">{t.out}</span></div>}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -175,14 +282,12 @@ export function Copy({ text }: { text: string }) {
   return (
     <div className="mono flex items-center justify-between gap-4 rounded-[3px] border border-white/15 px-4 py-3 text-[13.5px] text-[#F4ECFC]" style={{ background: "var(--code)" }}>
       <code className="overflow-x-auto whitespace-nowrap"><span className="text-[#F5A623]">$ </span>{text}</code>
-      <button
-        type="button"
+      <ExpandingCopyButton
+        copied={ok}
         onClick={handleCopy}
-        aria-label={`Copy command: ${text}`}
-        className="shrink-0 rounded-[3px] border border-white/20 px-3 py-1 text-xs font-medium text-[#D9C8EE] transition-colors hover:border-[#F5A623] hover:text-white"
-      >
-        {ok ? "Copied" : "Copy"}
-      </button>
+        ariaLabel={`Copy command: ${text}`}
+        className="shrink-0 border border-white/20 text-xs font-medium text-[#D9C8EE] hover:border-[#F5A623] hover:text-white"
+      />
     </div>
   );
 }

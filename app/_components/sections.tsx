@@ -2,10 +2,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Figtree, JetBrains_Mono } from "next/font/google";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowUpDown, Minus, Plus, RotateCcw, X } from "lucide-react";
 import { CodeTabs, Copy } from "./client";
 import { trackGithubClick } from "@/lib/analytics";
+import {
+  MagneticWrap,
+  MorphIcon,
+  NumberCounter,
+  SPRING_PRESS,
+  SPRING_SNAPPY,
+  SpotlightCell,
+} from "./motion-primitives";
 
 /**
  * Kode landing page sections below hero.tsx.
@@ -98,11 +108,11 @@ export function Why() {
 
       <div className="mt-10 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
         {pillars.map((p) => (
-          <div key={p.title} className="p-7">
+          <SpotlightCell key={p.title} className="p-7">
             <span className={`block h-1 w-7 ${p.accent}`} />
             <h3 className="mt-5 text-lg font-semibold tracking-tight">{p.title}</h3>
             <p className={`mt-2 text-sm leading-relaxed ${muted}`}>{p.body}</p>
-          </div>
+          </SpotlightCell>
         ))}
       </div>
     </Sec>
@@ -126,17 +136,21 @@ export function Code() {
             Start with hello world, types, functions, classes, optionals, collections, errors, and tasks.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/kode/guide" className={btnDark}>
-              <span>Read full guide</span>
-            </Link>
-            <a
-              href={`${DOC}/cheatsheet.md`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={btnLine}
-            >
-              <span>Cheat sheet</span>
-            </a>
+            <MagneticWrap>
+              <Link href="/kode/guide" className={btnDark}>
+                <span>Read full guide</span>
+              </Link>
+            </MagneticWrap>
+            <MagneticWrap>
+              <a
+                href={`${DOC}/cheatsheet.md`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={btnLine}
+              >
+                <span>Cheat sheet</span>
+              </a>
+            </MagneticWrap>
           </div>
         </div>
 
@@ -150,20 +164,52 @@ export function Code() {
 /* 3. Speed & Full Language Comparison (from benchmarks/report.md)     */
 /* ------------------------------------------------------------------ */
 
+type BenchSortKey = "default" | "kodeMs" | "cMs" | "goMs" | "rssMb";
+
+const INITIAL_BENCHMARKS = [
+  { name: "fib(38)", kode: "4 ms", kodeMs: 4, c: "59 ms", cMs: 59, go: "145 ms", goMs: 145, node: "366 ms", py: "3,115 ms", rss: "1.77 MB", rssMb: 1.77 },
+  { name: "loop_mod", kode: "12 ms", kodeMs: 12, c: "12 ms", cMs: 12, go: "30 ms", goMs: 30, node: "52 ms", py: "4,011 ms", rss: "1.77 MB", rssMb: 1.77 },
+  { name: "mandel", kode: "17 ms", kodeMs: 17, c: "13 ms", cMs: 13, go: "15 ms", goMs: 15, node: "34 ms", py: "1,062 ms", rss: "1.76 MB", rssMb: 1.76 },
+  { name: "collatz", kode: "255 ms", kodeMs: 255, c: "221 ms", cMs: 221, go: "298 ms", goMs: 298, node: "2,249 ms", py: "14,429 ms", rss: "1.76 MB", rssMb: 1.76 },
+  { name: "sieve", kode: "30 ms", kodeMs: 30, c: "13 ms", cMs: 13, go: "22 ms", goMs: 22, node: "334 ms", py: "2,020 ms", rss: "13.7 MB", rssMb: 13.7 },
+];
+
 export function Speed() {
-  const benchmarks = [
-    { name: "fib(38)", kode: "4 ms", c: "59 ms", go: "145 ms", node: "366 ms", py: "3,115 ms", rss: "1.77 MB" },
-    { name: "loop_mod", kode: "12 ms", c: "12 ms", go: "30 ms", node: "52 ms", py: "4,011 ms", rss: "1.77 MB" },
-    { name: "mandel", kode: "17 ms", c: "13 ms", go: "15 ms", node: "34 ms", py: "1,062 ms", rss: "1.76 MB" },
-    { name: "collatz", kode: "255 ms", c: "221 ms", go: "298 ms", node: "2,249 ms", py: "14,429 ms", rss: "1.76 MB" },
-    { name: "sieve", kode: "30 ms", c: "13 ms", go: "22 ms", node: "334 ms", py: "2,020 ms", rss: "13.7 MB" },
-  ];
+  const prefersReduced = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const [sortKey, setSortKey] = useState<BenchSortKey>("default");
+  const [sortAsc, setSortAsc] = useState(true);
+  const [removedStack, setRemovedStack] = useState<string[]>([]);
+
+  const handleSort = (key: Exclude<BenchSortKey, "default">) => {
+    if (sortKey === key) {
+      setSortAsc((prev) => !prev);
+    } else {
+      setSortKey(key);
+      setSortAsc(true);
+    }
+  };
+
+  const visibleRows = INITIAL_BENCHMARKS.filter((b) => !removedStack.includes(b.name));
+  const sortedRows =
+    sortKey === "default"
+      ? visibleRows
+      : [...visibleRows].sort((a, b) =>
+          sortAsc ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey]
+        );
+
+  const lastRemoved = removedStack[removedStack.length - 1];
+
+  const handleUndo = () => {
+    setRemovedStack((prev) => prev.slice(0, -1));
+  };
 
   const highlights = [
-    { stat: "1.01×", label: "vs C (-O2) on tight loops" },
-    { stat: "295 KB", label: "Release binary size (stripped)" },
-    { stat: "1.76 MB", label: "Peak memory (vs Python 14.5 MB, Node 48 MB)" },
-    { stat: "0.01×", label: "StringBuilder vs + text concat" },
+    { val: 1.01, decimals: 2, suffix: "×", label: "vs C (-O2) on tight loops" },
+    { val: 295, decimals: 0, suffix: " KB", label: "Release binary size (stripped)" },
+    { val: 1.76, decimals: 2, suffix: " MB", label: "Peak memory (vs Python 14.5 MB, Node 48 MB)" },
+    { val: 0.01, decimals: 2, suffix: "×", label: "StringBuilder vs + text concat" },
   ];
 
   return (
@@ -193,7 +239,7 @@ export function Speed() {
         {highlights.map((h) => (
           <div key={h.label} className="p-5">
             <div className={`${mono.className} text-2xl font-semibold tracking-tight text-[#7B2FBE] dark:text-[#F5A623]`}>
-              {h.stat}
+              <NumberCounter value={h.val} decimals={h.decimals} suffix={h.suffix} />
             </div>
             <p className={`mt-1 text-xs ${muted}`}>{h.label}</p>
           </div>
@@ -206,29 +252,133 @@ export function Speed() {
             <thead>
               <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-[#BBA6D4]">
                 <th className="pb-3 font-semibold">Program</th>
-                <th className="pb-3 font-semibold text-[#F5A623]">Kode</th>
-                <th className="pb-3 font-semibold">C (-O2)</th>
-                <th className="pb-3 font-semibold">Go</th>
+                <th className="pb-3 font-semibold text-[#F5A623]">
+                  <button
+                    type="button"
+                    onClick={() => handleSort("kodeMs")}
+                    className="inline-flex items-center gap-1 hover:text-white"
+                  >
+                    <span>Kode</span>
+                    <ArrowUpDown className="h-3 w-3" />
+                  </button>
+                </th>
+                <th className="pb-3 font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => handleSort("cMs")}
+                    className="inline-flex items-center gap-1 hover:text-white"
+                  >
+                    <span>C (-O2)</span>
+                    <ArrowUpDown className="h-3 w-3" />
+                  </button>
+                </th>
+                <th className="pb-3 font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => handleSort("goMs")}
+                    className="inline-flex items-center gap-1 hover:text-white"
+                  >
+                    <span>Go</span>
+                    <ArrowUpDown className="h-3 w-3" />
+                  </button>
+                </th>
                 <th className="pb-3 font-semibold">Node v24</th>
                 <th className="pb-3 font-semibold">Python 3.14</th>
-                <th className="pb-3 text-right font-semibold">Kode RSS</th>
+                <th className="pb-3 text-right font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => handleSort("rssMb")}
+                    className="inline-flex items-center gap-1 hover:text-white"
+                  >
+                    <span>Kode RSS</span>
+                    <ArrowUpDown className="h-3 w-3" />
+                  </button>
+                </th>
+                <th className="w-8 pb-3 text-right font-semibold">
+                  <span className="sr-only">Hide row</span>
+                </th>
               </tr>
             </thead>
             <tbody className={`${mono.className} divide-y divide-white/5`}>
-              {benchmarks.map((b) => (
-                <tr key={b.name} className="hover:bg-white/[0.02]">
-                  <td className="py-3 font-medium text-white">{b.name}</td>
-                  <td className="py-3 font-bold text-[#F5A623]">{b.kode}</td>
-                  <td className="py-3 text-[#C58BF2]">{b.c}</td>
-                  <td className="py-3 text-white/80">{b.go}</td>
-                  <td className="py-3 text-white/60">{b.node}</td>
-                  <td className="py-3 text-white/40">{b.py}</td>
-                  <td className="py-3 text-right text-xs text-[#7FE0C4]">{b.rss}</td>
-                </tr>
-              ))}
+              {mounted ? (
+                <AnimatePresence initial={false}>
+                  {sortedRows.map((b) => (
+                    <motion.tr
+                      key={b.name}
+                      layout={!prefersReduced}
+                      initial={prefersReduced ? false : { opacity: 0, y: -8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={prefersReduced ? undefined : { opacity: 0, x: 18 }}
+                      transition={SPRING_SNAPPY}
+                      className="hover:bg-white/[0.02]"
+                    >
+                      <td className="py-3 font-medium text-white">{b.name}</td>
+                      <td className="py-3 font-bold text-[#F5A623]">{b.kode}</td>
+                      <td className="py-3 text-[#C58BF2]">{b.c}</td>
+                      <td className="py-3 text-white/80">{b.go}</td>
+                      <td className="py-3 text-white/60">{b.node}</td>
+                      <td className="py-3 text-white/40">{b.py}</td>
+                      <td className="py-3 text-right text-xs text-[#7FE0C4]">{b.rss}</td>
+                      <td className="py-3 text-right">
+                        <motion.button
+                          type="button"
+                          onClick={() => setRemovedStack((prev) => [...prev, b.name])}
+                          whileTap={prefersReduced ? undefined : { scale: 0.9 }}
+                          aria-label={`Hide ${b.name} row`}
+                          className="inline-flex h-6 w-6 items-center justify-center rounded-[3px] text-[#BBA6D4]/60 transition-colors hover:bg-white/10 hover:text-white"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </motion.button>
+                      </td>
+                    </motion.tr>
+                  ))}
+                </AnimatePresence>
+              ) : (
+                sortedRows.map((b) => (
+                  <tr key={b.name} className="hover:bg-white/[0.02]">
+                    <td className="py-3 font-medium text-white">{b.name}</td>
+                    <td className="py-3 font-bold text-[#F5A623]">{b.kode}</td>
+                    <td className="py-3 text-[#C58BF2]">{b.c}</td>
+                    <td className="py-3 text-white/80">{b.go}</td>
+                    <td className="py-3 text-white/60">{b.node}</td>
+                    <td className="py-3 text-white/40">{b.py}</td>
+                    <td className="py-3 text-right text-xs text-[#7FE0C4]">{b.rss}</td>
+                    <td className="py-3 text-right" />
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
+        {mounted && (
+          <AnimatePresence initial={false}>
+            {lastRemoved && (
+              <motion.div
+                initial={prefersReduced ? false : { opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
+                transition={SPRING_SNAPPY}
+                className="overflow-hidden"
+              >
+                <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs text-[#D9C8EE]">
+                  <span>
+                    Hidden <code className="font-mono text-[#F5A623]">{lastRemoved}</code>
+                  </span>
+                  <motion.button
+                    type="button"
+                    onClick={handleUndo}
+                    whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+                    transition={SPRING_PRESS}
+                    className="inline-flex items-center gap-1.5 rounded-[3px] border border-white/20 px-2.5 py-1 font-medium text-white hover:border-[#F5A623]"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Undo</span>
+                  </motion.button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        )}
         <p className="mt-4 border-t border-white/10 pt-4 text-xs text-[#BBA6D4]">
           Note: In <code className="font-mono text-[#F5A623]">fib(38)</code>, Kode&apos;s optimizer inlines one recursive step before LLVM; <code className="font-mono text-[#F5A623]">sieve</code> is a known outlier. Full numbers and unoptimized runs are in <code className="font-mono text-[#F5A623]">benchmarks/report.md</code>.
         </p>
@@ -305,34 +455,36 @@ export function Inside() {
       <div className="mt-10 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 bg-white dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E] sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-3">
         {docCards.map((d) =>
           d.internal ? (
-            <Link
-              key={d.title}
-              href={d.href}
-              className={`group flex flex-col justify-between p-7 transition-colors hover:bg-[#F9F6FC] dark:hover:bg-white/[0.03] ${focus}`}
-            >
-              <div>
-                <h3 className="text-base font-semibold tracking-tight">
-                  {d.title}
-                </h3>
-                <p className={`mt-2 text-sm leading-relaxed ${muted}`}>{d.desc}</p>
-              </div>
-            </Link>
+            <SpotlightCell key={d.title}>
+              <Link
+                href={d.href}
+                className={`group flex h-full flex-col justify-between p-7 transition-colors ${focus}`}
+              >
+                <div>
+                  <h3 className="text-base font-semibold tracking-tight">
+                    {d.title}
+                  </h3>
+                  <p className={`mt-2 text-sm leading-relaxed ${muted}`}>{d.desc}</p>
+                </div>
+              </Link>
+            </SpotlightCell>
           ) : (
-            <a
-              key={d.title}
-              href={d.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackGithubClick("kode")}
-              className={`group flex flex-col justify-between p-7 transition-colors hover:bg-[#F9F6FC] dark:hover:bg-white/[0.03] ${focus}`}
-            >
-              <div>
-                <h3 className="text-base font-semibold tracking-tight">
-                  {d.title}
-                </h3>
-                <p className={`mt-2 text-sm leading-relaxed ${muted}`}>{d.desc}</p>
-              </div>
-            </a>
+            <SpotlightCell key={d.title}>
+              <a
+                href={d.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackGithubClick("kode")}
+                className={`group flex h-full flex-col justify-between p-7 transition-colors ${focus}`}
+              >
+                <div>
+                  <h3 className="text-base font-semibold tracking-tight">
+                    {d.title}
+                  </h3>
+                  <p className={`mt-2 text-sm leading-relaxed ${muted}`}>{d.desc}</p>
+                </div>
+              </a>
+            </SpotlightCell>
           )
         )}
       </div>
@@ -465,9 +617,28 @@ const RELEASE_ASSETS = [
   },
 ];
 
+const OS_ORDER: Platform[] = ["mac", "linux", "windows"];
+
+const OS_SLIDE_VARIANTS = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * 24 }),
+  center: { opacity: 1, x: 0 },
+  exit: (dir: number) => ({ opacity: 0, x: dir * -24 }),
+};
+
 export function Start() {
+  const prefersReduced = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [os, setOs] = useState<Platform>("mac");
+  const [direction, setDirection] = useState(1);
   const current = PLATFORMS[os];
+
+  const selectOs = (next: Platform) => {
+    const prevIdx = OS_ORDER.indexOf(os);
+    const nextIdx = OS_ORDER.indexOf(next);
+    setDirection(nextIdx >= prevIdx ? 1 : -1);
+    setOs(next);
+  };
 
   return (
     <Sec id="start" label="st-t" alt>
@@ -490,33 +661,53 @@ export function Start() {
         </p>
       </div>
 
-      {/* OS Tabs */}
+      {/* OS Tabs with sliding indicator */}
       <div role="tablist" aria-label="Operating system install instructions" className="mt-8 flex flex-wrap gap-2">
-        {(["mac", "linux", "windows"] as Platform[]).map((key) => {
+        {OS_ORDER.map((key) => {
           const active = os === key;
           return (
-            <button
+            <motion.button
               key={key}
+              type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setOs(key)}
-              className={`rounded-[3px] px-5 py-2.5 text-sm font-medium transition-colors ${
+              onClick={() => selectOs(key)}
+              whileTap={prefersReduced ? undefined : { scale: 0.97 }}
+              transition={SPRING_PRESS}
+              className={`relative rounded-[3px] px-5 py-2.5 text-sm font-medium transition-colors ${
                 active
-                  ? "bg-[#7B2FBE] text-white"
+                  ? "text-white"
                   : "border border-[#1E0A33]/15 bg-white text-[#5B4378] hover:border-[#7B2FBE] hover:text-[#1E0A33] dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E] dark:text-[#BBA6D4] dark:hover:text-white"
               } ${focus}`}
             >
-              {PLATFORMS[key].label}
-            </button>
+              {active && (
+                <motion.span
+                  layoutId="os-tab-indicator"
+                  transition={SPRING_SNAPPY}
+                  className="absolute inset-0 rounded-[3px] bg-[#7B2FBE]"
+                />
+              )}
+              <span className="relative z-10">{PLATFORMS[key].label}</span>
+            </motion.button>
           );
         })}
       </div>
 
-      {/* Setup Steps Grid */}
-      <div
-        role="tabpanel"
-        className="mt-6 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 bg-white dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E] lg:grid-cols-2 lg:divide-x lg:divide-y-0"
-      >
+      {/* Setup Steps Grid with directional slide */}
+      <div className="mt-6 overflow-hidden border border-[#1E0A33]/10 bg-white dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E]">
+        {mounted ? (
+          <AnimatePresence initial={false} custom={direction}>
+            <motion.div
+              key={os}
+              custom={direction}
+              variants={prefersReduced ? undefined : OS_SLIDE_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={SPRING_SNAPPY}
+              role="tabpanel"
+              className="grid divide-y divide-[#1E0A33]/10 dark:divide-[#F4ECFC]/10 lg:grid-cols-2 lg:divide-x lg:divide-y-0"
+            >
         <div className="space-y-6 p-7 sm:p-8">
           <div>
             <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#F5A623]`}>
@@ -572,6 +763,45 @@ export function Start() {
             </Link>
           </div>
         </div>
+            </motion.div>
+          </AnimatePresence>
+        ) : (
+          <div
+            role="tabpanel"
+            className="grid divide-y divide-[#1E0A33]/10 dark:divide-[#F4ECFC]/10 lg:grid-cols-2 lg:divide-x lg:divide-y-0"
+          >
+            <div className="space-y-6 p-7 sm:p-8">
+              <div>
+                <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#F5A623]`}>
+                  1. Install Kode
+                </span>
+                <p className={`mt-1.5 text-sm ${muted}`}>{current.note}</p>
+                <div className="mt-3">
+                  <Copy text={current.installCmd} />
+                </div>
+              </div>
+              <div>
+                <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#F5A623]`}>
+                  2. {current.prereqTitle}
+                </span>
+                <p className={`mt-1.5 text-sm ${muted}`}>{current.prereqDesc}</p>
+                <div className="mt-3">
+                  <Copy text={current.prereqCmd} />
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-col justify-between bg-[#140A20] p-7 text-[#F4ECFC] sm:p-8">
+              <div>
+                <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#F5A623]`}>
+                  3. Write and run your first program
+                </span>
+                <p className="mt-2 text-sm text-[#BBA6D4]">
+                  Save <code className="font-mono text-white">print(&quot;hello, world&quot;)</code> to <code className="font-mono text-white">hello.kode</code>, run it, or build a standalone binary:
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Official VS Code Extension */}
@@ -589,14 +819,16 @@ export function Start() {
           <div className="min-w-[260px]">
             <Copy text="code --install-extension ECOCEE.kode" />
           </div>
-          <a
-            href="https://marketplace.visualstudio.com/items?itemName=ECOCEE.kode"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-[3px] bg-[#7B2FBE] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#6522A3] ${focus}`}
-          >
-            <span>VS Code Marketplace</span>
-          </a>
+          <MagneticWrap>
+            <a
+              href="https://marketplace.visualstudio.com/items?itemName=ECOCEE.kode"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-[3px] bg-[#7B2FBE] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#6522A3] ${focus}`}
+            >
+              <span>VS Code Marketplace</span>
+            </a>
+          </MagneticWrap>
         </div>
       </div>
 
@@ -732,6 +964,9 @@ export function Roadmap() {
 /* ------------------------------------------------------------------ */
 
 export function KodeFAQ() {
+  const prefersReduced = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const faqs = [
@@ -767,24 +1002,44 @@ export function KodeFAQ() {
         {faqs.map((f, idx) => {
           const isOpen = openIndex === idx;
           return (
-            <div key={f.q}>
-              <button
+            <motion.div key={f.q} layout={!prefersReduced} transition={SPRING_SNAPPY}>
+              <motion.button
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
+                whileTap={prefersReduced ? undefined : { scale: 0.99 }}
+                transition={SPRING_PRESS}
                 className={`flex w-full items-center justify-between gap-4 py-5 text-left text-base font-medium transition-colors hover:text-[#7B2FBE] dark:hover:text-[#F5A623] ${focus}`}
               >
                 <span>{f.q}</span>
-                <span className={`${mono.className} shrink-0 text-lg text-[#5B4378] dark:text-[#BBA6D4]`}>
-                  {isOpen ? "−" : "+"}
-                </span>
-              </button>
-              {isOpen && (
-                <p className={`pb-5 pr-8 text-[15px] leading-relaxed ${muted}`}>
-                  {f.a}
-                </p>
+                <MorphIcon iconKey={isOpen ? "minus" : "plus"} className="shrink-0 text-[#5B4378] dark:text-[#BBA6D4]">
+                  {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                </MorphIcon>
+              </motion.button>
+              {mounted ? (
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={prefersReduced ? false : { opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
+                      transition={SPRING_SNAPPY}
+                      className="overflow-hidden"
+                    >
+                      <p className={`pb-5 pr-8 text-[15px] leading-relaxed ${muted}`}>
+                        {f.a}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              ) : (
+                isOpen && (
+                  <p className={`pb-5 pr-8 text-[15px] leading-relaxed ${muted}`}>
+                    {f.a}
+                  </p>
+                )
               )}
-            </div>
+            </motion.div>
           );
         })}
       </div>

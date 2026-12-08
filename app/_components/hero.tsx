@@ -4,7 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Figtree, JetBrains_Mono } from "next/font/google";
+import { motion, useReducedMotion } from "framer-motion";
+import { Menu, X } from "lucide-react";
 import { trackGithubClick, trackInstallCopy } from "@/lib/analytics";
+import {
+  ExpandingCopyButton,
+  MagneticWrap,
+  MorphIcon,
+  NumberCounter,
+  SPRING_PRESS,
+  SPRING_SNAPPY,
+} from "./motion-primitives";
 
 /**
  * Kode Hero — Combines Laravel's /php, /go, and /rust hero architecture:
@@ -126,7 +136,10 @@ function ComboStage() {
             now
           </span>
           <span className="text-[#BBA6D4]">
-            tasks <strong className="font-semibold text-white">0{tasks}</strong>
+            tasks{" "}
+            <strong className="font-semibold text-white">
+              <NumberCounter value={tasks} prefix="0" />
+            </strong>
           </span>
         </div>
 
@@ -270,6 +283,7 @@ function ComboStage() {
 /* ------------------------------------------------------------------ */
 
 export function Hero() {
+  const prefersReduced = useReducedMotion();
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [os, setOs] = useState<PlatformOS>("mac");
@@ -355,25 +369,20 @@ export function Hero() {
               <span>Try Kode</span>
             </a>
 
-            {/* 2-line minimal mobile toggle */}
-            <button
+            {/* 2-line minimal mobile toggle with icon morph */}
+            <motion.button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
               aria-expanded={menuOpen}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
-              className={`flex h-9 w-9 flex-col items-center justify-center gap-1.5 lg:hidden ${focus}`}
+              whileTap={prefersReduced ? undefined : { scale: 0.94 }}
+              transition={SPRING_PRESS}
+              className={`flex h-9 w-9 items-center justify-center lg:hidden ${focus}`}
             >
-              <span
-                className={`block h-0.5 w-5 bg-current transition-transform ${
-                  menuOpen ? "translate-y-1 rotate-45" : ""
-                }`}
-              />
-              <span
-                className={`block h-0.5 w-5 bg-current transition-transform ${
-                  menuOpen ? "-translate-y-1 -rotate-45" : ""
-                }`}
-              />
-            </button>
+              <MorphIcon iconKey={menuOpen ? "close" : "menu"}>
+                {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </MorphIcon>
+            </motion.button>
           </div>
         </div>
 
@@ -448,40 +457,56 @@ export function Hero() {
             </span>
           </p>
 
-          {/* /php Dual CTAs (left) + OS-aware CLI Copy Box (right) */}
+          {/* Dual CTAs (left) + OS-aware CLI Copy Box (right) */}
           <div className="mt-10 flex flex-col items-stretch justify-between gap-4 lg:flex-row lg:items-center">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <a
-                href="#start"
-                className={`inline-flex w-full items-center justify-center gap-2 rounded-[3px] bg-[#1E0A33] px-6 py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-[#3A1C66] dark:bg-[#F4ECFC] dark:text-[#12081F] dark:hover:bg-white sm:w-auto ${focus}`}
-              >
-                <span>Get started</span>
-              </a>
-              <a
-                href={activePlatform.downloadHref}
-                onClick={() => trackGithubClick("kode")}
-                className={`inline-flex w-full items-center justify-center rounded-[3px] border border-[#1E0A33]/20 bg-white px-6 py-[13px] text-[15px] font-medium text-[#1E0A33] transition-colors hover:border-[#7B2FBE] dark:border-[#F4ECFC]/20 dark:bg-[#1B0B2E] dark:text-[#F4ECFC] sm:w-auto ${focus}`}
-              >
-                {activePlatform.downloadLabel}
-              </a>
+              <MagneticWrap className="w-full sm:w-auto">
+                <a
+                  href="#start"
+                  className={`inline-flex w-full items-center justify-center gap-2 rounded-[3px] bg-[#1E0A33] px-6 py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-[#3A1C66] dark:bg-[#F4ECFC] dark:text-[#12081F] dark:hover:bg-white sm:w-auto ${focus}`}
+                >
+                  <span>Get started</span>
+                </a>
+              </MagneticWrap>
+              <MagneticWrap className="w-full sm:w-auto">
+                <a
+                  href={activePlatform.downloadHref}
+                  onClick={() => trackGithubClick("kode")}
+                  className={`inline-flex w-full items-center justify-center rounded-[3px] border border-[#1E0A33]/20 bg-white px-6 py-[13px] text-[15px] font-medium text-[#1E0A33] transition-colors hover:border-[#7B2FBE] dark:border-[#F4ECFC]/20 dark:bg-[#1B0B2E] dark:text-[#F4ECFC] sm:w-auto ${focus}`}
+                >
+                  {activePlatform.downloadLabel}
+                </a>
+              </MagneticWrap>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-end gap-2 text-[11px]">
-                {(["mac", "linux", "windows"] as PlatformOS[]).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setOs(key)}
-                    className={`rounded-[3px] px-2 py-0.5 font-medium transition-colors ${
-                      os === key
-                        ? "bg-[#7B2FBE]/15 text-[#7B2FBE] dark:bg-[#C58BF2]/20 dark:text-[#C58BF2]"
-                        : "text-[#5B4378] hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:text-white"
-                    }`}
-                  >
-                    {PLATFORM_INFO[key].label}
-                  </button>
-                ))}
+              <div className="flex items-center justify-end gap-1.5 text-[11px]">
+                {(["mac", "linux", "windows"] as PlatformOS[]).map((key) => {
+                  const active = os === key;
+                  return (
+                    <motion.button
+                      key={key}
+                      type="button"
+                      onClick={() => setOs(key)}
+                      whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+                      transition={SPRING_PRESS}
+                      className={`relative rounded-[3px] px-2.5 py-0.5 font-medium transition-colors ${
+                        active
+                          ? "text-[#7B2FBE] dark:text-[#C58BF2]"
+                          : "text-[#5B4378] hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:text-white"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="hero-os-pill"
+                          transition={SPRING_SNAPPY}
+                          className="absolute inset-0 rounded-[3px] bg-[#7B2FBE]/15 dark:bg-[#C58BF2]/20"
+                        />
+                      )}
+                      <span className="relative z-10">{PLATFORM_INFO[key].label}</span>
+                    </motion.button>
+                  );
+                })}
               </div>
               <div className="flex items-center justify-between gap-4 rounded-[3px] border border-[#1E0A33]/15 bg-[#F4F4F5] px-4 py-3 dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E]">
                 <code className={`${mono.className} flex items-center overflow-x-auto text-[13px] text-[#3B2459] dark:text-[#D9C8EE]`}>
@@ -490,33 +515,12 @@ export function Hero() {
                   </span>
                   <span className="whitespace-nowrap">{activePlatform.cmd}</span>
                 </code>
-                <button
-                  type="button"
+                <ExpandingCopyButton
+                  copied={copied}
                   onClick={handleCopy}
-                  aria-label="Copy install command"
-                  className={`shrink-0 text-[#5B4378] transition-colors hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:text-white ${focus}`}
-                >
-                  {copied ? (
-                    <span className={`${mono.className} text-xs font-semibold text-[#7B2FBE] dark:text-[#F5A623]`}>
-                      Copied
-                    </span>
-                  ) : (
-                    <svg
-                      width="15"
-                      height="15"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                    </svg>
-                  )}
-                </button>
+                  ariaLabel="Copy install command"
+                  className={`shrink-0 text-[#5B4378] hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:text-white ${focus}`}
+                />
               </div>
             </div>
           </div>
