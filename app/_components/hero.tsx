@@ -116,7 +116,7 @@ function ComboStage() {
         aria-hidden="true"
         className={`${mono.className} pointer-events-none absolute inset-0 select-none overflow-hidden whitespace-pre text-[11px] leading-5 tracking-[0.25em] text-white/[0.035]`}
       >
-        {"kode·build·--release·abi·0006·llvm·mir·spawn·await·serve·tls·pg·connect·\n".repeat(14)}
+        {"kode build --release abi 0006 llvm mir spawn await serve tls pg connect\n".repeat(14)}
       </div>
 
       {/* /go-inspired telemetry bar (`now`, `tasks`, `binary`) */}
@@ -146,16 +146,8 @@ function ComboStage() {
         className="pointer-events-none absolute bottom-0 left-[12%] top-0 z-10 w-px bg-white/20 sm:left-[24%]"
       />
 
-      {/* /rust-inspired isometric circuit board + glowing central Kode core */}
+      {/* Isometric circuit board */}
       <div className="relative mx-auto max-w-[1200px]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[180px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[70px]"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(245,166,35,0.28) 0%, rgba(123,47,190,0.26) 50%, rgba(20,10,32,0) 80%)",
-          }}
-        />
 
         <svg
           viewBox="120 40 960 240"
@@ -310,7 +302,7 @@ export function Hero() {
       className={`${sans.className} bg-white text-[#1E0A33] dark:bg-[#12081F] dark:text-[#F4ECFC]`}
     >
       {/* ============================ NAVBAR ============================ */}
-      <header className="sticky top-0 z-40 border-b border-[#1E0A33]/10 bg-white/95 backdrop-blur-sm dark:border-[#F4ECFC]/10 dark:bg-[#12081F]/95">
+      <header className="sticky top-0 z-40 border-b border-[#1E0A33]/10 bg-white dark:border-[#F4ECFC]/10 dark:bg-[#12081F]">
         <div className={`${wrap} flex h-16 items-center justify-between gap-6`}>
           <div className="flex items-center gap-7">
             <Link href="/kode" className={`flex items-center gap-2.5 ${focus}`}>
@@ -361,7 +353,6 @@ export function Hero() {
               className={`hidden rounded-[3px] bg-[#1E0A33] px-4 py-2 text-[13.5px] font-medium text-white transition-colors hover:bg-[#3A1C66] dark:bg-[#F4ECFC] dark:text-[#12081F] dark:hover:bg-white sm:inline-flex sm:items-center sm:gap-2 ${focus}`}
             >
               <span>Try Kode</span>
-              <span aria-hidden="true">›</span>
             </a>
 
             {/* 2-line minimal mobile toggle */}
@@ -423,7 +414,6 @@ export function Hero() {
                   className="flex w-full items-center justify-center gap-2 rounded-[3px] bg-[#1E0A33] px-5 py-3 text-base font-medium text-white dark:bg-[#F4ECFC] dark:text-[#12081F]"
                 >
                   <span>Get started</span>
-                  <span aria-hidden="true">›</span>
                 </a>
               </div>
             </nav>
@@ -466,7 +456,6 @@ export function Hero() {
                 className={`inline-flex w-full items-center justify-center gap-2 rounded-[3px] bg-[#1E0A33] px-6 py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-[#3A1C66] dark:bg-[#F4ECFC] dark:text-[#12081F] dark:hover:bg-white sm:w-auto ${focus}`}
               >
                 <span>Get started</span>
-                <span aria-hidden="true">›</span>
               </a>
               <a
                 href={activePlatform.downloadHref}
@@ -494,16 +483,12 @@ export function Hero() {
                   </button>
                 ))}
               </div>
-              <div className="flex items-center justify-between gap-4 rounded-[3px] border border-[#1E0A33]/15 bg-[#FBF8FF] px-4 py-3 dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E]">
+              <div className="flex items-center justify-between gap-4 rounded-[3px] border border-[#1E0A33]/15 bg-[#F4F4F5] px-4 py-3 dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E]">
                 <code className={`${mono.className} flex items-center overflow-x-auto text-[13px] text-[#3B2459] dark:text-[#D9C8EE]`}>
                   <span className="mr-2 shrink-0 font-semibold text-[#7B2FBE] dark:text-[#F5A623]">
                     {activePlatform.prompt}
                   </span>
                   <span className="whitespace-nowrap">{activePlatform.cmd}</span>
-                  <span
-                    aria-hidden="true"
-                    className="ml-1 inline-block h-4 w-1.5 shrink-0 bg-[#F5A623] motion-safe:animate-pulse"
-                  />
                 </code>
                 <button
                   type="button"

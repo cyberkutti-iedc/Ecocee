@@ -4,7 +4,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
 import { trackContactClick } from "@/lib/analytics";
 
 export default function HeroSection() {
@@ -25,7 +24,7 @@ export default function HeroSection() {
 
   return (
     <section
-      className="relative overflow-hidden bg-[#faf9f6] text-[#171717]"
+      className="relative overflow-hidden bg-white text-[#171717]"
       aria-labelledby="hero-heading"
     >
       <div className="mx-auto max-w-[1600px] px-6 pb-8 pt-32 sm:px-10 sm:pt-36 lg:px-16 lg:pt-40 xl:px-24">
@@ -35,18 +34,6 @@ export default function HeroSection() {
 
           {/* Main headline */}
           <div className="lg:col-span-8">
-            <motion.div
-              {...reveal}
-              className="mb-9 flex items-center gap-3"
-            >
-              <span className="h-px w-7 bg-black/70" />
-
-              <span className="text-xs font-medium uppercase tracking-[0.2em] text-[#52525B]">
-                ECOCEE
-                <span className="mx-2 text-black/25">/</span>
-                Engineering &amp; Technology
-              </span>
-            </motion.div>
 
             <motion.h1
               id="hero-heading"
@@ -99,32 +86,22 @@ export default function HeroSection() {
             <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
               <Link
                 href="/solutions"
-                className="group inline-flex items-center gap-3 border-b border-black pb-2.5 text-sm font-medium text-black transition-colors hover:border-black/40 hover:text-black/60"
+                className="inline-flex items-center border-b border-black pb-2 text-sm font-medium text-black transition-colors hover:border-black/40 hover:text-black/60"
               >
                 Explore Solutions
-
-                <ArrowUpRight
-                  aria-hidden="true"
-                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
-                />
               </Link>
 
               <a
                 href="#contact"
                 onClick={() => trackContactClick("home")}
-                className="group inline-flex items-center gap-2 text-sm font-medium text-[#3F3F46] transition-colors hover:text-black"
+                className="inline-flex items-center text-sm font-medium text-[#3F3F46] transition-colors hover:text-black"
               >
                 Start a Project
-
-                <ArrowUpRight
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
               </a>
 
               <Link
                 href="/kode"
-                className="group inline-flex items-center gap-1.5 text-sm text-[#52525B] transition-colors hover:text-black"
+                className="inline-flex items-center text-sm text-[#52525B] transition-colors hover:text-black"
               >
                 Kode Language
               </Link>
@@ -184,28 +161,23 @@ export default function HeroSection() {
               Ideas, engineered into reality.
             </p>
 
-            <p className="text-[10px] uppercase tracking-[0.17em] text-black/40">
-              Intelligence · Software · Hardware
+            <p className="text-xs uppercase tracking-[0.15em] text-[#52525B]">
+              Intelligence, Software, Hardware
             </p>
           </div>
         </motion.div>
 
         {/* Bottom information */}
         <div className="mt-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <p className="text-[10px] uppercase tracking-[0.17em] text-black/40">
+          <p className="text-xs uppercase tracking-[0.15em] text-[#52525B]">
             Built in Ernakulam, Kerala. Engineering for the world.
           </p>
 
           <a
             href="#capabilities"
-            className="group inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.17em] text-black/45 transition-colors hover:text-black"
+            className="inline-flex items-center text-xs uppercase tracking-[0.15em] text-[#52525B] transition-colors hover:text-black"
           >
             Discover Ecocee
-
-            <ArrowUpRight
-              aria-hidden="true"
-              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
           </a>
         </div>
       </div>

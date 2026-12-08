@@ -110,8 +110,8 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
-        <meta name="theme-color" content="#f7f8f4" />
-        <meta name="msapplication-TileColor" content="#f7f8f4" />
+        <meta name="theme-color" content="#ffffff" />
+        <meta name="msapplication-TileColor" content="#ffffff" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
 
         <link rel="manifest" href="/site.webmanifest" />

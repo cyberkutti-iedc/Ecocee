@@ -1,11 +1,10 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import Seo from '@/components/seo/Seo';
 import { breadcrumbSchema, webPageSchema } from '@/lib/seo/schemas';
 import { FooterSection } from '@/components/layout/sections/footer';
-import { AnimatedSection } from '@/components/ui/animated-section';
 import { Button } from '@/components/ui/button';
 import { solutionsData } from '@/content/solutions';
 import { GOOGLE_FORM_URL } from "@/lib/config";
@@ -84,54 +83,47 @@ export default async function SolutionPage(props: { params: Promise<{ slug: stri
             <span className="text-foreground truncate">{solution.title.split('|')[0].trim()}</span>
           </nav>
 
-          <AnimatedSection variant="fade-up">
-            <h1 className="text-4xl md:text-5xl font-extrabold text-foreground tracking-tight mb-8 leading-tight" style={{ fontFamily: 'var(--font-display)' }}>
-              {solution.h1}
-            </h1>
-            
-            {/* Main Content */}
-            <div 
-              className="prose prose-lg dark:prose-invert max-w-none mb-16"
-              dangerouslySetInnerHTML={{ __html: solution.content }}
-            />
-          </AnimatedSection>
+          <h1 className="text-4xl md:text-5xl font-extrabold text-foreground tracking-tight mb-8 leading-tight" style={{ fontFamily: 'var(--font-display)' }}>
+            {solution.h1}
+          </h1>
+
+          {/* Main Content */}
+          <div
+            className="prose prose-lg dark:prose-invert max-w-none mb-16"
+            dangerouslySetInnerHTML={{ __html: solution.content }}
+          />
 
           {/* FAQs */}
           {solution.faqs.length > 0 && (
-            <AnimatedSection variant="fade-up" delay={0.1}>
-              <div className="bg-secondary/5 border border-border/50 rounded-3xl p-8 md:p-12 mb-16">
-                <h2 className="text-2xl font-bold text-foreground mb-6" style={{ fontFamily: 'var(--font-display)' }}>
-                  Frequently Asked Questions
-                </h2>
-                <div className="space-y-6">
-                  {solution.faqs.map((faq, idx) => (
-                    <div key={idx}>
-                      <h3 className="text-lg font-semibold text-foreground mb-2">{faq.question}</h3>
-                      <p className="text-muted-foreground leading-relaxed">{faq.answer}</p>
-                    </div>
-                  ))}
-                </div>
+            <div className="border-t border-border pt-10 pb-12 mb-12">
+              <h2 className="text-2xl font-bold text-foreground mb-6" style={{ fontFamily: 'var(--font-display)' }}>
+                Frequently Asked Questions
+              </h2>
+              <div className="space-y-6">
+                {solution.faqs.map((faq, idx) => (
+                  <div key={idx}>
+                    <h3 className="text-lg font-semibold text-foreground mb-2">{faq.question}</h3>
+                    <p className="text-muted-foreground leading-relaxed">{faq.answer}</p>
+                  </div>
+                ))}
               </div>
-            </AnimatedSection>
+            </div>
           )}
 
           {/* CTA */}
-          <AnimatedSection variant="fade-up" delay={0.1}>
-            <div className="text-center bg-primary/5 border border-primary/20 rounded-3xl p-8 md:p-12">
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4" style={{ fontFamily: 'var(--font-display)' }}>
-                Ready to engineer a solution?
-              </h2>
-              <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto">
-                {solution.localCta}
-              </p>
-              <Button className="bg-primary text-primary-foreground font-semibold h-12 px-8 group" asChild>
-                <Link href={GOOGLE_FORM_URL} target="_blank" rel="noopener noreferrer">
-                  Talk to an Ecocee Architect
-                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </Button>
-            </div>
-          </AnimatedSection>
+          <div className="border-t border-border pt-10">
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4" style={{ fontFamily: 'var(--font-display)' }}>
+              Ready to engineer a solution?
+            </h2>
+            <p className="text-lg text-muted-foreground mb-8 max-w-xl">
+              {solution.localCta}
+            </p>
+            <Button className="bg-primary text-primary-foreground font-semibold h-12 px-8" asChild>
+              <Link href={GOOGLE_FORM_URL} target="_blank" rel="noopener noreferrer">
+                Talk to an Ecocee Architect
+              </Link>
+            </Button>
+          </div>
           
         </div>
       </main>

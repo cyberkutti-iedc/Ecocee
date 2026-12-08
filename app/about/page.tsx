@@ -51,7 +51,7 @@ const capabilities = [
     number: "01",
     name: "Artificial Intelligence",
     description:
-      "AI agents, retrieval systems, intelligent automation and applications connected to real business workflows.",
+      "AI agents, retrieval systems, intelligent automation and applications connected to live business workflows.",
     tags: ["AI Agents", "RAG", "Machine Learning"],
   },
   {
@@ -72,7 +72,7 @@ const capabilities = [
     number: "04",
     name: "Edge Intelligence",
     description:
-      "Computing and AI systems deployed closer to devices, data sources and real-world operations.",
+      "Computing and AI systems deployed closer to devices, data sources and field operations.",
     tags: ["Edge Computing", "Private AI", "Automation"],
   },
 ];
@@ -127,7 +127,7 @@ const milestones = [
     year: "Today",
     title: "Engineering across disciplines",
     description:
-      "Developing software, AI systems, developer technology and intelligent hardware for real-world applications.",
+      "Developing software, AI systems, developer technology and intelligent hardware for production applications.",
   },
 ];
 
@@ -248,7 +248,7 @@ export default function AboutPage() {
               </p>
 
               <h2 className="mt-6 max-w-[360px] text-[36px] font-semibold leading-[1.12] tracking-[-0.055em] sm:text-[46px]">
-                Technology should solve something real.
+                Technology should solve concrete problems.
               </h2>
             </div>
 
@@ -256,7 +256,7 @@ export default function AboutPage() {
               <p className="text-[19px] leading-[1.8] tracking-[-0.02em] text-[#333] sm:text-[23px]">
                 Powerful technology is only useful when it works
                 outside a demonstration. It must connect with
-                existing systems, operate under real constraints
+                existing systems, operate under production constraints
                 and deliver measurable value.
               </p>
 

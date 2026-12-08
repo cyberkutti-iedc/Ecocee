@@ -25,7 +25,7 @@ export const TargetAudienceSection = () => {
               <h2 className="text-3xl md:text-5xl font-extrabold text-foreground mb-6 leading-tight" style={{ fontFamily: "var(--font-display)" }}>
                 Built For Complex Technology Problems
               </h2>
-              <p className="text-lg text-muted-foreground leading-relaxed border-l-2 border-primary pl-4">
+              <p className="text-lg text-muted-foreground leading-relaxed">
                 If you need more than a generic chatbot or off-the-shelf software, Ecocee engineers the system around your problem.
               </p>
             </motion.div>

@@ -27,7 +27,7 @@ const stages = [
   {
     number: "05",
     name: "Build",
-    description: "Integrate components, test real-world scenarios and refine the product.",
+    description: "Integrate components, test production scenarios and refine the product.",
   },
   {
     number: "06",
@@ -142,8 +142,8 @@ export const ProcessSection = () => {
             A continuous cycle of learning, building and improving.
           </p>
 
-          <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-black/35">
-            Think · Engineer · Evolve
+          <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#52525B]">
+            Think, Engineer, Evolve
           </span>
         </motion.div>
       </div>

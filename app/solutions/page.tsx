@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import Seo from "@/components/seo/Seo";
 import { breadcrumbSchema, serviceCatalogSchema, webPageSchema } from "@/lib/seo/schemas";
 import { FooterSection } from "@/components/layout/sections/footer";
@@ -56,9 +55,8 @@ interface SolutionEntry {
   stack: string;
 }
 
-const SOLUTION_ENTRIES: SolutionEntry[] = [
+const SOLUTION_ENTRIES: Omit<SolutionEntry, "number">[] = [
   {
-    number: "01",
     slug: "ai-automation-business",
     category: "Intelligence & Agents",
     title: "AI Automation & Custom Agents",
@@ -67,10 +65,9 @@ const SOLUTION_ENTRIES: SolutionEntry[] = [
       "Automated lead qualification, support triage, and CRM/ERP synchronization",
       "Human-in-the-loop approval flows with deterministic audit trails",
     ],
-    stack: "LLMs · RAG · Tool Calling · PostgreSQL",
+    stack: "LLMs, RAG, Tool Calling, PostgreSQL",
   },
   {
-    number: "02",
     slug: "private-ai-infrastructure",
     category: "Sovereign Infrastructure",
     title: "Private AI Infrastructure",
@@ -79,10 +76,9 @@ const SOLUTION_ENTRIES: SolutionEntry[] = [
       "Private vector indexing and role-based document access control",
       "Predictable latency and fixed infrastructure cost without per-token lock-in",
     ],
-    stack: "Local Models · Vector Search · Docker · Kubernetes",
+    stack: "Local Models, Vector Search, Docker, Kubernetes",
   },
   {
-    number: "03",
     slug: "iot-companies-kerala",
     category: "Connected Hardware",
     title: "IoT & Telemetry Systems",
@@ -91,10 +87,9 @@ const SOLUTION_ENTRIES: SolutionEntry[] = [
       "Reliable MQTT/HTTP ingestion pipelines, alerting, and device fleet management",
       "Built for manufacturing, warehousing, utilities, and commercial operations",
     ],
-    stack: "MQTT · Time-Series DB · Cloud / Edge Gateways",
+    stack: "MQTT, Time-Series DB, Cloud and Edge Gateways",
   },
   {
-    number: "04",
     slug: "embedded-systems-kerala",
     category: "Hardware & Firmware",
     title: "Embedded Systems & Custom Firmware",
@@ -103,10 +98,9 @@ const SOLUTION_ENTRIES: SolutionEntry[] = [
       "Real-time task scheduling, low-power sleep profiles, and industrial bus protocols",
       "Secure over-the-air (OTA) firmware updates and hardware bring-up support",
     ],
-    stack: "ESP32 · STM32 · FreeRTOS · C / C++",
+    stack: "ESP32, STM32, FreeRTOS, C / C++",
   },
   {
-    number: "05",
     slug: "edge-computing-solutions",
     category: "Edge Intelligence",
     title: "Edge Computing & Vision",
@@ -115,25 +109,22 @@ const SOLUTION_ENTRIES: SolutionEntry[] = [
       "Resilient offline-first operation for intermittent network environments",
       "Bandwidth reduction by filtering and processing telemetry locally",
     ],
-    stack: "Computer Vision · Edge Inference · ONNX · Embedded Linux",
+    stack: "Computer Vision, Edge Inference, ONNX, Embedded Linux",
   },
 ];
 
 const ENGAGEMENT_STEPS = [
   {
-    step: "01",
     title: "Architecture & Scoping",
     detail:
       "We audit your workflow, hardware constraints, and data security requirements before writing production code.",
   },
   {
-    step: "02",
     title: "Iterative Engineering",
     detail:
-      "Weekly working milestones across firmware, backend APIs, and AI pipelines tested against real operating conditions.",
+      "Weekly working milestones across firmware, backend APIs, and AI pipelines tested against production operating conditions.",
   },
   {
-    step: "03",
     title: "Deployment & Ownership",
     detail:
       "Clean handoff with documentation, source access, and deployment on your cloud, VPC, or on-premise hardware.",
@@ -159,16 +150,9 @@ export default function SolutionsIndexPage() {
         structuredData={structuredData}
       />
 
-      <main className="min-h-screen bg-[#faf9f6] text-[#171717]">
+      <main className="min-h-screen bg-white text-[#171717]">
         {/* Editorial Header */}
         <section className="mx-auto max-w-[1440px] px-6 pb-16 pt-32 sm:px-10 sm:pt-36 lg:px-12 lg:pb-24 lg:pt-40">
-          <div className="mb-8 flex items-center gap-3">
-            <span className="h-px w-7 bg-black/70" />
-            <span className="text-xs font-medium uppercase tracking-[0.2em] text-[#52525B]">
-              ECOCEE <span className="mx-2 text-black/25">/</span> Solutions
-            </span>
-          </div>
-
           <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <h1
@@ -182,7 +166,7 @@ export default function SolutionsIndexPage() {
             <div className="lg:col-span-5 lg:justify-self-end">
               <p className="max-w-md text-base leading-[1.85] text-[#3F3F46]">
                 From private AI deployments and workflow agents to embedded firmware and connected
-                edge hardware — engineered in Kerala for teams across India and globally.
+                edge hardware, engineered in Kerala for teams across India and globally.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-6">
@@ -190,10 +174,9 @@ export default function SolutionsIndexPage() {
                   href={GOOGLE_FORM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2.5 border-b border-black pb-2 text-sm font-medium text-black transition-colors hover:border-black/40 hover:text-black/60"
+                  className="inline-flex items-center border-b border-black pb-2 text-sm font-medium text-black transition-colors hover:border-black/40 hover:text-black/60"
                 >
                   Start a Project
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
 
                 <Link
@@ -207,7 +190,7 @@ export default function SolutionsIndexPage() {
           </div>
         </section>
 
-        {/* Numbered Solutions Directory */}
+        {/* Solutions Directory */}
         <section aria-label="Engineering solutions" className="border-t border-black/10 bg-white">
           <div className="mx-auto max-w-[1440px] px-6 py-16 sm:px-10 lg:px-12 lg:py-24">
             <div className="divide-y divide-black/10 border-b border-black/10">
@@ -221,11 +204,9 @@ export default function SolutionsIndexPage() {
                     className="grid grid-cols-1 gap-8 py-12 lg:grid-cols-12 lg:gap-10 lg:py-16"
                   >
                     <div className="lg:col-span-4">
-                      <div className="flex items-center gap-3 font-mono text-xs text-[#52525B]">
-                        <span>{entry.number}</span>
-                        <span className="text-black/25">/</span>
-                        <span className="uppercase tracking-wider">{entry.category}</span>
-                      </div>
+                      <span className="font-mono text-xs uppercase tracking-wider text-[#52525B]">
+                        {entry.category}
+                      </span>
 
                       <h2 className="mt-3 text-2xl font-medium tracking-tight text-[#09090B] sm:text-3xl">
                         <Link
@@ -257,10 +238,9 @@ export default function SolutionsIndexPage() {
                     <div className="flex items-start lg:col-span-3 lg:justify-end">
                       <Link
                         href={`/solutions/${entry.slug}`}
-                        className="group inline-flex items-center gap-2 border border-black/20 px-5 py-3 text-sm font-medium text-[#09090B] transition-colors hover:border-black hover:bg-[#faf9f6]"
+                        className="inline-flex items-center border border-black/20 px-5 py-3 text-sm font-medium text-[#09090B] transition-colors hover:border-black hover:bg-[#F4F4F5]"
                       >
-                        <span>View specification</span>
-                        <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        View specification
                       </Link>
                     </div>
                   </article>
@@ -271,20 +251,15 @@ export default function SolutionsIndexPage() {
         </section>
 
         {/* How We Deliver */}
-        <section className="border-t border-black/10 bg-[#faf9f6]">
+        <section className="border-t border-black/10 bg-[#F4F4F5]">
           <div className="mx-auto max-w-[1440px] px-6 py-20 sm:px-10 lg:px-12 lg:py-24">
             <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#52525B]">
-                  Engagement Model
-                </p>
-                <h2
-                  className="mt-3 text-3xl font-medium tracking-tight text-[#09090B] sm:text-4xl"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  From scoping to production handoff.
-                </h2>
-              </div>
+              <h2
+                className="text-3xl font-medium tracking-tight text-[#09090B] sm:text-4xl"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                From scoping to production handoff.
+              </h2>
               <a
                 href="mailto:info@ecocee.in"
                 className="text-sm font-medium text-[#09090B] underline underline-offset-4 hover:text-[#52525B]"
@@ -295,9 +270,8 @@ export default function SolutionsIndexPage() {
 
             <div className="grid grid-cols-1 gap-8 border-t border-black/10 pt-10 md:grid-cols-3">
               {ENGAGEMENT_STEPS.map((item) => (
-                <div key={item.step}>
-                  <span className="font-mono text-xs text-[#52525B]">{item.step}</span>
-                  <h3 className="mt-2 text-lg font-medium text-[#09090B]">{item.title}</h3>
+                <div key={item.title}>
+                  <h3 className="text-lg font-medium text-[#09090B]">{item.title}</h3>
                   <p className="mt-2.5 text-sm leading-7 text-[#3F3F46]">{item.detail}</p>
                 </div>
               ))}

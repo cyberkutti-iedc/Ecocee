@@ -17,8 +17,6 @@ import { ClientsSection } from "@/components/layout/sections/clients";
 import { CTASection } from "@/components/layout/sections/cta";
 import { FooterSection } from "@/components/layout/sections/footer";
 
-import { AnimatedSection } from "@/components/ui/animated-section";
-
 import {
   organizationSchema,
   localBusinessSchema,
@@ -29,7 +27,7 @@ import {
 export const metadata: Metadata = {
   title: "Ecocee — Technology That Moves Ideas Forward",
   description:
-    "AI, software and product engineering for ideas that need to become real. Custom AI agents, private infrastructure, embedded systems. Built in Kerala.",
+    "AI, software and product engineering for ideas built for production. Custom AI agents, private infrastructure, embedded systems. Built in Kerala.",
   keywords: [
     "AI engineering",
     "product engineering",
@@ -44,7 +42,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Ecocee — Technology That Moves Ideas Forward",
     description:
-      "AI, software and product engineering for ideas that need to become real.",
+      "AI, software and product engineering for ideas built for production.",
     url: "https://ecocee.in",
     siteName: "Ecocee",
     images: [
@@ -62,7 +60,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Ecocee — Technology That Moves Ideas Forward",
     description:
-      "AI, software and product engineering for ideas that need to become real.",
+      "AI, software and product engineering for ideas built for production.",
     images: ["https://ecocee.in/og-banner.webp"],
   },
   robots: {
@@ -92,69 +90,17 @@ export default function Home() {
         }}
       />
 
-      <main className="min-h-screen bg-[#f7f8f4] text-[#17251b]">
-        {/* 01 — Editorial hero */}
+      <main className="min-h-screen bg-white text-[#17251b]">
         <HeroSection />
-
-        {/* 02 — Products */}
-        {/* <section id="products">
-          <MeroFeatureSection />
-          <DotpaperFeatureSection />
-        </section> */}
-
-        {/* 03 — Capabilities */}
-        <AnimatedSection variant="fade-up">
-          <CapabilitiesSection />
-        </AnimatedSection>
-
-        {/* 04 — Selected work */}
-        {/* <div id="work">
-          <AnimatedSection variant="fade-up">
-            <WorkSection />
-          </AnimatedSection>
-        </div> */}
-
-        {/* 05 — Trusted by */}
-        <AnimatedSection variant="fade-up">
-          <ClientsSection />
-        </AnimatedSection>
-
-        {/* 06 — Engineering approach */}
-        <AnimatedSection variant="fade-up">
-          <EngineeringSection />
-        </AnimatedSection>
-
-        {/* 07 — How we work */}
-        <AnimatedSection variant="fade-up">
-          <ProcessSection />
-        </AnimatedSection>
-
-        {/* 08 — Why Ecocee */}
-        <AnimatedSection variant="fade-up">
-          <PositioningSection />
-        </AnimatedSection>
-
-        {/* 09 — Technology perspective */}
-        <AnimatedSection variant="fade-up">
-          <WhyNowSection />
-        </AnimatedSection>
-
-        {/* 10 — Research and experiments */}
-        <AnimatedSection variant="fade-up">
-          <LabsSection />
-        </AnimatedSection>
-
-        {/* 11 — Technology stack */}
-        <AnimatedSection variant="fade-up">
-          <StackSection />
-        </AnimatedSection>
-
-        {/* 12 — About */}
-        <AnimatedSection variant="fade-up">
-          <AboutSection />
-        </AnimatedSection>
-
-        {/* 13 — Contact */}
+        <CapabilitiesSection />
+        <ClientsSection />
+        <EngineeringSection />
+        <ProcessSection />
+        <PositioningSection />
+        <WhyNowSection />
+        <LabsSection />
+        <StackSection />
+        <AboutSection />
         <CTASection />
       </main>
 

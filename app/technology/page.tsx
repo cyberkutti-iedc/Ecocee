@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { FooterSection } from "@/components/layout/sections/footer";
 
 export const metadata: Metadata = {
@@ -31,7 +30,7 @@ const stacks = [
     items: [
       { name: "LLMs", description: "Large language models for natural language understanding and generation" },
       { name: "RAG Systems", description: "Retrieval-augmented generation for accurate, grounded AI responses" },
-      { name: "Computer Vision", description: "Image and video analysis for real-world applications" },
+      { name: "Computer Vision", description: "Image and video analysis for production applications" },
       { name: "MLOps", description: "Model deployment, monitoring and lifecycle management" },
     ],
   },
@@ -68,7 +67,7 @@ const stacks = [
       { name: "MQTT", description: "Lightweight messaging protocol for IoT" },
       { name: "LoRaWAN", description: "Long-range, low-power wireless for sensor networks" },
       { name: "BLE", description: "Bluetooth Low Energy for short-range communication" },
-      { name: "Edge Computing", description: "Local processing for real-time decisions" },
+      { name: "Edge Computing", description: "Local processing for low-latency decisions" },
     ],
   },
 ];
@@ -107,7 +106,7 @@ export default function TechnologyPage() {
           </h2>
           <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-8 md:p-12">
             <div className="font-mono text-sm text-gray-400 space-y-4 text-center">
-              <div className="text-white font-bold text-lg">REAL WORLD</div>
+              <div className="text-white font-bold text-lg">DEVICES &amp; USERS</div>
               <div>Sensors / Devices / Users</div>
               <div className="text-primary text-xl">↓</div>
               <div className="text-white font-bold text-lg">EDGE</div>
@@ -175,10 +174,9 @@ export default function TechnologyPage() {
           </p>
           <Link
             href="mailto:info@ecocee.in"
-            className="inline-flex items-center gap-2 h-12 px-8 bg-white text-black hover:bg-gray-100 font-semibold rounded-full transition-all group"
+            className="inline-flex items-center h-12 px-8 bg-white text-black hover:bg-gray-100 font-semibold rounded-full transition-colors"
           >
             Start a conversation
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
       </section>

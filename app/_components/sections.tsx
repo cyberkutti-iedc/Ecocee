@@ -87,8 +87,7 @@ export function Why() {
   return (
     <Sec id="why" label="why-t">
       <div className="max-w-3xl">
-        <span className={eyebrow}>Why Kode</span>
-        <h2 id="why-t" className={`${h2} mt-3`}>
+        <h2 id="why-t" className={h2}>
           Simple to write.{" "}
           <span className="text-[#5B4378] dark:text-[#BBA6D4]">Fast to run.</span>
         </h2>
@@ -119,10 +118,9 @@ export function Code() {
     <Sec id="code" label="code-t" alt>
       <div className="grid gap-10 lg:grid-cols-[0.75fr_1.5fr] lg:gap-16">
         <div>
-          <span className={eyebrow}>Beginner tour</span>
-          <h2 id="code-t" className={`${h2} mt-3`}>
+          <h2 id="code-t" className={h2}>
             See how Kode looks.{" "}
-            <span className="text-[#5B4378] dark:text-[#BBA6D4]">Try real examples.</span>
+            <span className="text-[#5B4378] dark:text-[#BBA6D4]">Run working examples.</span>
           </h2>
           <p className={lead}>
             Start with hello world, types, functions, classes, optionals, collections, errors, and tasks.
@@ -130,7 +128,6 @@ export function Code() {
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/kode/guide" className={btnDark}>
               <span>Read full guide</span>
-              <span aria-hidden="true">›</span>
             </Link>
             <a
               href={`${DOC}/cheatsheet.md`}
@@ -139,7 +136,6 @@ export function Code() {
               className={btnLine}
             >
               <span>Cheat sheet</span>
-              <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
@@ -174,8 +170,7 @@ export function Speed() {
     <Sec id="footprint" label="speed-t">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <span className={eyebrow}>Speed and size</span>
-          <h2 id="speed-t" className={`${h2} mt-3`}>
+          <h2 id="speed-t" className={h2}>
             Compare Kode with C, Go, Node, and Python.
           </h2>
         </div>
@@ -186,7 +181,7 @@ export function Speed() {
           onClick={() => trackGithubClick("kode")}
           className={`${mono.className} shrink-0 text-xs uppercase tracking-wider ${link}`}
         >
-          benchmarks/report.md ↗
+          benchmarks/report.md
         </a>
       </div>
 
@@ -289,12 +284,9 @@ export function Inside() {
   return (
     <Sec id="inside" label="in-t" alt>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <span className={eyebrow}>Documentation · v{VERSION}</span>
-          <h2 id="in-t" className={`${h2} mt-3`}>
-            Everything you need to learn Kode.
-          </h2>
-        </div>
+        <h2 id="in-t" className={h2}>
+          Everything you need to learn Kode (v{VERSION}).
+        </h2>
         <a
           href={`${DOC}/README.md`}
           target="_blank"
@@ -302,7 +294,7 @@ export function Inside() {
           onClick={() => trackGithubClick("kode")}
           className={`${mono.className} shrink-0 text-xs uppercase tracking-wider ${link}`}
         >
-          Documentation map ↗
+          Documentation map
         </a>
       </div>
 
@@ -319,11 +311,8 @@ export function Inside() {
               className={`group flex flex-col justify-between p-7 transition-colors hover:bg-[#F9F6FC] dark:hover:bg-white/[0.03] ${focus}`}
             >
               <div>
-                <h3 className="flex items-center justify-between text-base font-semibold tracking-tight">
-                  <span>{d.title}</span>
-                  <span aria-hidden="true" className="text-[#7B2FBE] transition-transform group-hover:translate-x-1 dark:text-[#F5A623]">
-                    →
-                  </span>
+                <h3 className="text-base font-semibold tracking-tight">
+                  {d.title}
                 </h3>
                 <p className={`mt-2 text-sm leading-relaxed ${muted}`}>{d.desc}</p>
               </div>
@@ -338,11 +327,8 @@ export function Inside() {
               className={`group flex flex-col justify-between p-7 transition-colors hover:bg-[#F9F6FC] dark:hover:bg-white/[0.03] ${focus}`}
             >
               <div>
-                <h3 className="flex items-center justify-between text-base font-semibold tracking-tight">
-                  <span>{d.title}</span>
-                  <span aria-hidden="true" className="text-xs text-[#5B4378] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 dark:text-[#BBA6D4]">
-                    ↗
-                  </span>
+                <h3 className="text-base font-semibold tracking-tight">
+                  {d.title}
                 </h3>
                 <p className={`mt-2 text-sm leading-relaxed ${muted}`}>{d.desc}</p>
               </div>
@@ -369,8 +355,7 @@ export function Agents() {
     <Sec id="agents" label="ag-t">
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
         <div>
-          <span className={eyebrow}>Works with AI tools</span>
-          <h2 id="ag-t" className={`${h2} mt-3`}>
+          <h2 id="ag-t" className={h2}>
             Clear errors for humans and AI agents.
           </h2>
           <p className={lead}>
@@ -385,7 +370,6 @@ export function Agents() {
               className={btnDark}
             >
               <span>Read AGENTS.md</span>
-              <span aria-hidden="true">›</span>
             </a>
             <Link href="/kode/guide#cli" className={btnLine}>
               <span>CLI reference</span>
@@ -404,10 +388,6 @@ export function Agents() {
               {l}
             </div>
           ))}
-          <span
-            aria-hidden="true"
-            className="mt-1 inline-block h-4 w-2 bg-[#F5A623] motion-safe:animate-pulse"
-          />
         </div>
       </div>
     </Sec>
@@ -492,9 +472,8 @@ export function Start() {
   return (
     <Sec id="start" label="st-t" alt>
       <div className="max-w-3xl">
-        <span className={eyebrow}>Install and download · v{VERSION}</span>
-        <h2 id="st-t" className={`${h2} mt-3`}>
-          How to install, set up, and run Kode.
+        <h2 id="st-t" className={h2}>
+          How to install, set up, and run Kode (v{VERSION}).
         </h2>
         <p className={lead}>
           Choose your operating system below. Every release download is verified against{" "}
@@ -541,7 +520,7 @@ export function Start() {
         <div className="space-y-6 p-7 sm:p-8">
           <div>
             <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#F5A623]`}>
-              Step 1 · Install Kode
+              1. Install Kode
             </span>
             <p className={`mt-1.5 text-sm ${muted}`}>{current.note}</p>
             <div className="mt-3">
@@ -551,7 +530,7 @@ export function Start() {
 
           <div>
             <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#F5A623]`}>
-              Step 2 · {current.prereqTitle}
+              2. {current.prereqTitle}
             </span>
             <p className={`mt-1.5 text-sm ${muted}`}>{current.prereqDesc}</p>
             <div className="mt-3">
@@ -564,7 +543,7 @@ export function Start() {
         <div className="flex flex-col justify-between bg-[#140A20] p-7 text-[#F4ECFC] sm:p-8">
           <div>
             <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#F5A623]`}>
-              Step 3 · Write &amp; Run Your First Program
+              3. Write and run your first program
             </span>
             <p className="mt-2 text-sm text-[#BBA6D4]">
               Save <code className="font-mono text-white">print(&quot;hello, world&quot;)</code> to <code className="font-mono text-white">hello.kode</code>, run it, or build a standalone binary:
@@ -589,8 +568,7 @@ export function Start() {
               href="/kode/guide"
               className="inline-flex items-center gap-2 rounded-[3px] border border-white/25 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
             >
-              <span>Full install &amp; guide</span>
-              <span aria-hidden="true">›</span>
+              <span>Full install and guide</span>
             </Link>
           </div>
         </div>
@@ -599,10 +577,7 @@ export function Start() {
       {/* Official VS Code Extension */}
       <div className="mt-8 flex flex-col justify-between gap-6 border border-[#1E0A33]/10 bg-white p-6 dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E] lg:flex-row lg:items-center">
         <div className="max-w-xl">
-          <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#F5A623]`}>
-            Editor Setup · Visual Studio Code
-          </span>
-          <h3 className="mt-1.5 text-lg font-semibold tracking-tight">
+          <h3 className="text-lg font-semibold tracking-tight">
             Official Kode VS Code Extension (<code className="font-mono text-sm">ECOCEE.kode</code>)
           </h3>
           <p className={`mt-1 text-sm ${muted}`}>
@@ -621,7 +596,6 @@ export function Start() {
             className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-[3px] bg-[#7B2FBE] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#6522A3] ${focus}`}
           >
             <span>VS Code Marketplace</span>
-            <span aria-hidden="true">↗</span>
           </a>
         </div>
       </div>
@@ -643,7 +617,7 @@ export function Start() {
             rel="noopener noreferrer"
             className={`${mono.className} text-xs ${link}`}
           >
-            SHA256SUMS.txt ↗
+            SHA256SUMS.txt
           </a>
         </div>
         <div className="overflow-x-auto">
@@ -685,7 +659,7 @@ export function Roadmap() {
       current: false,
     },
     {
-      tag: "Beta · Current",
+      tag: "Beta (Current)",
       version: `v${VERSION}`,
       body: "Works today on macOS arm64 and Linux x86-64. Windows preview builds run in CI; features may change before 1.0.",
       current: true,
@@ -708,13 +682,12 @@ export function Roadmap() {
     <Sec id="roadmap" label="rm-t">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <span className={eyebrow}>Beta status and roadmap</span>
-          <h2 id="rm-t" className={`${h2} mt-3`}>
+          <h2 id="rm-t" className={h2}>
             Where Kode is today.
           </h2>
         </div>
-        <Link href="/kode/guide#limits" className={`${mono.className} shrink-0 text-xs uppercase tracking-wider ${link}`}>
-          Read all limits →
+        <Link href="/kode/guide/generics-and-advanced#beta-limits" className={`${mono.className} shrink-0 text-xs uppercase tracking-wider ${link}`}>
+          Read all limits
         </Link>
       </div>
 
@@ -786,8 +759,7 @@ export function KodeFAQ() {
 
   return (
     <Sec id="faq" label="faq-heading" alt>
-      <span className={eyebrow}>Common questions</span>
-      <h2 id="faq-heading" className={`${h2} mt-3`}>
+      <h2 id="faq-heading" className={h2}>
         Frequently asked questions.
       </h2>
 

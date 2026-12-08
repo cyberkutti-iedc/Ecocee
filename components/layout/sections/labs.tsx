@@ -154,8 +154,8 @@ export const LabsSection = () => {
             Curiosity drives the research. Engineering makes it useful.
           </p>
 
-          <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-black/35">
-            Explore · Experiment · Engineer
+          <span className="text-xs font-medium uppercase tracking-[0.18em] text-[#52525B]">
+            Explore, Experiment, Engineer
           </span>
         </motion.div>
       </div>

@@ -256,7 +256,7 @@ export function DocsShell({
     <div className={themeMode === "dark" ? "dark" : ""}>
       <div className="min-h-screen bg-[#FFFFFF] text-[#09090B] antialiased dark:bg-[#111214] dark:text-[#ECEEF2]">
         {/* Top Navigation (fixed so it always stays pinned even when body has overflow-x-hidden) */}
-        <header className="fixed inset-x-0 top-0 z-40 h-14 border-b border-[#E4E4E7] bg-[#FFFFFF]/95 backdrop-blur-sm dark:border-[#262930] dark:bg-[#111214]/95">
+        <header className="fixed inset-x-0 top-0 z-40 h-14 border-b border-[#E4E4E7] bg-[#FFFFFF] dark:border-[#262930] dark:bg-[#111214]">
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2.5">
