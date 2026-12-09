@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "../kode.css";
 import { ShowcaseClient } from "../../_components/ShowcaseClient";
-import { getApprovedShowcaseProjects } from "@/lib/kode-showcase";
+import { fetchApprovedShowcaseProjects } from "@/lib/kode-showcase";
 
 const URL = "https://kode.ecocee.in/showcase";
 const TITLE = "Built with Kode — Community Showcase | Ecocee";
@@ -44,8 +44,8 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function KodeShowcasePage() {
-  const projects = getApprovedShowcaseProjects();
+export default async function KodeShowcasePage() {
+  const projects = await fetchApprovedShowcaseProjects();
 
   const jsonLd = [
     {

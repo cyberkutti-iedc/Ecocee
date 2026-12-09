@@ -46,11 +46,34 @@ export const SHOWCASE_CATEGORIES: { id: ShowcaseCategory; label: string }[] = [
 ];
 
 export const SHOWCASE_REPO_URL = "https://github.com/ecocee/kode-showcase";
+export const SHOWCASE_RAW_BASE =
+  "https://raw.githubusercontent.com/ecocee/kode-showcase/main";
+
+function normalizeProject(project: ShowcaseProject): ShowcaseProject {
+  const screenshotUrl = project.screenshotUrl?.startsWith("/images/")
+    ? `${SHOWCASE_RAW_BASE}${project.screenshotUrl}`
+    : project.screenshotUrl;
+  return { ...project, screenshotUrl };
+}
 
 export function getApprovedShowcaseProjects(): ShowcaseProject[] {
   const raw = showcaseData as ShowcaseFeed;
   if (!Array.isArray(raw.projects)) return [];
-  return raw.projects.filter((project) => project.approved === true);
+  return raw.projects.map(normalizeProject);
+}
+
+export async function fetchApprovedShowcaseProjects(): Promise<ShowcaseProject[]> {
+  try {
+    const res = await fetch(`${SHOWCASE_RAW_BASE}/projects.json`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return getApprovedShowcaseProjects();
+    const raw = (await res.json()) as ShowcaseFeed;
+    if (!Array.isArray(raw.projects)) return getApprovedShowcaseProjects();
+    return raw.projects.map(normalizeProject);
+  } catch {
+    return getApprovedShowcaseProjects();
+  }
 }
 
 export function filterShowcaseProjects(
