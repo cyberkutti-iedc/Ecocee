@@ -1068,6 +1068,7 @@ export function Footer() {
       [
         ["Why Kode", "/kode#why"],
         ["Benchmarks", "/kode#footprint"],
+        ["Showcase", "/kode/showcase"],
         ["Install & download", "/kode#start"],
         ["VS Code extension", "https://marketplace.visualstudio.com/items?itemName=ECOCEE.kode"],
         ["Beta limits", "/kode/guide/generics-and-advanced#beta-limits"],

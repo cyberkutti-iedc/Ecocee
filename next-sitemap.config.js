@@ -31,6 +31,8 @@ const config = {
       '/': 1.0,
       '/kode': 0.9,
       '/kode/guide': 0.85,
+      '/kode/showcase': 0.85,
+      '/showcase': 0.85,
       '/solutions': 0.9,
       '/technology': 0.8,
       '/about': 0.8,

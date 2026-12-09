@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="28" viewBox="0 0 168 28" role="img" aria-label="Built with Kode">
+  <title>Built with Kode</title>
+  <defs>
+    <clipPath id="badgeClip">
+      <rect width="168" height="28" rx="4" />
+    </clipPath>
+    <linearGradient id="owlGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9B57DB" />
+      <stop offset="100%" stop-color="#7B2FBE" />
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#badgeClip)">
+    <!-- Left owl icon segment -->
+    <rect x="0" y="0" width="32" height="28" fill="#140A20" />
+    <!-- Right label segment -->
+    <rect x="32" y="0" width="136" height="28" fill="#1B0B2E" />
+    <line x1="32" y1="0" x2="32" y2="28" stroke="#7B2FBE" stroke-opacity="0.55" stroke-width="1" />
+  </g>
+
+  <!-- Crisp 1px border -->
+  <rect x="0.5" y="0.5" width="167" height="27" rx="3.5" fill="none" stroke="#7B2FBE" stroke-opacity="0.7" />
+
+  <!-- Plump Kode Owl Icon (scaled to 18x18 inside 32x28 left segment) -->
+  <g transform="translate(6.5, 4.5) scale(0.3)">
+    <path d="M16 14L24 19C26.5 17.8 29 17.2 30.8 17L32 13L33.5 17C35.2 17.2 37.5 17.8 40 19L48 14C50 20 50.5 26 49.8 32C49 43 42 52 32 52C22 52 15 43 14.2 32C13.5 26 14 20 16 14Z" fill="url(#owlGrad)" stroke="#C58BF2" stroke-width="1.5" />
+    <circle cx="24.5" cy="28.5" r="8" fill="#F4ECFC" />
+    <circle cx="39.5" cy="28.5" r="8" fill="#F4ECFC" />
+    <circle cx="24.5" cy="28.5" r="3.6" fill="#140A20" />
+    <circle cx="39.5" cy="28.5" r="3.6" fill="#140A23" />
+    <path d="M29.2 31.8C29.2 30.4 34.8 30.4 34.8 31.8L32 37.5L29.2 31.8Z" fill="#F5A623" />
+  </g>
+
+  <!-- Label -->
+  <text x="43" y="18" fill="#D9C8EE" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500">
+    Built with <tspan fill="#F4ECFC" font-weight="700">Kode</tspan>
+  </text>
+</svg>

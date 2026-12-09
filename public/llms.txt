@@ -35,6 +35,7 @@ Kode is a statically typed, ahead-of-time compiled programming language develope
 - Install (Windows preview): `irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex` or `https://github.com/ecocee/Kode/releases/latest/download/Kode-Setup.exe`
 - Overview: https://ecocee.in/kode
 - Official Documentation: https://ecocee.in/kode/guide
+- Built with Kode Showcase: https://kode.ecocee.in/showcase (also https://ecocee.in/kode/showcase)
 - VS Code Extension (`ECOCEE.kode`): https://marketplace.visualstudio.com/items?itemName=ECOCEE.kode
 - Key Guides:
   - Getting Started: https://ecocee.in/kode/guide/getting-started
