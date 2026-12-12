@@ -28,22 +28,28 @@ Ecocee partners with SMEs, industrial teams, and enterprises to take ideas from 
 
 ## Kode: Open Source Programming Language
 
-Kode is a statically typed, ahead-of-time compiled programming language developed by Ecocee. It compiles through LLVM to a single native binary (~295 KB baseline) with deterministic reference counting, no garbage collector, and structured `--json` compiler diagnostics for coding agents.
+Kode is a statically typed, ahead-of-time compiled programming language developed by Ecocee. It compiles through LLVM to a single native binary (< 1 MB stripped hello-world binary, 983,376 bytes in Cargo.toml) with deterministic reference counting, no garbage collector, and structured `--format=json` compiler diagnostics.
 
 - Version: 0.3.12 (beta, Runtime ABI 0006, Apache-2.0)
 - Install (macOS / Linux): `curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh`
 - Install (Windows preview): `irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex` or `https://github.com/ecocee/Kode/releases/latest/download/Kode-Setup.exe`
-- Overview: https://ecocee.in/kode
-- Official Documentation: https://ecocee.in/kode/guide
-- Official Examples (14 programs): https://ecocee.in/kode/examples
-- Built with Kode Showcase: https://kode.ecocee.in/showcase (also https://ecocee.in/kode/showcase)
+- Canonical Home: https://kode.ecocee.in/
+- Official Guide: https://kode.ecocee.in/guide
+- Error Code Index: https://kode.ecocee.in/errors
+- Language Specification: https://kode.ecocee.in/reference
+- Architecture Decisions (ADRs): https://kode.ecocee.in/decisions
+- Status & Platform Matrix: https://kode.ecocee.in/status
+- Benchmarks & Methodology: https://kode.ecocee.in/benchmarks
+- Official Examples: https://kode.ecocee.in/examples
+- Built with Kode Showcase: https://kode.ecocee.in/showcase
 - VS Code Extension (`ECOCEE.kode`): https://marketplace.visualstudio.com/items?itemName=ECOCEE.kode
 - Key Guides:
-  - Getting Started: https://ecocee.in/kode/guide/getting-started
-  - Installation: https://ecocee.in/kode/guide/installation
-  - Variables & Data Types: https://ecocee.in/kode/guide/variables-and-data-types
-  - Error Handling: https://ecocee.in/kode/guide/error-handling
-  - Standard Library: https://ecocee.in/kode/guide/standard-library
-  - Memory Management: https://ecocee.in/kode/guide/memory-management
-  - CLI & Compiler Reference: https://ecocee.in/kode/guide/cli-and-compiler
+  - Getting Started: https://kode.ecocee.in/guide/getting-started
+  - Installation: https://kode.ecocee.in/guide/installation
+  - Variables & Data Types: https://kode.ecocee.in/guide/variables-and-data-types
+  - Enums & Matching: https://kode.ecocee.in/guide/enums-and-matching
+  - Error Handling: https://kode.ecocee.in/guide/error-handling
+  - Standard Library: https://kode.ecocee.in/guide/standard-library
+  - Memory Management: https://kode.ecocee.in/guide/memory-management
+  - CLI & Compiler Reference: https://kode.ecocee.in/guide/cli-and-compiler
 - GitHub Repository: https://github.com/ecocee/Kode

@@ -183,14 +183,14 @@ function tokenizeLine(line: string, language: DocLanguage): Token[] {
 }
 
 const TOKEN_CLASS: Record<TokenKind, string> = {
-  plain: "text-[#18181B] dark:text-[#E4E6EB]",
-  comment: "italic text-[#6E7781] dark:text-[#8B949E]",
-  string: "text-[#116329] dark:text-[#7EE787]",
-  keyword: "font-medium text-[#C2410C] dark:text-[#FF8A4C]",
-  type: "text-[#0F766E] dark:text-[#56D4DD]",
-  number: "text-[#0550AE] dark:text-[#F2CC60]",
-  fn: "text-[#0550AE] dark:text-[#79C0FF]",
-  operator: "text-[#52525B] dark:text-[#9CA3AF]",
+  plain: "text-[#09090B]",
+  comment: "italic text-[#64748B]",
+  string: "text-[#15803D]",
+  keyword: "font-medium text-[#1D4ED8]",
+  type: "text-[#0F766E]",
+  number: "text-[#B45309]",
+  fn: "text-[#1E40AF]",
+  operator: "text-[#52525B]",
 };
 
 export function CodeBlock({
@@ -199,12 +199,14 @@ export function CodeBlock({
   code,
   output,
   showLineNumbers = false,
+  status,
 }: {
   filename?: string;
   language: DocLanguage;
   code: string;
   output?: string;
   showLineNumbers?: boolean;
+  status?: "runs" | "preview" | "planned";
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -221,26 +223,40 @@ export function CodeBlock({
   const lines = code.split("\n");
   const langLabel = language.toUpperCase();
 
+  const statusLabel =
+    status === "runs"
+      ? "Runs on v0.3.12"
+      : status === "preview"
+      ? "Preview"
+      : status === "planned"
+      ? "Planned"
+      : null;
+
   return (
     <div className="my-5 space-y-2.5">
-      <div className="overflow-hidden rounded-[6px] border border-[#E4E4E7] bg-[#FAFAFA] dark:border-[#262930] dark:bg-[#16181C]">
+      <div className="overflow-hidden rounded-[6px] border border-[#E4E4E7] bg-[#FAFAFA]">
         {/* Header bar */}
-        <div className="flex items-center justify-between border-b border-[#E4E4E7] bg-[#F4F4F5] px-3.5 py-2 dark:border-[#262930] dark:bg-[#1C1F24]">
-          <div className="flex items-center gap-2.5 text-xs">
+        <div className="flex items-center justify-between border-b border-[#E4E4E7] bg-[#F4F4F5] px-3.5 py-2">
+          <div className="flex items-center gap-2 text-xs">
             {filename && (
-              <span className="font-mono font-medium text-[#27272A] dark:text-[#E4E6EB]">
+              <span className="font-mono font-medium text-[#09090B]">
                 {filename}
               </span>
             )}
-            <span className="rounded-[3px] border border-[#D4D4D8] bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-[#52525B] dark:border-[#32363F] dark:bg-[#16181C] dark:text-[#9CA3AF]">
+            <span className="rounded-[3px] border border-[#D4D4D8] bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-[#52525B]">
               {langLabel}
             </span>
+            {statusLabel && (
+              <span className="rounded-[3px] border border-[#BFDBFE] bg-[#EFF6FF] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#1D4ED8]">
+                {statusLabel}
+              </span>
+            )}
           </div>
           <ExpandingCopyButton
             copied={copied}
             onClick={handleCopy}
             ariaLabel="Copy code to clipboard"
-            className="border border-[#D4D4D8] bg-white text-[11px] text-[#3F3F46] hover:border-[#A1A1AA] hover:text-[#09090B] dark:border-[#32363F] dark:bg-[#16181C] dark:text-[#A1A7B3] dark:hover:border-[#4B515E] dark:hover:text-[#ECEEF2]"
+            className="border border-[#D4D4D8] bg-white text-[11px] text-[#3F3F46] hover:border-[#A1A1AA] hover:text-[#09090B]"
           />
         </div>
 
@@ -251,11 +267,11 @@ export function CodeBlock({
               {lines.map((line, idx) => {
                 const tokens = tokenizeLine(line, language);
                 return (
-                  <div key={idx} className="flex px-4 hover:bg-[#F4F4F5]/70 dark:hover:bg-[#1C1F24]/70">
+                  <div key={idx} className="flex px-4 hover:bg-[#F4F4F5]/70">
                     {showLineNumbers && (
                       <span
                         aria-hidden="true"
-                        className="mr-4 w-6 shrink-0 select-none text-right text-xs leading-6 text-[#A1A1AA] dark:text-[#525866]"
+                        className="mr-4 w-6 shrink-0 select-none text-right text-xs leading-6 text-[#A1A1AA]"
                       >
                         {idx + 1}
                       </span>
@@ -277,12 +293,12 @@ export function CodeBlock({
 
       {/* Separate Output Block */}
       {output && (
-        <div className="overflow-hidden rounded-[6px] border border-[#E4E4E7] bg-[#FFFFFF] dark:border-[#262930] dark:bg-[#111214]">
-          <div className="flex items-center gap-2 border-b border-[#E4E4E7] bg-[#F8FAFC] px-3.5 py-1.5 text-[11px] font-mono font-medium uppercase tracking-wider text-[#52525B] dark:border-[#262930] dark:bg-[#16181C] dark:text-[#8B949E]">
-            <Terminal className="h-3.5 w-3.5 text-[#C2410C] dark:text-[#F97316]" />
+        <div className="overflow-hidden rounded-[6px] border border-[#E4E4E7] bg-[#FFFFFF]">
+          <div className="flex items-center gap-2 border-b border-[#E4E4E7] bg-[#FAFAFA] px-3.5 py-1.5 text-[11px] font-mono font-medium uppercase tracking-wider text-[#52525B]">
+            <Terminal className="h-3.5 w-3.5 text-[#1D4ED8]" />
             <span>Output</span>
           </div>
-          <pre className="overflow-x-auto px-4 py-3 font-mono text-[13px] leading-6 text-[#27272A] dark:text-[#D1D5DB]">
+          <pre className="overflow-x-auto px-4 py-3 font-mono text-[13px] leading-6 text-[#09090B]">
             {output}
           </pre>
         </div>

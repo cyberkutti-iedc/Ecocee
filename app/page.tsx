@@ -73,6 +73,12 @@ export const metadata: Metadata = {
       "max-image-preview": "large",
     },
   },
+  other: {
+    "geo.region": "IN-KL",
+    "geo.placename": "Kodungallur, Thrissur, Kochi, Ernakulam, Kerala",
+    "geo.position": "10.2326;76.1951",
+    ICBM: "10.2326, 76.1951",
+  },
 };
 
 export default function Home() {

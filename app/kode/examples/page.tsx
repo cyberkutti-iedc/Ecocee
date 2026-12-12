@@ -3,9 +3,9 @@ import { loadKodeExamples } from "@/lib/kode-examples";
 import { ExamplesClient } from "../../_components/ExamplesClient";
 
 const URL = "https://kode.ecocee.in/examples";
-const TITLE = "Kode Examples — Official Programs & CLI Apps (v0.3.12) | Ecocee";
+const TITLE = "Official Kode Examples — Programs & CLI Apps";
 const DESC =
-  "Browse all 14 official Kode programs: hello world, language tour, CSV reporting, concurrent channel pipelines, task store CLI, double-entry ledger, JSON HTTP API, and PostgreSQL client.";
+  "Browse official Kode programs: hello world, language tour, CSV reporting, concurrent channel pipelines, task store CLI, double-entry ledger, and JSON HTTP API.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -14,9 +14,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: URL,
-    siteName: "Kode by Ecocee",
+    siteName: "Kode",
     title: TITLE,
     description: DESC,
+    images: [{ url: "/kode/logo.png", alt: "Official Kode Examples" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESC,
+    images: ["/kode/logo.png"],
   },
   robots: { index: true, follow: true },
 };
@@ -25,4 +32,3 @@ export default function KodeExamplesPage() {
   const examples = loadKodeExamples();
   return <ExamplesClient examples={examples} />;
 }
-

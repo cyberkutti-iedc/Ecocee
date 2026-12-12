@@ -4,33 +4,23 @@ import { ShowcaseClient } from "../../_components/ShowcaseClient";
 import { fetchApprovedShowcaseProjects } from "@/lib/kode-showcase";
 
 const URL = "https://kode.ecocee.in/showcase";
-const TITLE = "Built with Kode — Community Showcase | Ecocee";
+const TITLE = "Built with Kode — Community Showcase";
 const DESC =
   "Made by developers, shared with everyone. Explore applications, developer tools, libraries, CLI utilities, and experiments built with the Kode programming language.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESC,
-  keywords: [
-    "Built with Kode",
-    "Kode showcase",
-    "Kode projects",
-    "Kode programming language",
-    "Ecocee",
-    "ecocee/kode-showcase",
-  ],
   alternates: { canonical: URL },
   openGraph: {
     type: "website",
     url: URL,
-    siteName: "Kode by Ecocee",
+    siteName: "Kode",
     title: TITLE,
     description: DESC,
     images: [
       {
-        url: "https://ecocee.in/og-banner.webp",
-        width: 1200,
-        height: 630,
+        url: "/kode/logo.png",
         alt: "Built with Kode — Community Showcase",
       },
     ],

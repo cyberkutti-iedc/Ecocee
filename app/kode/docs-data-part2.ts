@@ -3,7 +3,7 @@ import type { DocTopic } from "./docs-types";
 export const DOC_TOPICS_PART_2: DocTopic[] = [
   {
     number: 9,
-    slug: "structs-and-enums",
+    slug: "enums-and-matching",
     title: "Enums and Pattern Matching",
     shortTitle: "Enums & Matching",
     group: "types-and-control",

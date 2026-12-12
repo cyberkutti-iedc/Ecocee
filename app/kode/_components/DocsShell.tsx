@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { MorphIcon, SPRING_PRESS, SPRING_SNAPPY } from "../../_components/motion-primitives";
+import type { KodeErrorEntry } from "@/lib/kode-repo-types";
 import {
   ALL_DOC_TOPICS,
   DOC_GROUPS,
@@ -32,6 +33,8 @@ interface DocsShellProps {
   activeTopic?: DocTopic;
   activeNav?: "docs" | "learn";
   tocItems?: { id: string; title: string }[];
+  errorCodes?: KodeErrorEntry[];
+  editPath?: string;
   children: React.ReactNode;
 }
 
@@ -39,6 +42,8 @@ export function DocsShell({
   activeTopic,
   activeNav = "docs",
   tocItems = [],
+  errorCodes = [],
+  editPath = "docs/README.md",
   children,
 }: DocsShellProps) {
   const router = useRouter();
@@ -140,11 +145,9 @@ export function DocsShell({
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const results: {
-      slug: string;
-      sectionId?: string;
+      href: string;
       title: string;
       subtitle: string;
-      number: number;
     }[] = [];
 
     for (const topic of ALL_DOC_TOPICS) {
@@ -156,10 +159,9 @@ export function DocsShell({
 
       if (topicMatch) {
         results.push({
-          slug: topic.slug,
+          href: `/kode/guide/${topic.slug}`,
           title: `${topic.number}. ${topic.title}`,
           subtitle: topic.description,
-          number: topic.number,
         });
       }
 
@@ -167,19 +169,33 @@ export function DocsShell({
         for (const sec of topic.sections) {
           if (sec.title.toLowerCase().includes(q)) {
             results.push({
-              slug: topic.slug,
-              sectionId: sec.id,
+              href: `/kode/guide/${topic.slug}#${sec.id}`,
               title: `${topic.title} — ${sec.title}`,
               subtitle: sec.paragraphs?.[0] ?? topic.description,
-              number: topic.number,
             });
           }
         }
       }
     }
 
+    if (q && errorCodes.length > 0) {
+      for (const err of errorCodes) {
+        if (
+          err.code.toLowerCase().includes(q) ||
+          err.meaning.toLowerCase().includes(q) ||
+          err.category.toLowerCase().includes(q)
+        ) {
+          results.push({
+            href: `/kode/errors/${err.code}`,
+            title: `${err.code} — ${err.category}`,
+            subtitle: err.meaning,
+          });
+        }
+      }
+    }
+
     return results.slice(0, 12);
-  }, [searchQuery]);
+  }, [searchQuery, errorCodes]);
 
   const handleSearchKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
@@ -191,11 +207,8 @@ export function DocsShell({
     } else if (e.key === "Enter" && searchResults[selectedIndex]) {
       e.preventDefault();
       const target = searchResults[selectedIndex];
-      const href = target.sectionId
-        ? `/kode/guide/${target.slug}#${target.sectionId}`
-        : `/kode/guide/${target.slug}`;
       setSearchOpen(false);
-      router.push(href);
+      router.push(target.href);
     }
   };
 
@@ -334,33 +347,41 @@ export function DocsShell({
                 href="/kode/guide"
                 className={`transition-colors ${
                   activeNav === "docs"
-                    ? "font-medium text-[#C2410C] dark:text-[#FB923C]"
-                    : "text-[#52525B] hover:text-[#09090B] dark:text-[#A1A7B3] dark:hover:text-[#ECEEF2]"
+                    ? "font-medium text-[#1D4ED8]"
+                    : "text-[#52525B] hover:text-[#09090B]"
                 }`}
               >
-                Docs
-              </Link>
-              <Link
-                href="/kode/guide/getting-started"
-                className={`transition-colors ${
-                  activeNav === "learn"
-                    ? "font-medium text-[#C2410C] dark:text-[#FB923C]"
-                    : "text-[#52525B] hover:text-[#09090B] dark:text-[#A1A7B3] dark:hover:text-[#ECEEF2]"
-                }`}
-              >
-                Learn
+                Guide
               </Link>
               <Link
                 href="/kode/examples"
-                className="text-[#52525B] transition-colors hover:text-[#09090B] dark:text-[#A1A7B3] dark:hover:text-[#ECEEF2]"
+                className="text-[#52525B] transition-colors hover:text-[#09090B]"
               >
                 Examples
               </Link>
               <Link
-                href="/kode/showcase"
-                className="text-[#52525B] transition-colors hover:text-[#09090B] dark:text-[#A1A7B3] dark:hover:text-[#ECEEF2]"
+                href="/kode/errors"
+                className="text-[#52525B] transition-colors hover:text-[#09090B]"
               >
-                Showcase
+                Errors
+              </Link>
+              <Link
+                href="/kode/reference"
+                className="text-[#52525B] transition-colors hover:text-[#09090B]"
+              >
+                Reference
+              </Link>
+              <Link
+                href="/kode/decisions"
+                className="text-[#52525B] transition-colors hover:text-[#09090B]"
+              >
+                Decisions
+              </Link>
+              <Link
+                href="/kode/status"
+                className="text-[#52525B] transition-colors hover:text-[#09090B]"
+              >
+                Status
               </Link>
               <a
                 href={GITHUB_URL}
@@ -496,14 +517,31 @@ export function DocsShell({
               </nav>
             )}
 
-            {/* Minimal Developer Footer */}
-            <footer className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#E4E4E7] pt-6 text-xs text-[#71717A] dark:border-[#262930] dark:text-[#8B949E]">
+            {/* Edit on GitHub + Minimal Developer Footer */}
+            <div className="mt-10 flex items-center justify-between text-xs text-[#52525B]">
+              <a
+                href={`${GITHUB_URL}/blob/main/${editPath}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 underline underline-offset-4 hover:text-[#1D4ED8]"
+              >
+                <span>Edit this page on GitHub</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+
+            <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E4E4E7] pt-6 text-xs text-[#52525B]">
               <span>Kode v0.3.12 · Runtime ABI 0006 · Apache-2.0</span>
               <span>
                 Developed by{" "}
-                <Link href="/" className="underline underline-offset-4 hover:text-[#09090B] dark:hover:text-[#ECEEF2]">
+                <a
+                  href="https://ecocee.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[#09090B] underline underline-offset-4 hover:text-[#1D4ED8]"
+                >
                   Ecocee
-                </Link>
+                </a>
               </span>
             </footer>
           </div>
@@ -578,24 +616,21 @@ export function DocsShell({
               ) : (
                 <ul className="space-y-0.5">
                   {searchResults.map((res, idx) => {
-                    const href = res.sectionId
-                      ? `/kode/guide/${res.slug}#${res.sectionId}`
-                      : `/kode/guide/${res.slug}`;
                     const selected = idx === selectedIndex;
                     return (
-                      <li key={`${res.slug}-${res.sectionId ?? "top"}-${idx}`}>
+                      <li key={`${res.href}-${idx}`}>
                         <Link
-                          href={href}
+                          href={res.href}
                           onClick={() => setSearchOpen(false)}
                           onMouseEnter={() => setSelectedIndex(idx)}
                           className={`block rounded-[4px] px-3 py-2.5 transition-colors ${
                             selected
-                              ? "bg-[#FFF7ED] text-[#C2410C] dark:bg-[#1C1F24] dark:text-[#FB923C]"
-                              : "text-[#18181B] hover:bg-[#F4F4F5] dark:text-[#ECEEF2] dark:hover:bg-[#1C1F24]"
+                              ? "bg-[#EFF6FF] text-[#1D4ED8]"
+                              : "text-[#18181B] hover:bg-[#F4F4F5]"
                           }`}
                         >
                           <div className="text-sm font-medium">{res.title}</div>
-                          <div className="mt-0.5 line-clamp-1 text-xs text-[#71717A] dark:text-[#8B949E]">
+                          <div className="mt-0.5 line-clamp-1 text-xs text-[#71717A]">
                             {res.subtitle}
                           </div>
                         </Link>

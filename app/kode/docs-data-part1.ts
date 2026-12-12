@@ -504,7 +504,7 @@ print(apply(x: 5, transform: add_ten))`,
     slug: "classes-and-objects",
     title: "Classes and Objects",
     shortTitle: "Classes & Objects",
-    group: "abstraction-and-modules",
+    group: "types-and-control",
     description:
       "Model reference-counted objects with fields, default values, named-argument constructors, and methods.",
     keywords: ["class", "object", "methods", "constructor", "self", "fields"],

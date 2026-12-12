@@ -13,14 +13,14 @@ import {
   filterShowcaseProjects,
 } from "@/lib/kode-showcase";
 import { trackGithubClick, trackInstallCopy } from "@/lib/analytics";
-import { Footer } from "./sections";
+import { KodeFooter } from "./KodeChrome";
 
 const sans = Inter({ subsets: ["latin"], display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap" });
 
 const GH_KODE = "https://github.com/ecocee/Kode";
 const BADGE_MARKDOWN =
-  "[![Built with Kode](https://ecocee.in/kode/built-with-kode.svg)](https://kode.ecocee.in/showcase)";
+  "[![Built with Kode](https://kode.ecocee.in/kode/built-with-kode.svg)](https://kode.ecocee.in/showcase)";
 
 const JSON_TEMPLATE = `{
   "id": "my-kode-tool",
@@ -549,7 +549,7 @@ export function ShowcaseClient({ projects }: { projects: ShowcaseProject[] }) {
         </section>
       </main>
 
-      <Footer />
+      <KodeFooter version="0.3.12" />
     </div>
   );
 }

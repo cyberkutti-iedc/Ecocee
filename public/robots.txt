@@ -26,3 +26,4 @@ Allow: /
 # Sitemap
 Sitemap: https://ecocee.in/sitemap.xml
 Sitemap: https://ecocee.in/sitemap-0.xml
+Sitemap: https://kode.ecocee.in/sitemap.xml

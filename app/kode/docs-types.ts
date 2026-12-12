@@ -56,8 +56,8 @@ export interface DocGroup {
 export const DOC_GROUPS: DocGroup[] = [
   { id: "introduction", title: "Introduction" },
   { id: "language-basics", title: "Language Basics" },
-  { id: "types-and-control", title: "Types & Control Flow" },
-  { id: "abstraction-and-modules", title: "Abstraction & Modules" },
+  { id: "types-and-control", title: "Classes, Enums & Control Flow" },
+  { id: "abstraction-and-modules", title: "Modules & Standard Library" },
   { id: "runtime-and-tooling", title: "Runtime & Tooling" },
 ];
 
