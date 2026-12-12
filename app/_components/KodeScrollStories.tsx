@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll } from "framer-motion";
 import { RotateCcw } from "lucide-react";
-import { KODE_MOTION } from "../../lib/kode-motion";
 
 interface TourStep {
   id: string;
@@ -96,15 +95,11 @@ export function KodeLanguageScrollStory() {
   const active = TOUR_STEPS[activeIdx];
 
   return (
-    <section
-      ref={containerRef}
-      id="tour"
-      className="bg-[#FAF7F2] py-24 text-[#0B0D10] sm:py-28"
-    >
+    <section ref={containerRef} id="tour" className="kode-surface-paper py-24 sm:py-28">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div className="max-w-2xl">
           <h2
-            className="kode-section-h2 font-bold text-[#0B0D10]"
+            className="kode-section-h2 kode-text-ink font-bold text-[var(--kode-ink)]"
             style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
           >
             A small language that fits in your head.
@@ -114,9 +109,9 @@ export function KodeLanguageScrollStory() {
         <div className="mt-12 grid gap-10 lg:grid-cols-[20px_1fr_1.15fr] lg:items-start">
           {/* Vertical scroll progress rail */}
           <div className="hidden h-full py-2 lg:block">
-            <div className="sticky top-28 h-64 w-[3px] overflow-hidden rounded-full bg-[#E7E2D8]">
+            <div className="sticky top-28 h-64 w-[3px] overflow-hidden rounded-full bg-[var(--kode-border)]">
               <motion.div
-                className="h-full w-full origin-top bg-[#FF5B1F]"
+                className="h-full w-full origin-top bg-[var(--kode-violet)]"
                 style={reduced ? { scaleY: 1 } : { scaleY: scrollYProgress }}
               />
             </div>
@@ -138,15 +133,21 @@ export function KodeLanguageScrollStory() {
                     onClick={() => setActiveIdx(idx)}
                     className={`w-full rounded-[12px] border p-5 text-left transition-colors ${
                       isActive
-                        ? "border-[#0B0D10] bg-white shadow-[0_12px_30px_-15px_rgba(11,13,16,0.16)]"
-                        : "border-[#E7E2D8] bg-transparent hover:border-[#0B0D10]/40"
+                        ? "border-[var(--kode-violet)] bg-[var(--kode-paper-card)] shadow-[0_12px_30px_-15px_rgba(14,10,31,0.16)]"
+                        : "border-[var(--kode-border)] bg-transparent hover:border-[var(--kode-violet)]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <h3 className="text-lg font-semibold text-[#0B0D10]">{step.title}</h3>
-                      <span className="font-mono text-xs text-[#44403C]">{step.filename}</span>
+                      <h3 className="kode-text-ink text-lg font-semibold text-[var(--kode-ink)]">
+                        {step.title}
+                      </h3>
+                      <span className="font-mono text-xs text-[var(--kode-muted-paper)]">
+                        {step.filename}
+                      </span>
                     </div>
-                    <p className="mt-2 text-sm leading-6 text-[#44403C]">{step.summary}</p>
+                    <p className="mt-2 text-sm leading-6 text-[var(--kode-muted-paper)]">
+                      {step.summary}
+                    </p>
                   </button>
                 </div>
               );
@@ -155,16 +156,19 @@ export function KodeLanguageScrollStory() {
 
           {/* Sticky code stage */}
           <div className="lg:sticky lg:top-24">
-            <div className="overflow-hidden rounded-[14px] border border-[#0B0D10] bg-[#0B0D10] text-[#FAF7F2]">
-              <div className="flex items-center justify-between border-b border-[#292524] px-5 py-3.5 font-mono text-xs">
-                <span className="text-[#FAF7F2]">{active.filename}</span>
-                <span className="text-[#FFC233]">Expected output</span>
+            <div className="overflow-hidden rounded-[14px] border border-[var(--kode-border-ink)] bg-[var(--kode-ink)] text-[#F8F6FF]">
+              <div className="flex items-center justify-between border-b border-[var(--kode-border-ink)] px-5 py-3.5 font-mono text-xs">
+                <span className="text-[#F8F6FF]">{active.filename}</span>
+                <span className="text-[var(--kode-violet-soft)]">Expected output</span>
               </div>
               <pre className="overflow-x-auto p-6 font-mono text-[13.5px] leading-6">
                 <code>{active.code}</code>
               </pre>
-              <div className="border-t border-[#292524] bg-[#1C1917] px-6 py-4">
-                <pre className="font-mono text-[13px] leading-6 text-[#4ADE80]">
+              <div className="border-t border-[var(--kode-border-ink)] bg-[var(--kode-ink-raised)] px-6 py-4">
+                <pre
+                  className="font-mono text-[13px] leading-6"
+                  style={{ color: "var(--kode-success)" }}
+                >
                   <code>{active.output}</code>
                 </pre>
               </div>
@@ -178,14 +182,13 @@ export function KodeLanguageScrollStory() {
 
 export function KodeToolingScrollStory({
   capturedWith,
-  failingCode,
   failingJson,
   fixedCode,
   fixedOutput,
   explainOutput,
 }: {
   capturedWith: string;
-  failingCode: string;
+  failingCode?: string;
   failingJson: string;
   fixedCode: string;
   fixedOutput: string;
@@ -220,21 +223,21 @@ export function KodeToolingScrollStory({
   }, [visibleLines, jsonLines.length, reduced]);
 
   return (
-    <section id="agents" className="bg-[#1C1917] py-24 text-[#FAF7F2] sm:py-28">
+    <section id="agents" className="kode-surface-purple py-24 sm:py-28">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h2
-              className="kode-section-h2 font-bold text-[#FAF7F2]"
+              className="kode-section-h2 font-bold text-white"
               style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
             >
               Built for humans and coding agents.
             </h2>
-            <p className="mt-4 text-[17px] leading-[1.65] text-[#D6D3D1]">
+            <p className="mt-4 text-[17px] leading-[1.65] text-[var(--kode-purple-soft)]">
               Split-screen recorded output from{" "}
-              <code className="font-mono text-sm text-[#FFC233]">{capturedWith}</code>: structured{" "}
-              <code className="font-mono text-sm text-[#FAF7F2]">--format=json</code> diagnostics on
-              the left, the verified fix and run output on the right.
+              <code className="font-mono text-sm text-white">{capturedWith}</code>: structured{" "}
+              <code className="font-mono text-sm text-white">--format=json</code> diagnostics on the
+              left, the verified fix and run output on the right.
             </p>
           </div>
 
@@ -242,7 +245,7 @@ export function KodeToolingScrollStory({
             <button
               type="button"
               onClick={replayJson}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[8px] border border-[#44403C] bg-[#0B0D10] px-4 font-mono text-xs font-medium text-[#FAF7F2] hover:border-[#FF5B1F]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[8px] border border-[var(--kode-border-ink)] bg-[var(--kode-ink)] px-4 font-mono text-xs font-medium text-[#F8F6FF] hover:border-[var(--kode-violet-soft)]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Replay JSON</span>
@@ -250,7 +253,7 @@ export function KodeToolingScrollStory({
             <button
               type="button"
               onClick={() => setShowExplain((v) => !v)}
-              className="inline-flex min-h-[44px] items-center rounded-[8px] bg-[#FF5B1F] px-4 font-mono text-xs font-semibold text-[#0B0D10] hover:bg-[#FF733F]"
+              className="kode-btn-primary inline-flex min-h-[44px] items-center rounded-[8px] px-4 font-mono text-xs font-semibold"
             >
               {showExplain ? "Show JSON fix" : "Show kode explain E0220"}
             </button>
@@ -259,40 +262,46 @@ export function KodeToolingScrollStory({
 
         {/* Split-screen recorded JSON vs Recorded Fix */}
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-[12px] border border-[#292524] bg-[#0B0D10]">
-            <div className="flex items-center justify-between border-b border-[#292524] px-5 py-3 font-mono text-xs">
-              <span className="text-[#FFC233]">$ kode check --format=json app.kode</span>
-              <span className="text-[#A8A29E]">Recorded ({capturedWith})</span>
+          <div className="overflow-hidden rounded-[12px] border border-[var(--kode-border-ink)] bg-[var(--kode-ink)]">
+            <div className="flex items-center justify-between border-b border-[var(--kode-border-ink)] px-5 py-3 font-mono text-xs">
+              <span className="text-[var(--kode-violet-soft)]">
+                $ kode check --format=json app.kode
+              </span>
+              <span className="text-[var(--kode-muted-ink)]">Recorded ({capturedWith})</span>
             </div>
-            <pre className="min-h-[260px] overflow-x-auto p-5 font-mono text-[13px] leading-6 text-[#FAF7F2]">
+            <pre className="min-h-[260px] overflow-x-auto p-5 font-mono text-[13px] leading-6 text-[#F8F6FF]">
               <code>
                 {jsonLines
                   .slice(0, reduced ? jsonLines.length : visibleLines)
                   .join("\n")}
               </code>
             </pre>
-            <div className="border-t border-[#292524] bg-[#141210] px-5 py-3 font-mono text-xs text-[#A8A29E]">
-              Failing line in app.kode: <code className="text-[#FF5B1F]">return u.name</code>
+            <div className="border-t border-[var(--kode-border-ink)] bg-[var(--kode-ink-raised)] px-5 py-3 font-mono text-xs text-[var(--kode-muted-ink)]">
+              Failing line in app.kode:{" "}
+              <code style={{ color: "var(--kode-error)" }}>return u.name</code>
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-[12px] border border-[#292524] bg-[#0B0D10]">
-            <div className="flex items-center justify-between border-b border-[#292524] px-5 py-3 font-mono text-xs">
-              <span className="text-[#4ADE80]">
+          <div className="overflow-hidden rounded-[12px] border border-[var(--kode-border-ink)] bg-[var(--kode-ink)]">
+            <div className="flex items-center justify-between border-b border-[var(--kode-border-ink)] px-5 py-3 font-mono text-xs">
+              <span style={{ color: "var(--kode-success)" }}>
                 {showExplain ? "$ kode explain E0220" : "Recorded fix -> kode run app.kode"}
               </span>
-              <span className="text-[#A8A29E]">Recorded ({capturedWith})</span>
+              <span className="text-[var(--kode-muted-ink)]">Recorded ({capturedWith})</span>
             </div>
             {showExplain ? (
-              <pre className="min-h-[260px] overflow-x-auto p-5 font-mono text-[13px] leading-6 text-[#FAF7F2] whitespace-pre-wrap">
+              <pre className="min-h-[260px] overflow-x-auto p-5 font-mono text-[13px] leading-6 text-[#F8F6FF] whitespace-pre-wrap">
                 <code>{explainOutput}</code>
               </pre>
             ) : (
               <>
-                <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-6 text-[#FAF7F2]">
+                <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-6 text-[#F8F6FF]">
                   <code>{fixedCode}</code>
                 </pre>
-                <div className="border-t border-[#292524] bg-[#141210] px-5 py-4 font-mono text-xs text-[#4ADE80]">
+                <div
+                  className="border-t border-[var(--kode-border-ink)] bg-[var(--kode-ink-raised)] px-5 py-4 font-mono text-xs"
+                  style={{ color: "var(--kode-success)" }}
+                >
                   $ kode run app.kode → {fixedOutput}
                 </div>
               </>
@@ -301,12 +310,12 @@ export function KodeToolingScrollStory({
         </div>
 
         {/* Honest TODO for real VS Code extension screenshot */}
-        <div className="mt-6 flex flex-col gap-3 rounded-[12px] border border-dashed border-[#44403C] bg-[#0B0D10]/60 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm text-[#D6D3D1]">
-            <strong className="text-[#FAF7F2]">VS Code extension (ECOCEE.kode)</strong> — powered
-            by <code className="font-mono text-xs text-[#FFC233]">kode lsp</code> over stdio.{" "}
+        <div className="mt-6 flex flex-col gap-3 rounded-[12px] border border-dashed border-[var(--kode-purple-soft)]/40 bg-[var(--kode-ink)]/70 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="text-sm text-[var(--kode-purple-soft)]">
+            <strong className="text-white">VS Code extension (ECOCEE.kode)</strong> — powered by{" "}
+            <code className="font-mono text-xs text-white">kode lsp</code> over stdio.{" "}
             {/* TODO: capture real screenshot of ECOCEE.kode in VS Code */}
-            <span className="font-mono text-xs text-[#A8A29E]">
+            <span className="font-mono text-xs text-[var(--kode-muted-ink)]">
               (TODO: add real editor screenshot asset)
             </span>
           </div>
@@ -315,11 +324,14 @@ export function KodeToolingScrollStory({
               href="https://marketplace.visualstudio.com/items?itemName=ECOCEE.kode"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-[#FFC233] hover:underline"
+              className="font-medium text-white underline underline-offset-4"
             >
               VS Code Marketplace →
             </a>
-            <Link href="/kode/errors" className="font-medium text-[#FAF7F2] hover:underline">
+            <Link
+              href="/kode/errors"
+              className="font-medium text-[var(--kode-violet-soft)] hover:underline"
+            >
               Error index →
             </Link>
           </div>

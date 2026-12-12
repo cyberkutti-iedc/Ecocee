@@ -14,10 +14,10 @@ export function KodeHeader({
 }: {
   version: string;
   active?: "home" | "guide" | "examples" | "errors" | "reference" | "decisions" | "status" | "benchmarks" | "showcase";
-  variant?: "default" | "ember";
+  variant?: "default" | "violet";
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const isEmber = variant === "ember";
+  const isViolet = variant === "violet";
 
   const navItems: { id: NonNullable<typeof active>; label: string; href: string }[] = [
     { id: "guide", label: "Guide", href: "/kode/guide" },
@@ -32,8 +32,8 @@ export function KodeHeader({
   return (
     <header
       className={
-        isEmber
-          ? "sticky top-0 z-40 border-b border-[var(--kode-border)] bg-[var(--kode-surface)]/95 backdrop-blur-xs"
+        isViolet
+          ? "sticky top-0 z-40 border-b border-[var(--kode-border)] bg-[var(--kode-paper)]/95 backdrop-blur-xs"
           : "sticky top-0 z-40 border-b border-[#E4E4E7] bg-[#FFFFFF]"
       }
     >
@@ -41,7 +41,7 @@ export function KodeHeader({
         <div className="flex items-center gap-6">
           <Link href="/kode" className="flex min-h-[44px] items-center gap-2.5">
             <Image
-              src={isEmber ? "/kode/logo-ember.svg" : "/kode/logo.png"}
+              src="/kode/logo.png"
               alt="Kode"
               width={32}
               height={32}
@@ -51,8 +51,8 @@ export function KodeHeader({
             />
             <span
               className={
-                isEmber
-                  ? "text-[17px] font-semibold tracking-tight text-[var(--kode-text)]"
+                isViolet
+                  ? "kode-text-ink text-[17px] font-semibold tracking-tight text-[var(--kode-ink)]"
                   : "text-[17px] font-semibold tracking-tight text-[#09090B]"
               }
             >
@@ -60,8 +60,8 @@ export function KodeHeader({
             </span>
             <span
               className={
-                isEmber
-                  ? "rounded-[4px] border border-[var(--kode-border)] bg-[var(--kode-surface-raised)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--kode-muted)]"
+                isViolet
+                  ? "rounded-[4px] border border-[var(--kode-border)] bg-[var(--kode-paper-card)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--kode-muted-paper)]"
                   : "rounded-[4px] border border-[#E4E4E7] bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#52525B]"
               }
             >
@@ -77,11 +77,11 @@ export function KodeHeader({
                 aria-current={active === item.id ? "page" : undefined}
                 className={`min-h-[44px] inline-flex items-center transition-colors ${
                   active === item.id
-                    ? isEmber
-                      ? "font-medium text-[var(--kode-ember-text)]"
+                    ? isViolet
+                      ? "font-medium text-[var(--kode-violet-text)]"
                       : "font-medium text-[#1D4ED8]"
-                    : isEmber
-                    ? "text-[var(--kode-muted)] hover:text-[var(--kode-text)]"
+                    : isViolet
+                    ? "text-[var(--kode-muted-paper)] hover:text-[var(--kode-violet-text)]"
                     : "text-[#52525B] hover:text-[#09090B]"
                 }`}
               >
@@ -93,8 +93,8 @@ export function KodeHeader({
               target="_blank"
               rel="noopener noreferrer"
               className={
-                isEmber
-                  ? "inline-flex min-h-[44px] items-center text-[var(--kode-muted)] transition-colors hover:text-[var(--kode-text)]"
+                isViolet
+                  ? "inline-flex min-h-[44px] items-center text-[var(--kode-muted-paper)] transition-colors hover:text-[var(--kode-violet-text)]"
                   : "inline-flex min-h-[44px] items-center text-[#52525B] transition-colors hover:text-[#09090B]"
               }
             >
@@ -107,8 +107,8 @@ export function KodeHeader({
           <Link
             href="/kode#install"
             className={
-              isEmber
-                ? "kode-press hidden min-h-[44px] items-center rounded-[6px] bg-[#0B0D10] px-4 text-sm font-medium text-white hover:bg-[#1E222B] dark:bg-[#FF5B1F] dark:text-[#0B0D10] dark:hover:bg-[#FF733F] sm:inline-flex"
+              isViolet
+                ? "kode-btn-primary hidden min-h-[44px] items-center rounded-[6px] px-4 text-sm font-medium sm:inline-flex"
                 : "hidden min-h-[44px] items-center rounded-[4px] bg-[#1D4ED8] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1E40AF] sm:inline-flex"
             }
           >
@@ -121,8 +121,8 @@ export function KodeHeader({
             aria-expanded={menuOpen}
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             className={
-              isEmber
-                ? "inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--kode-border)] text-[var(--kode-text)] lg:hidden"
+              isViolet
+                ? "kode-text-ink inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--kode-border)] text-[var(--kode-ink)] lg:hidden"
                 : "inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-[#E4E4E7] text-[#3F3F46] lg:hidden"
             }
           >
@@ -135,14 +135,14 @@ export function KodeHeader({
         <nav
           aria-label="Mobile navigation"
           className={
-            isEmber
-              ? "border-t border-[var(--kode-border)] bg-[var(--kode-surface)] px-4 py-3 lg:hidden"
+            isViolet
+              ? "border-t border-[var(--kode-border)] bg-[var(--kode-paper)] px-4 py-3 lg:hidden"
               : "border-t border-[#E4E4E7] bg-[#FFFFFF] px-4 py-3 lg:hidden"
           }
         >
           <div
             className={
-              isEmber
+              isViolet
                 ? "flex flex-col divide-y divide-[var(--kode-border)]"
                 : "flex flex-col divide-y divide-[#E4E4E7]"
             }
@@ -154,11 +154,11 @@ export function KodeHeader({
                 onClick={() => setMenuOpen(false)}
                 className={`py-3 text-sm font-medium ${
                   active === item.id
-                    ? isEmber
-                      ? "text-[var(--kode-ember-text)]"
+                    ? isViolet
+                      ? "text-[var(--kode-violet-text)]"
                       : "text-[#1D4ED8]"
-                    : isEmber
-                    ? "text-[var(--kode-text)]"
+                    : isViolet
+                    ? "kode-text-ink text-[var(--kode-ink)]"
                     : "text-[#09090B]"
                 }`}
               >
@@ -171,8 +171,8 @@ export function KodeHeader({
               rel="noopener noreferrer"
               onClick={() => setMenuOpen(false)}
               className={
-                isEmber
-                  ? "py-3 text-sm font-medium text-[var(--kode-text)]"
+                isViolet
+                  ? "kode-text-ink py-3 text-sm font-medium text-[var(--kode-ink)]"
                   : "py-3 text-sm font-medium text-[#09090B]"
               }
             >

@@ -1,18 +1,29 @@
-/* Kode Landing Page — Color-Blocked System & Motion Tokens
-   Palette: Ink #0B0D10, Paper #FAF7F2, Ember #FF5B1F, Sun #FFC233, Stone #1C1917
-   Zero hues between 240deg and 320deg. Zero #1D4ED8 blue. */
+/* Kode Landing Page — Violet & Purple Palette Tokens + Motion Tokens
+   Inspired by Kotlin's brand palette (#7F52FF, #C811E1, #E44857) */
 
 :root {
-  --kode-ink: #0b0d10;
-  --kode-paper: #faf7f2;
-  --kode-ember: #ff5b1f;
-  --kode-ember-text: #c23600;
-  --kode-sun: #ffc233;
-  --kode-stone: #1c1917;
-  --kode-muted-paper: #44403c;
-  --kode-muted-ink: #a8a29e;
-  --kode-border-paper: #e7e2d8;
-  --kode-border-ink: #292524;
+  --kode-violet: #7f52ff;
+  --kode-violet-hover: #6a3be8;
+  --kode-violet-text: #5b28d6; /* 7.21:1 on #F8F6FF Paper (AA normal PASS) */
+  --kode-violet-soft: #c4b5fd; /* 10.51:1 on #0E0A1F Ink */
+  --kode-purple: #3b1d8f;
+  --kode-purple-soft: #ddd6fe; /* 8.6:1 on #3B1D8F Deep Purple */
+  --kode-ink: #0e0a1f;
+  --kode-ink-raised: #191334;
+  --kode-paper: #f8f6ff;
+  --kode-paper-card: #ffffff;
+  --kode-border: #e3ddf5;
+  --kode-border-ink: #2c2352;
+  --kode-muted-paper: #4a4266; /* 8.67:1 on #F8F6FF Paper */
+  --kode-muted-ink: #b8aedb; /* 9.35:1 on #0E0A1F Ink */
+  --kode-magenta: #c811e1;
+  --kode-coral: #e44857;
+  --kode-gradient: linear-gradient(135deg, #7f52ff 0%, #c811e1 52%, #e44857 100%);
+
+  /* Semantic status colors (kept separate) */
+  --kode-success: #4ade80;
+  --kode-warning: #fbbf24;
+  --kode-error: #f87171;
 
   --kode-dur-fast: 120ms;
   --kode-dur-base: 200ms;
@@ -21,10 +32,68 @@
   --kode-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
 }
 
+@media (prefers-color-scheme: dark) {
+  .kode-landing-root {
+    --kode-paper: #0e0a1f;
+    --kode-paper-card: #191334;
+    --kode-ink: #0e0a1f;
+    --kode-ink-raised: #191334;
+    --kode-border: #2c2352;
+    --kode-muted-paper: #b8aedb;
+    --kode-violet-text: #c4b5fd;
+  }
+
+  .kode-surface-paper {
+    color: #f8f6ff !important;
+  }
+
+  .kode-surface-paper .kode-text-ink {
+    color: #f8f6ff !important;
+  }
+}
+
 .kode-landing-root {
   background-color: var(--kode-paper);
   color: var(--kode-ink);
   overflow-x: clip;
+}
+
+.kode-surface-paper {
+  background-color: var(--kode-paper);
+  color: var(--kode-ink);
+}
+
+.kode-surface-ink {
+  background-color: var(--kode-ink);
+  color: #f8f6ff;
+}
+
+.kode-surface-purple {
+  background-color: var(--kode-purple);
+  color: #ffffff;
+}
+
+.kode-surface-violet {
+  background-color: var(--kode-violet);
+  color: #ffffff;
+}
+
+.kode-accent-gradient-text {
+  background-image: var(--kode-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.kode-btn-primary {
+  background-color: var(--kode-violet);
+  color: #ffffff;
+  transition: transform var(--kode-dur-fast) var(--kode-ease-emphasized),
+    background-color var(--kode-dur-base) var(--kode-ease-emphasized);
+}
+
+.kode-btn-primary:hover {
+  background-image: var(--kode-gradient);
 }
 
 /* Giant MNC launch display scale: 60px mobile -> 168px desktop */

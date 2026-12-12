@@ -39,14 +39,15 @@ Starts full-bleed **Ink (`#0B0D10`)** with `160px` Ember type and a pinned 3-sec
 
 ---
 
-## 2. Color-Blocked Palette & Contrast Verification (Zero Hues 240°–320°)
+## 2. Color-Blocked Palette & Contrast Verification (Kotlin-Inspired Violet & Purple)
 
-- **Paper**: `#FAF7F2` (warm off-white) with Ink `#0B0D10` text (`18.4:1` contrast) and muted `#44403C` (`9.6:1`).
-- **Ink**: `#0B0D10` (deep cool-black) with Paper `#FAF7F2` text (`18.4:1`) and warm gray `#A8A29E` (`7.9:1`).
-- **Ember**: `#FF5B1F` (hue `16°`) — used as full-bleed section surface with **Ink `#0B0D10`** text (`6.3:1` AA normal & large!) and `#1C1917` code blocks.
-- **Sun**: `#FFC233` (hue `42°`) — used as full-bleed accent/feature band with **Ink `#0B0D10`** text (`12.1:1` AAA!).
-- **Deep Warm Neutral**: `#1C1917` (stone-900) with `#FAF7F2` text (`16.7:1`) for tooling / status contrast.
+- **Primary Violet**: `#7F52FF` with `#FFFFFF` text (`4.61:1` AA normal PASS).
+- **Darkened Violet Text**: `#5B28D6` on `#F8F6FF` Paper (`7.21:1` AA normal PASS).
+- **Deep Purple**: `#3B1D8F` with `#FFFFFF` (`11.94:1`) and `#DDD6FE` (`8.6:1`) text.
+- **Ink**: `#0E0A1F` with `#F8F6FF` (`18.13:1`) and `#B8AEDB` (`9.35:1`) text.
+- **Paper**: `#F8F6FF` with `#0E0A1F` (`18.13:1`) and `#4A4266` (`8.67:1`) text.
+- **Accent Gradient**: `linear-gradient(135deg, #7F52FF 0%, #C811E1 52%, #E44857 100%)` used sparingly on hero `native.` and primary button hover.
 
-## 3. Mascot & Proposal Flag
-- Navbar retains `/kode/logo-ember.svg` (unchanged from `KodeChrome`).
-- Hero features a new interactive SVG owl (`public/kode/owl-proposal.svg` / inline React wrapper `KodeHeroOwl`) with cursor-tracking pupils, **flagged for owner approval** in the final report.
+## 3. Mascot
+- Navbar uses the existing violet Kode logo (`/kode/logo.png`).
+- Hero features `KodeHeroOwl` recolored to `#0E0A1F` + `#7F52FF` + `#F8F6FF` + `#C811E1` with cursor-tracking pupils.

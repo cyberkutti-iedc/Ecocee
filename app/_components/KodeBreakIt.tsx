@@ -37,24 +37,24 @@ export function KodeBreakIt({
         (current.runValid ? `$ kode run app.kode\n${current.runValid.stdout}` : "exit 0 (no errors)");
 
   return (
-    <section id="break-it" className="bg-[#FFC233] py-24 text-[#0B0D10] sm:py-28">
+    <section id="break-it" className="kode-surface-purple py-24 sm:py-28">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h2
-              className="kode-section-h2 font-bold text-[#0B0D10]"
+              className="kode-section-h2 font-bold text-white"
               style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
             >
               Break it on purpose.
             </h2>
-            <p className="mt-4 text-[17px] leading-[1.65] text-[#1C1917]">
+            <p className="mt-4 text-[17px] leading-[1.65] text-[var(--kode-purple-soft)]">
               Toggle real mutations of a Kode program below. Every output is recorded directly from{" "}
-              <code className="font-mono text-sm font-semibold">{capturedWith}</code>—not simulated
-              in the browser.
+              <code className="font-mono text-sm font-semibold text-white">{capturedWith}</code>—not
+              simulated in the browser.
             </p>
           </div>
 
-          <div className="inline-flex rounded-[8px] border border-[#0B0D10] bg-[#FAF7F2] p-1">
+          <div className="inline-flex rounded-[8px] border border-[var(--kode-border-ink)] bg-[var(--kode-ink)] p-1">
             {(["human", "json"] as const).map((mode) => {
               const active = format === mode;
               return (
@@ -63,14 +63,14 @@ export function KodeBreakIt({
                   type="button"
                   onClick={() => setFormat(mode)}
                   className={`relative min-h-[40px] rounded-[6px] px-4 font-mono text-xs font-semibold ${
-                    active ? "text-[#FAF7F2]" : "text-[#0B0D10]"
+                    active ? "text-white" : "text-[var(--kode-muted-ink)]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="breakit-format-pill"
                       transition={KODE_MOTION.spring.snappy}
-                      className="absolute inset-0 rounded-[6px] bg-[#0B0D10]"
+                      className="absolute inset-0 rounded-[6px] bg-[var(--kode-violet)]"
                     />
                   )}
                   <span className="relative z-10">
@@ -95,8 +95,8 @@ export function KodeBreakIt({
                 onClick={() => setSelectedId(m.id)}
                 className={`min-h-[44px] rounded-[8px] border px-4 py-2 text-sm font-semibold transition-colors ${
                   active
-                    ? "border-[#0B0D10] bg-[#0B0D10] text-[#FAF7F2]"
-                    : "border-[#0B0D10]/30 bg-[#FAF7F2] text-[#0B0D10] hover:border-[#0B0D10]"
+                    ? "border-white bg-[var(--kode-violet)] text-white"
+                    : "border-[var(--kode-border-ink)] bg-[var(--kode-ink)] text-[#F8F6FF] hover:border-[var(--kode-violet-soft)]"
                 }`}
               >
                 {m.label}
@@ -107,8 +107,8 @@ export function KodeBreakIt({
 
         {/* Code + Recorded compiler output */}
         <div className="mt-6 grid gap-5 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-[12px] border border-[#0B0D10] bg-[#0B0D10] text-[#FAF7F2]">
-            <div className="flex items-center justify-between border-b border-[#292524] px-4 py-3 font-mono text-xs text-[#A8A29E]">
+          <div className="overflow-hidden rounded-[12px] border border-[var(--kode-border-ink)] bg-[var(--kode-ink)] text-[#F8F6FF]">
+            <div className="flex items-center justify-between border-b border-[var(--kode-border-ink)] px-4 py-3 font-mono text-xs text-[var(--kode-muted-ink)]">
               <span>app.kode</span>
               <span>{current.summary}</span>
             </div>
@@ -117,15 +117,18 @@ export function KodeBreakIt({
             </pre>
           </div>
 
-          <div className="overflow-hidden rounded-[12px] border border-[#0B0D10] bg-[#1C1917] text-[#FAF7F2]">
-            <div className="flex items-center justify-between border-b border-[#292524] bg-[#0B0D10] px-4 py-3 font-mono text-xs">
-              <span className="text-[#FFC233]">
+          <div className="overflow-hidden rounded-[12px] border border-[var(--kode-border-ink)] bg-[var(--kode-ink-raised)] text-[#F8F6FF]">
+            <div className="flex items-center justify-between border-b border-[var(--kode-border-ink)] bg-[var(--kode-ink)] px-4 py-3 font-mono text-xs">
+              <span className="text-[var(--kode-violet-soft)]">
                 Recorded output ({capturedWith})
               </span>
               <span
-                className={
-                  current.jsonCheck.exitCode === 0 ? "text-[#4ADE80]" : "text-[#FF5B1F]"
-                }
+                style={{
+                  color:
+                    current.jsonCheck.exitCode === 0
+                      ? "var(--kode-success)"
+                      : "var(--kode-error)",
+                }}
               >
                 exit {current.jsonCheck.exitCode}
               </span>
@@ -139,4 +142,3 @@ export function KodeBreakIt({
     </section>
   );
 }
-

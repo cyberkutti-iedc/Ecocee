@@ -76,12 +76,12 @@ export function InstallTabs({ version }: { version: string }) {
   };
 
   return (
-    <div className="overflow-hidden rounded-[12px] border border-[#0B0D10] bg-[#FAF7F2] text-[#0B0D10]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E2D8] px-4 py-3">
+    <div className="overflow-hidden rounded-[12px] border border-[var(--kode-border-ink)] bg-[var(--kode-ink)] text-[#F8F6FF]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--kode-border-ink)] bg-[var(--kode-ink-raised)] px-4 py-3">
         <div
           role="tablist"
           aria-label="Operating system install commands"
-          className="inline-flex flex-wrap gap-1 rounded-[8px] border border-[#E7E2D8] bg-white p-1"
+          className="inline-flex flex-wrap gap-1 rounded-[8px] border border-[var(--kode-border-ink)] bg-[var(--kode-ink)] p-1"
         >
           {INSTALL_OPTIONS.map((opt) => {
             const isSelected = opt.id === selected;
@@ -96,14 +96,14 @@ export function InstallTabs({ version }: { version: string }) {
                   setCopied(false);
                 }}
                 className={`relative min-h-[40px] rounded-[6px] px-4 text-xs font-semibold transition-colors ${
-                  isSelected ? "text-[#FAF7F2]" : "text-[#44403C] hover:text-[#0B0D10]"
+                  isSelected ? "text-white" : "text-[var(--kode-muted-ink)] hover:text-[#F8F6FF]"
                 }`}
               >
                 {isSelected && (
                   <motion.span
                     layoutId="install-os-pill"
                     transition={KODE_MOTION.spring.snappy}
-                    className="absolute inset-0 rounded-[6px] bg-[#0B0D10]"
+                    className="absolute inset-0 rounded-[6px] bg-[var(--kode-violet)]"
                   />
                 )}
                 <span className="relative z-10">{opt.label}</span>
@@ -112,14 +112,14 @@ export function InstallTabs({ version }: { version: string }) {
           })}
         </div>
 
-        <span className="font-mono text-xs font-medium text-[#44403C]">
+        <span className="font-mono text-xs font-medium text-[var(--kode-muted-ink)]">
           Target: v{version}
         </span>
       </div>
 
       <div className="p-5 sm:p-7">
-        <div className="flex flex-col gap-3 rounded-[10px] bg-[#0B0D10] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <code className="overflow-x-auto font-mono text-[13px] leading-6 text-[#FAF7F2] whitespace-nowrap">
+        <div className="flex flex-col gap-3 rounded-[10px] border border-[var(--kode-border-ink)] bg-[var(--kode-ink-raised)] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <code className="overflow-x-auto font-mono text-[13px] leading-6 text-[#F8F6FF] whitespace-nowrap">
             {current.command}
           </code>
           <motion.button
@@ -128,7 +128,7 @@ export function InstallTabs({ version }: { version: string }) {
             transition={KODE_MOTION.spring.press}
             onClick={handleCopy}
             aria-label="Copy install command"
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[8px] bg-[#FFC233] px-5 text-xs font-bold text-[#0B0D10] hover:bg-[#FFD05C]"
+            className="kode-btn-primary inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[8px] px-5 text-xs font-bold"
           >
             {copied ? (
               <>
@@ -144,16 +144,16 @@ export function InstallTabs({ version }: { version: string }) {
           </motion.button>
         </div>
 
-        <div className="mt-4 flex flex-col gap-2 text-sm text-[#44403C] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-2 text-sm text-[var(--kode-muted-ink)] sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-semibold text-[#0B0D10]">{current.statusNote}</p>
+            <p className="font-semibold text-[#F8F6FF]">{current.statusNote}</p>
             <p className="mt-0.5 text-xs leading-5">{current.prerequisites}</p>
           </div>
           <a
             href={current.secondaryHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-[#C23600] hover:underline"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--kode-violet-soft)] hover:underline"
           >
             <span>{current.secondaryLabel}</span>
             <ExternalLink className="h-3.5 w-3.5" />
