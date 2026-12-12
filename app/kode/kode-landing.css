@@ -1,0 +1,149 @@
+/* Kode Landing Page Design Tokens & Motion System
+   Palette: Ember (#FF5B1F) + Sun (#FFC233) + Ink (#0B0D10)
+   Hard rule: zero hues between 240deg and 320deg. */
+
+:root {
+  --kode-ink: #0b0d10;
+  --kode-surface: #ffffff;
+  --kode-surface-raised: #f4f5f7;
+  --kode-stage: #0b0d10;
+  --kode-stage-raised: #14171d;
+  --kode-border: #e2e4e9;
+  --kode-stage-border: #252a34;
+  --kode-text: #0b0d10;
+  --kode-muted: #525866;
+  --kode-stage-text: #f4f5f7;
+  --kode-stage-muted: #9ca3af;
+  --kode-ember: #ff5b1f;
+  --kode-ember-text: #c93804;
+  --kode-sun: #ffc233;
+  --kode-success: #15803d;
+  --kode-warning: #b45309;
+  --kode-error: #dc2626;
+
+  /* Motion tokens */
+  --kode-dur-fast: 120ms;
+  --kode-dur-base: 200ms;
+  --kode-dur-medium: 320ms;
+  --kode-dur-slow: 600ms;
+  --kode-dur-choreo: 1000ms;
+  --kode-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --kode-ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --kode-ease-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+
+@media (prefers-color-scheme: dark) {
+  .kode-landing-root {
+    --kode-surface: #0b0d10;
+    --kode-surface-raised: #14171d;
+    --kode-border: #252a34;
+    --kode-text: #f4f5f7;
+    --kode-muted: #9ca3af;
+    --kode-ember-text: #ff7a47;
+  }
+}
+
+.kode-landing-root {
+  background-color: var(--kode-surface);
+  color: var(--kode-text);
+  overflow-x: clip;
+}
+
+/* Technical architectural grid texture (light, subtle) */
+.kode-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(11, 13, 16, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 13, 16, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .kode-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(244, 245, 247, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(244, 245, 247, 0.04) 1px, transparent 1px);
+  }
+}
+
+/* Hero display scale: 48px mobile -> 100px desktop */
+.kode-hero-h1 {
+  font-size: clamp(2.9rem, 7.6vw, 6.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.038em;
+}
+
+/* Single orchestrated hero entrance (transform + opacity only) */
+@keyframes kodeHeroEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.kode-hero-stagger-1 {
+  animation: kodeHeroEnter var(--kode-dur-slow) var(--kode-ease-decelerate) 0ms both;
+}
+.kode-hero-stagger-2 {
+  animation: kodeHeroEnter var(--kode-dur-slow) var(--kode-ease-decelerate) 45ms both;
+}
+.kode-hero-stagger-3 {
+  animation: kodeHeroEnter var(--kode-dur-slow) var(--kode-ease-decelerate) 90ms both;
+}
+.kode-hero-stagger-4 {
+  animation: kodeHeroEnter var(--kode-dur-slow) var(--kode-ease-decelerate) 135ms both;
+}
+
+/* Press-state button micro-interaction */
+.kode-press {
+  transition:
+    transform var(--kode-dur-fast) var(--kode-ease-emphasized),
+    background-color var(--kode-dur-base) var(--kode-ease-emphasized),
+    border-color var(--kode-dur-base) var(--kode-ease-emphasized);
+}
+.kode-press:active {
+  transform: scale(0.975);
+}
+
+/* Card surface hover lift (transform only) */
+.kode-bento-card {
+  transition:
+    transform var(--kode-dur-medium) var(--kode-ease-emphasized),
+    border-color var(--kode-dur-base) var(--kode-ease-emphasized);
+}
+.kode-bento-card:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+/* Tab indicator glide */
+.kode-tab-pill {
+  transition: transform var(--kode-dur-base) var(--kode-ease-emphasized);
+}
+
+/* Benchmark bar fill */
+.kode-bar-fill {
+  transform-origin: left center;
+  transition: transform var(--kode-dur-slow) var(--kode-ease-decelerate);
+}
+
+/* Respect prefers-reduced-motion: show final resting state immediately */
+@media (prefers-reduced-motion: reduce) {
+  .kode-hero-stagger-1,
+  .kode-hero-stagger-2,
+  .kode-hero-stagger-3,
+  .kode-hero-stagger-4 {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .kode-press,
+  .kode-bento-card,
+  .kode-tab-pill,
+  .kode-bar-fill {
+    transition: none !important;
+    transform: none !important;
+  }
+}
