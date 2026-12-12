@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0053-documentation-hierarchy | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0053-documentation-hierarchy
+</div>
+<article class="article">
+<h1>ADR 0053: Documentation hierarchy and conventions</h1>
+<p>
+Status: <strong>*<em>*accepted*</em>*</strong> for the repository restructure.
+</p>
+<h2>Context</h2>
+<p>
+<code>`docs/`</code> holds 100+ Markdown files. Guides, language reference, architecture,
+ audits, plans and status pages are mixed at one level. Two architecture pages
+ exist (<code>`docs/architecture/compiler.md`</code> and <code>`docs/architecture/compiler.md`</code>), memory-safety
+ material is split across <code>`docs/architecture/memory/safety-audit.md`</code> and <code>`docs/architecture/memory/`</code>, and
+ <code>`docs/reference/spec/11-modules-tests-tools.md`</code> is a placeholder. A new contributor must
+ read <code>`docs/README.md`</code> and then guess where a page belongs.
+</p>
+<h2>Decision</h2>
+<ol>
+<li>Use six top-level sections under <code>`docs/`</code>. Each section has one entry point:</li>
+</ol>
+<p>
+   - <code>`docs/guides/`</code> — task-oriented pages (install, packages, editors, toolchain).
+    - <code>`docs/reference/`</code> — the language spec, error codes, cheat sheet, platforms.
+    - <code>`docs/architecture/`</code> — the compiler and runtime design, the memory model,
+      and the subsystem READMEs.
+    - <code>`docs/adr/`</code> — one record per decision. Numbers never change.
+    - <code>`docs/audits/`</code> — dated measurement snapshots. Each page states its date and
+      that it is not current documentation.
+    - <code>`docs/planning/`</code> — roadmaps and plans. Planning pages link to <code>`STATUS.md`</code>
+      and do not repeat its facts.
+    - <code>`docs/operations/`</code> — releasing, CI, sanitizers, status generation.
+</p>
+<ol>
+<li><code>`docs/README.md`</code> is the single navigation entry point. Every page in <code>`docs/`</code></li>
+</ol>
+<p>
+   is linked from it, directly or through a section README.
+</p>
+<ol>
+<li>One source of truth for status: <code>`docs/STATUS.md`</code>. Plans must not restate its</li>
+</ol>
+<p>
+   measured numbers.
+</p>
+<ol>
+<li>A page that is superseded keeps a short stub that links to its replacement.</li>
+</ol>
+<p>
+   Delete only content that is wrong and has no historical value.
+</p>
+<ol>
+<li>Links are relative and checked by <code>`scripts/check-links.py`</code> in CI.</li>
+<li>The documentation site renders from <code>`docs/`</code>; it must not be a second copy.</li>
+</ol>
+<h2>Consequences</h2>
+<ul>
+<li>Moving a page is a <code>`git mv`</code> plus a link fix. ADR numbers and filenames stay.</li>
+<li>Audits are explicitly dated, so a reader cannot mistake them for current docs.</li>
+<li>The site generator and the status scripts need path updates in the same PR as</li>
+</ul>
+<p>
+  a move.
+</p>
+<h2>Alternatives considered</h2>
+<ul>
+<li>Flat <code>`docs/`</code> with a bigger index: rejected; the index becomes the bottleneck.</li>
+<li>A separate docs repository: rejected for now; it splits changes from the code.</li>
+</ul>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

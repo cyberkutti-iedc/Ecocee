@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="Official documentation for the Kode programming language.">
+    <title>Documentation | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <a class="hide-mobile" href="errors.html">Errors</a>
+        <a class="hide-mobile" href="api/index.html">API</a>
+        <span class="version">v0.3.12</span>
+        <button class="mobile-menu" id="menuToggle" type="button" aria-label="Toggle navigation">Menu</button>
+    </nav>
+</header>
+
+<div class="page-shell">
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+
+    <div class="sidebar-group">
+        <div class="sidebar-label">Language</div>
+        <a href="syntax.html">Syntax reference</a>
+        <a href="cheatsheet.html">Quick reference</a>
+        <a href="generics.html">Generics</a>
+    </div>
+
+    <div class="sidebar-group">
+        <div class="sidebar-label">Developer guides</div>
+        <a href="editors.html">Editor setup</a>
+    </div>
+
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+        <a href="api/index.html">Compiler API</a>
+    </div>
+
+    <div class="sidebar-group">
+        <div class="sidebar-label">Project</div>
+        <a href="whatsnew.html">What's new</a>
+    </div>
+</aside>
+
+<main class="main">
+<div class="content">
+<div class="breadcrumb">Documentation <span class="breadcrumb-separator">/</span> Introduction</div>
+
+<div class="page-heading">
+    <div class="page-kicker">Kode Programming Language · v0.3.12</div>
+    <h1>Documentation</h1>
+    <p>
+        Technical guides, language specifications, compiler references
+        and project documentation for Kode.
+    </p>
+</div>
+
+<p class="intro">
+    Start with the language reference to understand Kode syntax and features.
+    Use the guides and compiler references when building, testing and debugging
+    Kode programs.
+</p>
+
+<div class="search-area">
+    <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input
+            id="docSearch"
+            class="search-input"
+            type="search"
+            placeholder="Search documentation..."
+            autocomplete="off"
+            aria-label="Search documentation"
+        >
+    </div>
+</div>
+
+<div id="docSections">
+<section class="section">
+<div class="section-heading">
+<h2>Language specification</h2>
+<span class="section-count">13 DOCUMENTS</span>
+</div>
+<div class="doc-list">
+<a class="doc-link" href="spec-01-lexical.html">
+<span>
+<span class="doc-link-title">01-lexical</span>
+<span class="doc-link-description">Language rules, syntax and compiler behaviour.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="spec-02-types-variables.html">
+<span>
+<span class="doc-link-title">02-types-variables</span>
+<span class="doc-link-description">Language rules, syntax and compiler behaviour.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="spec-03-expressions.html">
+<span>
+<span class="doc-link-title">03-expressions</span>
+<span class="doc-link-description">Language rules, syntax and compiler behaviour.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="spec-04-statements.html">
+<span>
+<span class="doc-link-title">04-statements</span>
+<span class="doc-link-description">Language rules, syntax and compiler behaviour.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="spec-05-functions.html">
+<span>
+<span class="doc-link-title">05-functions</span>
+<span class="doc-link-description">Language rules, syntax and compiler behaviour.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="spec-06-strings-and-memory.html">
+<span>
+<span class="doc-link-title">06-strings-and-memory</span>
+<span class="doc-link-description">Language rules, syntax and compiler behaviour.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="spec-07-planned.html">
+<span>
+<span class="doc-link-title">07-planned</span>
+<span class="doc-link-description">Language rules, syntax and compiler behaviour.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="spec-08-collections.html">
+<span>
+<span class="doc-link-title">08-collections</span>
+<span class="doc-link-description">Language rules, syntax and compiler behaviour.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="spec-09-classes-enums.html">
+<span>
+<span class="doc-link-title">09-classes-enums</span>
+<span class="doc-link-description">Language rules, syntax and compiler behaviour.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="spec-10-optionals-errors.html">
+<span>
+<span class="doc-link-title">10-optionals-errors</span>
+<span class="doc-link-description">Language rules, syntax and compiler behaviour.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="spec-11-modules-tests-tools.html">
+<span>
+<span class="doc-link-title">11-modules-tests-tools</span>
+<span class="doc-link-description">Language rules, syntax and compiler behaviour.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="spec-12-tasks.html">
+<span>
+<span class="doc-link-title">12-tasks</span>
+<span class="doc-link-description">Language rules, syntax and compiler behaviour.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="spec-13-stdlib.html">
+<span>
+<span class="doc-link-title">13-stdlib</span>
+<span class="doc-link-description">Language rules, syntax and compiler behaviour.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+</div>
+</section>
+<section class="section">
+<div class="section-heading">
+<h2>Architecture decisions</h2>
+<span class="section-count">56 DOCUMENTS</span>
+</div>
+<div class="doc-list">
+<a class="doc-link" href="adr-0001-compiler-in-rust.html">
+<span>
+<span class="doc-link-title">0001-compiler-in-rust</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0002-aot-native-compiler.html">
+<span>
+<span class="doc-link-title">0002-aot-native-compiler</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0003-cranelift-first.html">
+<span>
+<span class="doc-link-title">0003-cranelift-first</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0004-syntax-style.html">
+<span>
+<span class="doc-link-title">0004-syntax-style</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0005-reference-counting.html">
+<span>
+<span class="doc-link-title">0005-reference-counting</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0006-no-inheritance.html">
+<span>
+<span class="doc-link-title">0006-no-inheritance</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0007-explicit-return-types.html">
+<span>
+<span class="doc-link-title">0007-explicit-return-types</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0008-block-scoped-variables.html">
+<span>
+<span class="doc-link-title">0008-block-scoped-variables</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0009-strict-numbers.html">
+<span>
+<span class="doc-link-title">0009-strict-numbers</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0010-mir-only-backend-input.html">
+<span>
+<span class="doc-link-title">0010-mir-only-backend-input</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0011-modules-share-a-namespace.html">
+<span>
+<span class="doc-link-title">0011-modules-share-a-namespace</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0012-errors-without-unwinding.html">
+<span>
+<span class="doc-link-title">0012-errors-without-unwinding</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0013-optionals-for-heap-types.html">
+<span>
+<span class="doc-link-title">0013-optionals-for-heap-types</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0014-maps-have-string-keys.html">
+<span>
+<span class="doc-link-title">0014-maps-have-string-keys</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0015-named-arguments.html">
+<span>
+<span class="doc-link-title">0015-named-arguments</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0016-fmt-only-changes-whitespace.html">
+<span>
+<span class="doc-link-title">0016-fmt-only-changes-whitespace</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0017-json-values-and-http-client.html">
+<span>
+<span class="doc-link-title">0017-json-values-and-http-client</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0018-router-request-response.html">
+<span>
+<span class="doc-link-title">0018-router-request-response</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0019-integer-bit-operators.html">
+<span>
+<span class="doc-link-title">0019-integer-bit-operators</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0020-standard-library-namespaces.html">
+<span>
+<span class="doc-link-title">0020-standard-library-namespaces</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0022-packages-and-module-aliases.html">
+<span>
+<span class="doc-link-title">0022-packages-and-module-aliases</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0023-finally-blocks.html">
+<span>
+<span class="doc-link-title">0023-finally-blocks</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0024-int-optionals-and-narrowing.html">
+<span>
+<span class="doc-link-title">0024-int-optionals-and-narrowing</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0025-git-dependencies.html">
+<span>
+<span class="doc-link-title">0025-git-dependencies</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0026-channel-typing.html">
+<span>
+<span class="doc-link-title">0026-channel-typing</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0027-enum-printing-and-slices.html">
+<span>
+<span class="doc-link-title">0027-enum-printing-and-slices</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0028-function-values-and-closures.html">
+<span>
+<span class="doc-link-title">0028-function-values-and-closures</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0029-process-execution.html">
+<span>
+<span class="doc-link-title">0029-process-execution</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0030-generic-functions.html">
+<span>
+<span class="doc-link-title">0030-generic-functions</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0031-printing-collections.html">
+<span>
+<span class="doc-link-title">0031-printing-collections</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0032-nesting-limit.html">
+<span>
+<span class="doc-link-title">0032-nesting-limit</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0033-postgres-client.html">
+<span>
+<span class="doc-link-title">0033-postgres-client</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0034-tls-in-the-runtime.html">
+<span>
+<span class="doc-link-title">0034-tls-in-the-runtime</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0035-llvm-backend.html">
+<span>
+<span class="doc-link-title">0035-llvm-backend</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0036-compiler-version-requirement.html">
+<span>
+<span class="doc-link-title">0036-compiler-version-requirement</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0037-http-io-model.html">
+<span>
+<span class="doc-link-title">0037-http-io-model</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0038-weak-references.html">
+<span>
+<span class="doc-link-title">0038-weak-references</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0039-enum-payloads.html">
+<span>
+<span class="doc-link-title">0039-enum-payloads</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0040-generic-classes.html">
+<span>
+<span class="doc-link-title">0040-generic-classes</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0041-optional-scalar-fields.html">
+<span>
+<span class="doc-link-title">0041-optional-scalar-fields</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0042-ast-arena.html">
+<span>
+<span class="doc-link-title">0042-ast-arena</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0043-byte-buffers.html">
+<span>
+<span class="doc-link-title">0043-byte-buffers</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0044-string-builder.html">
+<span>
+<span class="doc-link-title">0044-string-builder</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0045-stderr-stream.html">
+<span>
+<span class="doc-link-title">0045-stderr-stream</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0046-target-spec.html">
+<span>
+<span class="doc-link-title">0046-target-spec</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0047-windows-archive-splitting.html">
+<span>
+<span class="doc-link-title">0047-windows-archive-splitting</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0048-chr-raises.html">
+<span>
+<span class="doc-link-title">0048-chr-raises</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0049-int-min-literal.html">
+<span>
+<span class="doc-link-title">0049-int-min-literal</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0050-object-layout-v2-scalable-reference-mask.html">
+<span>
+<span class="doc-link-title">0050-object-layout-v2-scalable-reference-mask</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0051-mir-ownership-verifier.html">
+<span>
+<span class="doc-link-title">0051-mir-ownership-verifier</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0052-database-support-architecture.html">
+<span>
+<span class="doc-link-title">0052-database-support-architecture</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0053-documentation-hierarchy.html">
+<span>
+<span class="doc-link-title">0053-documentation-hierarchy</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0054-runtime-subsystem-organization.html">
+<span>
+<span class="doc-link-title">0054-runtime-subsystem-organization</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0055-test-organization.html">
+<span>
+<span class="doc-link-title">0055-test-organization</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-0056-kode-source-standard-library.html">
+<span>
+<span class="doc-link-title">0056-kode-source-standard-library</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+<a class="doc-link" href="adr-README.html">
+<span>
+<span class="doc-link-title">README</span>
+<span class="doc-link-description">Technical decisions and design records.</span>
+</span>
+<span class="doc-link-arrow">→</span>
+</a>
+</div>
+</section>
+<section class="section">
+    <div class="section-heading">
+        <h2>Language reference</h2>
+        <span class="section-count">GUIDE</span>
+    </div>
+    <div class="doc-list">
+        <a class="doc-link" href="syntax.html">
+            <span>
+                <span class="doc-link-title">Syntax reference</span>
+                <span class="doc-link-description">The authoritative list of Kode syntax and supported features.</span>
+            </span>
+            <span class="doc-link-arrow">→</span>
+        </a>
+    </div>
+</section>
+<section class="section">
+    <div class="section-heading">
+        <h2>Quick reference</h2>
+        <span class="section-count">GUIDE</span>
+    </div>
+    <div class="doc-list">
+        <a class="doc-link" href="cheatsheet.html">
+            <span>
+                <span class="doc-link-title">Quick reference</span>
+                <span class="doc-link-description">A compact reference for Kode syntax and examples.</span>
+            </span>
+            <span class="doc-link-arrow">→</span>
+        </a>
+    </div>
+</section>
+<section class="section">
+    <div class="section-heading">
+        <h2>Developer guides</h2>
+        <span class="section-count">GUIDE</span>
+    </div>
+    <div class="doc-list">
+        <a class="doc-link" href="editors.html">
+            <span>
+                <span class="doc-link-title">Editor setup</span>
+                <span class="doc-link-description">Configure your development environment for Kode.</span>
+            </span>
+            <span class="doc-link-arrow">→</span>
+        </a>
+    </div>
+</section>
+<section class="section">
+    <div class="section-heading">
+        <h2>Developer guides</h2>
+        <span class="section-count">GUIDE</span>
+    </div>
+    <div class="doc-list">
+        <a class="doc-link" href="platforms.html">
+            <span>
+                <span class="doc-link-title">Platform support</span>
+                <span class="doc-link-description">Supported systems, toolchain requirements and CI coverage.</span>
+            </span>
+            <span class="doc-link-arrow">→</span>
+        </a>
+    </div>
+</section>
+<section class="section">
+    <div class="section-heading">
+        <h2>Language guides</h2>
+        <span class="section-count">GUIDE</span>
+    </div>
+    <div class="doc-list">
+        <a class="doc-link" href="generics.html">
+            <span>
+                <span class="doc-link-title">Generics</span>
+                <span class="doc-link-description">Learn about generic types and functions.</span>
+            </span>
+            <span class="doc-link-arrow">→</span>
+        </a>
+    </div>
+</section>
+<section class="section">
+    <div class="section-heading">
+        <h2>Compiler reference</h2>
+        <span class="section-count">GUIDE</span>
+    </div>
+    <div class="doc-list">
+        <a class="doc-link" href="errors.html">
+            <span>
+                <span class="doc-link-title">Compiler errors</span>
+                <span class="doc-link-description">Understand compiler diagnostics and error codes.</span>
+            </span>
+            <span class="doc-link-arrow">→</span>
+        </a>
+    </div>
+</section>
+<section class="section">
+    <div class="section-heading">
+        <h2>Compiler API</h2>
+        <span class="section-count">GENERATED</span>
+    </div>
+    <div class="doc-list">
+        <a class="doc-link" href="api/index.html">
+            <span>
+                <span class="doc-link-title">API reference</span>
+                <span class="doc-link-description">Generated documentation for the Kode compiler.</span>
+            </span>
+            <span class="doc-link-arrow">→</span>
+        </a>
+    </div>
+</section>
+</div>
+
+<div id="emptyState" class="empty-state">
+    No matching documentation found.
+</div>
+
+<script>
+const searchInput = document.getElementById("docSearch");
+const sections = [...document.querySelectorAll("#docSections .section")];
+const emptyState = document.getElementById("emptyState");
+
+searchInput.addEventListener("input", () => {
+    const query = searchInput.value.trim().toLowerCase();
+    let visibleDocuments = 0;
+
+    sections.forEach(section => {
+        const links = [...section.querySelectorAll(".doc-link")];
+        let visibleInSection = 0;
+
+        links.forEach(link => {
+            const matches = link.innerText.toLowerCase().includes(query);
+            link.style.display = matches ? "flex" : "none";
+
+            if (matches) {
+                visibleInSection++;
+                visibleDocuments++;
+            }
+        });
+
+        section.style.display = visibleInSection > 0 ? "" : "none";
+    });
+
+    emptyState.style.display = visibleDocuments > 0 ? "none" : "block";
+});
+</script>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

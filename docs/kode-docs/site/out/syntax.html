@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>Syntax reference | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    Syntax reference
+</div>
+<article class="article">
+<h1>Kode syntax reference</h1>
+<p>
+This is the single syntax reference for the language as the compiler implements it
+ today. The numbered chapters in [<code>`spec/`</code>](spec/) give the full rules; this page
+ collects the shapes in one place. If this page and the compiler disagree, the
+ compiler and its conformance tests win, and this page is the bug.
+</p>
+<p>
+Kode is a statically typed language with a small surface. It compiles to one
+ native binary. It has no <code>`let`</code>, <code>`var`</code>, <code>`new`</code>, <code>`struct`</code>, <code>`trait`</code>, <code>`async fn`</code>,
+ macros, or lifetimes. Those words are not part of the language.
+</p>
+<h2>Source files and comments</h2>
+<pre><code>
+// line comment
+/* block comment */
+</code></pre>
+<ul>
+<li>Files end in <code>`.kode`</code> and are UTF-8. A leading BOM is accepted.</li>
+<li>A statement ends at the newline. <code>`;`</code> is not a statement separator and is an error.</li>
+<li>A line continues after a binary operator, after a comma, or inside <code>`( )`</code>.</li>
+<li>Identifiers are letters, digits and <code>`_`</code>; they cannot start with a digit.</li>
+</ul>
+<h2>Program structure</h2>
+<p>
+A program is a list of top-level items and statements.
+</p>
+<pre><code>
+import &quot;lib/util&quot;
+
+const LIMIT: int = 100
+
+fn add(a: int, b: int) -&gt; int =&gt; a + b
+
+class Counter {
+    value: int = 0
+
+    fn next() -&gt; int {
+        value += 1
+        return value
+    }
+}
+
+c = Counter()
+print(add(c.next(), LIMIT))
+</code></pre>
+<ul>
+<li>Top-level statements run in order. There is no required <code>`main`</code> function.</li>
+<li>Imports must come before the code that uses them.</li>
+<li>A module file may contain items but no top-level statements (<code>`E0403`</code>). The</li>
+</ul>
+<p>
+  entry file may contain both.
+</p>
+<h2>Variables and constants</h2>
+<pre><code>
+name = &quot;Asha&quot;          // first assignment declares the variable
+age: int = 30          // explicit type
+age = age + 1          // assignment changes the value
+age += 1               // compound assignment
+</code></pre>
+<ul>
+<li>The first assignment declares the name. Its type is fixed (<code>`E0202`</code>).</li>
+<li>All variables are mutable. There is no <code>`let`</code> or <code>`mut`</code>.</li>
+<li>A variable belongs to the block that declared it.</li>
+<li>An unused variable gives <code>`W0001`</code>; names starting with <code>`_`</code> are exempt.</li>
+<li><code>`const NAME = value`</code> declares a constant. A constant is immutable (<code>`E0312`</code>)</li>
+</ul>
+<p>
+  and can have a type: <code>`const LIMIT: int = 100`</code>.
+</p>
+<h2>Types</h2>
+<p>
+| Type | Written as | Notes |
+ |---|---|---|
+ | Integer | <code>`int`</code> | 64-bit signed. Overflow wraps. |
+ | Float | <code>`float`</code> | 64-bit IEEE. |
+ | Boolean | <code>`bool`</code> | <code>`true`</code>, <code>`false`</code>. |
+ | String | <code>`string`</code> | Immutable UTF-8, reference counted. |
+ | Bytes | <code>`bytes`</code> | <code>`bytes(n)`</code>; <code>`size()`</code>, <code>`get(i)`</code>, <code>`set(i, v)`</code>. |
+ | Text builder | <code>`StringBuilder`</code> | <code>`StringBuilder()`</code>; <code>`push(s)`</code>, <code>`build()`</code>. |
+ | List | <code>`[T]`</code> | Ordered, same item type. |
+ | Map | <code>`{string: T}`</code> | String keys only. |
+ | Optional | <code>`T?`</code> | A value of <code>`T`</code> or <code>`none`</code>. |
+ | Function | <code>`fn(T, U) -&gt; R`</code> | Named function or closure. |
+ | Task | <code>`Task&lt;T&gt;`</code> | Result of <code>`spawn`</code>. |
+ | Channel | <code>`Channel&lt;T&gt;`</code> | Queue shared with tasks. |
+ | Class | <code>`ClassName`</code> | Reference type. |
+ | Enum | <code>`EnumName`</code> | Tag-only or payload variants. |
+ | Interface | <code>`InterfaceName`</code> | Method contract. |
+</p>
+<p>
+Generic classes and functions are written with type parameters:
+ <code>`Box&lt;T&gt;`</code>, <code>`fn first&lt;T&gt;(xs: [T]) -&gt; T`</code>. Type arguments are inferred at the call.
+ Explicit call arguments such as <code>`first::&lt;int&gt;(xs)`</code> are not supported.
+</p>
+<h2>Operators</h2>
+<p>
+From highest to lowest precedence:
+</p>
+<p>
+| Level | Operators |
+ |---|---|
+ | 1 | call <code>`f(x)`</code>, field <code>`.`</code>, index <code>`[i]`</code>, parentheses |
+ | 2 | unary <code>`-`</code>, <code>`~`</code> |
+ | 3 | <code>`* / %`</code> |
+ | 4 | <code>`+ -`</code> |
+ | 5 | <code>`&lt;&lt; &gt;&gt;`</code> |
+ | 6 | <code>`&lt; &lt;= &gt; &gt;= == != in`</code> |
+ | 7 | <code>`not`</code> |
+ | 8 | <code>`&amp;`</code> |
+ | 9 | <code>`^`</code> |
+ | 10 | <code>`\|`</code> |
+ | 11 | <code>`and`</code> |
+ | 12 | <code>`or`</code> |
+</p>
+<ul>
+<li><code>`int / int`</code> truncates toward zero. <code>`%`</code> keeps the sign of the left side.</li>
+<li><code>`+`</code> also joins strings. <code>`&amp; | ^ ~ &lt;&lt; &gt;&gt;`</code> work on integers only.</li>
+<li><code>`and`</code> and <code>`or`</code> stop early.</li>
+<li>The logical operators are words. <code>`&amp;&amp;`</code>, <code>`||`</code> and <code>`!`</code> are not aliases.</li>
+</ul>
+<p>
+  <code>`!`</code> after a value unwraps an optional; <code>`||`</code> starts a closure.
+</p>
+<ul>
+<li>Conditions must be <code>`bool`</code>. There is no truthy value.</li>
+<li>Assignment forms: <code>`= += -= *= /= %= &amp;= |= ^= &lt;&lt;= &gt;&gt;=`</code>.</li>
+</ul>
+<h2>Control flow</h2>
+<pre><code>
+if score &gt;= 90 {
+    print(&quot;A&quot;)
+} else if score &gt;= 75 {
+    print(&quot;B&quot;)
+} else {
+    print(&quot;C&quot;)
+}
+
+while n &lt; 10 {
+    n += 1
+}
+
+for i in 0..5 { print(i) }        // 0 1 2 3 4
+for i in 0..=5 { print(i) }       // 0 1 2 3 4 5
+for x in xs { print(x) }
+for i, x in xs { print(i, x) }
+for k, v in ages { print(k, v) }
+
+break
+continue
+return value
+</code></pre>
+<ul>
+<li>Braces are required. Parentheses around a condition are optional.</li>
+<li><code>`else`</code> must be on the same line as the closing <code>`}`</code>.</li>
+<li>A range end is evaluated once. <code>`5..2`</code> is empty.</li>
+<li><code>`break`</code> and <code>`continue`</code> apply to the nearest loop; outside a loop is <code>`E0314`</code>.</li>
+<li><code>`if`</code> and <code>`match`</code> are statements, not expressions.</li>
+</ul>
+<h2>Functions and methods</h2>
+<pre><code>
+fn add(a: int, b: int) -&gt; int {
+    return a + b
+}
+
+fn square(x: int) -&gt; int =&gt; x * x
+
+fn log(msg: string) {
+    print(msg)
+}
+
+pub fn exported(x: int) -&gt; int =&gt; x + 1
+</code></pre>
+<ul>
+<li>Parameters need types. A function that returns a value must write its return type.</li>
+<li>Every path of a value-returning function must return (<code>`E0305`</code>).</li>
+<li><code>`=&gt; expr`</code> is an expression body.</li>
+<li>Arguments may be named after positional ones: <code>`add(1, b: 2)`</code>.</li>
+<li>Functions may be generic: <code>`fn first&lt;T&gt;(xs: [T]) -&gt; T =&gt; xs[0]`</code>.</li>
+<li>Methods are functions inside a class. Fields and sibling methods are used by</li>
+</ul>
+<p>
+  their plain names inside a method.
+</p>
+<h2>Classes</h2>
+<pre><code>
+class Account {
+    owner: string
+    balance: int = 0
+    tags: [string] = []
+    parent: weak Account? = none
+
+    fn deposit(amount: int) {
+        balance += amount
+    }
+
+    fn summary() -&gt; string =&gt; &quot;${owner}: ${balance}&quot;
+}
+
+a = Account(owner: &quot;Asha&quot;)     // named argument
+b = Account(&quot;Maya&quot;, 7)         // positional, in field order
+a.deposit(50)
+print(a.summary())
+</code></pre>
+<ul>
+<li>A class is a reference type. <code>`b = a`</code> shares one object.</li>
+<li>A field without a default must be supplied at construction (<code>`E0216`</code>).</li>
+<li>There is no <code>`new`</code>; call the class name.</li>
+<li>There is no inheritance. Use composition or an interface.</li>
+<li>A field marked <code>`weak`</code> is a weak reference and must be optional:</li>
+</ul>
+<p>
+  <code>`parent: weak Parent? = none`</code>.
+</p>
+<ul>
+<li>Classes may be generic: <code>`class Box&lt;T&gt; { value: T }`</code>. Type arguments are</li>
+</ul>
+<p>
+  inferred from the constructor.
+</p>
+<h2>Interfaces</h2>
+<pre><code>
+interface Shape {
+    fn area() -&gt; int
+    fn label(prefix: string) -&gt; string
+}
+
+class Circle implements Shape {
+    radius: int
+    fn area() -&gt; int =&gt; radius * radius
+    fn label(prefix: string) -&gt; string =&gt; prefix + &quot;circle&quot;
+}
+
+s: Shape = Circle(2)
+print(s.area())
+</code></pre>
+<ul>
+<li>An interface declares method signatures only; a body is <code>`E0236`</code>.</li>
+<li>A class lists interfaces after <code>`implements`</code>.</li>
+<li>It must implement every method with the same parameter and result types</li>
+</ul>
+<p>
+  (<code>`E0234`</code>, <code>`E0235`</code>).
+</p>
+<ul>
+<li>A value typed as the interface dispatches to the class method.</li>
+</ul>
+<h2>Enums and pattern matching</h2>
+<pre><code>
+enum Color { Red, Green, Blue }
+
+c = Color.Green
+match c {
+    Color.Red =&gt; print(&quot;red&quot;)
+    Color.Green =&gt; print(&quot;green&quot;)
+    _ =&gt; print(&quot;other&quot;)
+}
+</code></pre>
+<p>
+Payload variants use named fields:
+</p>
+<pre><code>
+enum Shape {
+    Circle(radius: float),
+    Rect(width: float, height: float),
+    Empty
+}
+
+s = Shape.Circle(radius: 1.5)
+
+match s {
+    Shape.Circle(r) =&gt; print(r)
+    Shape.Rect(w, h) =&gt; print(w * h)
+    Shape.Empty =&gt; print(&quot;empty&quot;)
+}
+
+if s is Shape.Circle {
+    print(s.radius)      // narrowed in this branch
+}
+</code></pre>
+<ul>
+<li>A tag-only enum is stored as an integer. If any variant has fields, every</li>
+</ul>
+<p>
+  value of that enum is a heap object.
+</p>
+<ul>
+<li><code>`match`</code> works on <code>`int`</code>, <code>`string`</code>, <code>`bool`</code> and enums. It must be exhaustive or</li>
+</ul>
+<p>
+  end with <code>`_ =&gt;`</code> (<code>`E0224`</code>).
+</p>
+<ul>
+<li>Payload fields are bound by position in the arm: <code>`Shape.Rect(w, h)`</code>.</li>
+<li><code>`is`</code> tests a variant. Inside a true branch the value is narrowed to that</li>
+</ul>
+<p>
+  variant, so its fields may be read.
+</p>
+<ul>
+<li><code>`==`</code> on a payload enum is <code>`E0420`</code>; compare variants or fields instead.</li>
+</ul>
+<h2>Optionals</h2>
+<pre><code>
+class User {
+    name: string
+}
+
+u: User? = none
+print(u?.name ?? &quot;guest&quot;)    // field access stops at none
+
+score: int? = none
+if score != none {
+    print(score + 1)         // narrowed to int
+}
+print(score ?? 0)            // default
+print(score!)                // error if none
+</code></pre>
+<ul>
+<li><code>`T?`</code> holds <code>`T`</code> or <code>`none`</code>.</li>
+<li><code>`?.`</code> reads a field only when the object is not none. <code>`??`</code> gives a default;</li>
+</ul>
+<p>
+  <code>`!`</code> unwraps and stops with an error when the value is none.
+</p>
+<ul>
+<li>Narrowing applies inside <code>`if x != none`</code>, inside <code>`while x != none`</code>, and after</li>
+</ul>
+<p>
+  <code>`if x == none { return }`</code>.
+</p>
+<ul>
+<li>An optional scalar works as a local, field, parameter and return. A list or</li>
+</ul>
+<p>
+  map of an optional scalar is still <code>`E0219`</code>.
+</p>
+<h2>Errors</h2>
+<pre><code>
+throw &quot;boom&quot;
+throw Error(message: &quot;missing&quot;, code: 404)
+
+try {
+    might_fail()
+} catch e {
+    print(e.message, e.code)
+} finally {
+    print(&quot;always&quot;)
+}
+
+v = might_fail() catch e { -1 }
+</code></pre>
+<ul>
+<li><code>`throw`</code> with a string makes an <code>`Error`</code> with that message.</li>
+<li><code>`try`</code>/<code>`catch`</code> handles a block. <code>`finally`</code> always runs.</li>
+<li>An expression may use <code>`catch e { ... }`</code> to handle one call.</li>
+<li>An uncaught error leaves the function and ends the program with exit code 1.</li>
+<li><code>`assert(cond)`</code> throws when the condition is false.</li>
+<li><code>`catch`</code> may be omitted when only cleanup is needed:</li>
+</ul>
+<p>
+  <code>`try { use(f) } finally { close(f) }`</code>.
+</p>
+<h2>Closures and function values</h2>
+<pre><code>
+fn double(n: int) -&gt; int =&gt; n * 2
+fn apply(f: fn(int) -&gt; int, n: int) -&gt; int =&gt; f(n)
+
+f = double
+print(f(21))
+
+add = |x: int| x + 10
+print(add(5))
+print(apply(|x: int| x * x, 7))
+</code></pre>
+<ul>
+<li>A closure is written <code>`|x: int| expression`</code>. Its parameters need types.</li>
+<li>A closure captures visible variables by value.</li>
+<li>Named functions and closures have the same function type.</li>
+<li>A function value cannot be printed (<code>`E0203`</code>).</li>
+<li>Optional numbers and bools cannot be captured yet (<code>`E0219`</code>).</li>
+<li>A field of <code>`this`</code> is not visible inside a closure; copy it to a local first.</li>
+</ul>
+<h2>Generics</h2>
+<pre><code>
+fn first&lt;T&gt;(xs: [T]) -&gt; T =&gt; xs[0]
+fn pair&lt;T&gt;(a: T, b: T) -&gt; [T] =&gt; [a, b]
+fn apply_all&lt;T, U&gt;(xs: [T], f: fn(T) -&gt; U) -&gt; [U] =&gt; xs.map(f)
+
+class Box&lt;T&gt; {
+    value: T
+}
+
+class Util {
+    fn id&lt;T&gt;(x: T) -&gt; T =&gt; x
+}
+</code></pre>
+<ul>
+<li>Type parameters go after the function or class name.</li>
+<li>Type arguments are inferred at each call or constructor.</li>
+<li>Each concrete combination is compiled separately (monomorphization).</li>
+<li>Every type parameter must appear in a parameter type (<code>`E0250`</code>).</li>
+<li>A parameter used twice must receive one type; <code>`pair(1, &quot;a&quot;)`</code> is <code>`E0208`</code>.</li>
+<li>A generic function is not a value (<code>`E0251`</code>).</li>
+<li>A method of a generic class cannot declare its own type parameters (<code>`E0252`</code>);</li>
+</ul>
+<p>
+  a method of a non-generic class can.
+</p>
+<ul>
+<li>Not supported: constraints/traits, explicit call type arguments, generic</li>
+</ul>
+<p>
+  interfaces.
+</p>
+<h2>Lists, maps and slices</h2>
+<pre><code>
+xs = [3, 1, 2]
+xs.add(10)
+xs.sort()
+xs[1] = 99
+print(xs[0], xs.len(), len(xs))
+print(xs.contains(2), xs.index_of(2))
+xs.insert(0, 7)
+xs.remove_at(0)
+
+part = xs[1..3]       // copy
+head = xs[..2]
+tail = xs[2..]
+inc  = xs[0..=2]
+print(xs[10..20].len())   // 0: clamped
+
+ages = {&quot;asha&quot;: 30, &quot;ravi&quot;: 25}
+ages[&quot;maya&quot;] = 28
+print(ages.has(&quot;asha&quot;), &quot;ravi&quot; in ages)
+for k, v in ages { print(k, v) }
+
+doubled = xs.map(|x: int| x * 2)
+evens = xs.filter(|x: int| x % 2 == 0)
+</code></pre>
+<ul>
+<li>An empty list or map needs a declared type: <code>`xs: [int] = []`</code>.</li>
+<li>Map keys are always strings.</li>
+<li>A slice is a new list, not a view.</li>
+<li>Index out of range and a missing key are runtime errors.</li>
+<li>Lists and maps are reference counted. <code>`b = a`</code> shares one list.</li>
+</ul>
+<h2>Imports, modules and packages</h2>
+<pre><code>
+import &quot;./util&quot;
+import &quot;../lib/text&quot; as text
+from &quot;./models&quot; import User, Account
+</code></pre>
+<ul>
+<li>A relative path is relative to the importing file.</li>
+<li>A bare path is relative to the package root.</li>
+<li><code>`.kode`</code> is added when no extension is written.</li>
+<li>A file is loaded once. Import cycles are <code>`E0402`</code>.</li>
+<li>Imported files share one program namespace. <code>`import &quot;x&quot; as y`</code> adds <code>`y`</code>.</li>
+<li><code>`from &quot;x&quot; import a`</code> needs <code>`a`</code> to be <code>`pub`</code>.</li>
+<li><code>`pub`</code> marks an exported top-level function, constant, class, interface or enum.</li>
+<li>A package is a folder with <code>`kode.toml`</code>; <code>`kode.lock`</code> records resolved path</li>
+</ul>
+<p>
+  dependencies.
+</p>
+<h2>Tests</h2>
+<pre><code>
+test &quot;addition&quot; {
+    assert(1 + 1 == 2)
+}
+</code></pre>
+<p>
+Run tests with <code>`kode test file.kode`</code>. A failing assertion reports the test name
+ and exits non-zero.
+</p>
+<h2>Tasks and channels</h2>
+<pre><code>
+fn work(n: int) -&gt; int {
+    total = 0
+    for i in 0..n { total += i }
+    return total
+}
+
+t = spawn work(1000)
+print(await t)
+
+jobs: Channel&lt;int&gt; = channel()
+send(jobs, 1)
+print(recv(jobs))
+close(jobs)
+</code></pre>
+<ul>
+<li><code>`spawn f(args)`</code> starts a thread and returns <code>`Task&lt;T&gt;`</code>.</li>
+<li><code>`await t`</code> waits and gives the result; an error in the task is raised by <code>`await`</code>.</li>
+<li>Task parameters may be <code>`int`</code>, <code>`float`</code>, <code>`bool`</code>, <code>`string`</code> and <code>`Channel&lt;T&gt;`</code>.</li>
+</ul>
+<p>
+  Lists, maps and classes cannot cross into a task (<code>`E0230`</code>).
+</p>
+<ul>
+<li><code>`channel()`</code> creates an unbounded channel; the declared type gives its payload.</li>
+<li><code>`send`</code> queues without blocking; <code>`recv`</code> waits; <code>`close`</code> is idempotent.</li>
+<li>Not yet: bounded channels, shared classes, task cancellation.</li>
+</ul>
+<h2>Built-in and standard-library names</h2>
+<pre><code>
+print(&quot;answer:&quot;, 42)          // stdout
+stderr(&quot;warning&quot;)             // stderr
+assert(1 + 1 == 2)
+n = int(&quot;42&quot;)
+f = float(&quot;3.5&quot;)
+s = string(42)
+text = len(&quot;hello&quot;)
+
+import &quot;std/strings&quot;
+print(pad_left(&quot;7&quot;, 3, &quot;0&quot;))
+</code></pre>
+<p>
+Common runtime functions include <code>`print`</code>, <code>`stderr`</code>, <code>`len`</code>, <code>`int`</code>, <code>`float`</code>,
+ <code>`string`</code>, <code>`assert`</code>, <code>`bytes`</code>, <code>`StringBuilder`</code>, <code>`read_file`</code>, <code>`write_file`</code>,
+ <code>`read_dir`</code>, <code>`is_file`</code>, <code>`is_dir`</code>, <code>`exec`</code>, <code>`args`</code>, <code>`env`</code>, <code>`sleep`</code>, <code>`now_ms`</code>,
+ <code>`now_ns`</code>, <code>`json_parse`</code>, <code>`json_encode`</code>, <code>`http_get`</code>, <code>`http_post`</code> and
+ <code>`http_request`</code>.
+</p>
+<p>
+The Kode-source modules under <code>`std/`</code> are imported by name: <code>`std/strings`</code>,
+ <code>`std/collections`</code>, <code>`std/math`</code>, <code>`std/json`</code>, <code>`std/time`</code>, <code>`std/http`</code>, <code>`std/fs`</code>,
+ <code>`std/process`</code>, <code>`std/encoding`</code> and <code>`std/test`</code>. See
+ [chapter 13](spec/13-stdlib.md) for the function list.
+</p>
+<h2>Entry, build and project layout</h2>
+<pre><code>
+project/
+  kode.toml
+  kode.lock
+  src/
+    main.kode
+</code></pre>
+<pre><code>
+kode run src/main.kode
+kode check src/main.kode
+kode build src/main.kode -o app
+kode test src/main.kode
+kode fmt src
+kode doc src -o docs/api
+</code></pre>
+<ul>
+<li>The entry file is the file passed to <code>`kode run`</code> or <code>`kode build`</code>.</li>
+<li>Top-level statements form the program body.</li>
+<li><code>`kode build`</code> writes a standalone native binary.</li>
+<li><code>`kode.toml`</code> declares the package and path dependencies.</li>
+</ul>
+<h2>Not in the language</h2>
+<p>
+These are not syntax that exists today. Do not write them as if they do:
+</p>
+<ul>
+<li><code>`let`</code>, <code>`var`</code>, <code>`mut`</code>, <code>`new`</code>, <code>`struct`</code>, <code>`trait`</code>, <code>`impl`</code>, <code>`async`</code>, <code>`await fn`</code></li>
+<li>inheritance (<code>`class A : B`</code>)</li>
+<li>lifetimes or borrow annotations</li>
+<li>macros or attributes</li>
+<li><code>`&amp;&amp;`</code>, <code>`||`</code>, <code>`!`</code> as logical operators</li>
+<li><code>`switch`</code>; use <code>`match`</code></li>
+<li>integer map keys</li>
+<li>checked arithmetic operators</li>
+<li>fixed-width integer types (<code>`u8`</code>, <code>`i32`</code>)</li>
+<li>C FFI (<code>`extern fn`</code>)</li>
+<li>generic constraints and explicit call type arguments</li>
+<li>a <code>`main`</code> function as a special entry point</li>
+</ul>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

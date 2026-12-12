@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0038-weak-references | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0038-weak-references
+</div>
+<article class="article">
+<h1>ADR 0038: <code>`weak`</code> references</h1>
+<p>
+Status: <strong>*<em>*proposed*</em>*</strong> — design and leak evidence only. No compiler or runtime
+ change has been made; each step below is a separate, test-first change and needs
+ the maintainer's approval, because it touches the memory model and the object
+ layout (AGENTS.md &quot;Ask the maintainer first&quot;).
+ Date: 2026-11-11.
+ Plan item: <code>`docs/planning/PLAN-v1.md`</code> 9.5 (<code>`weak`</code> references), <code>`docs/STATUS.md`</code> 1.3.
+ Evidence: <code>`benchmarks/leaks/`</code> (<code>`run.sh`</code>, <code>`report.md`</code>).
+</p>
+<h2>1. Context</h2>
+<p>
+Every heap value is reference counted (ADR-free by now, documented in
+ <code>`docs/architecture/memory-model.md`</code>). The compiler inserts <code>`retain`</code>/<code>`release`</code>; counts
+ cannot see a cycle, so two objects that point at each other keep each other's
+ count above zero and are never freed. <code>`docs/architecture/memory-model.md`</code> tells users
+ to &quot;keep back-links out of the object graph or break them by hand
+ (<code>`a.next = none`</code>)&quot;, which is exactly the failure mode <code>`weak`</code> is meant to remove.
+</p>
+<p>
+The rule this ADR has to satisfy is AGENTS.md: a memory-model change needs an
+ ADR <strong>*<em>*and*</em>*</strong> leak evidence. So the evidence comes first, measured on the current
+ compiler (<code>`benchmarks/leaks/report.md`</code>):
+</p>
+<p>
+| program | shape | <code>`KODE_LEAK_CHECK=1`</code> result |
+ |---|---|---|
+ | <code>`nocycle.kode`</code> | two objects, back-edge cleared with <code>`b.next = none`</code> | <code>`a b`</code>, exit <strong>*<em>*0*</em>*</strong>, no leak reported |
+ | <code>`cycle.kode`</code> | two objects, <code>`a.next = b`</code> and <code>`b.next = a`</code> | <code>`a b`</code>, exit <strong>*<em>*3*</em>*</strong>, <code>`kode: memory leak: 2 object(s) were never freed`</code> |
+ | <code>`ring.kode`</code> | ring of 10,000 objects, each owning the next | <code>`10000`</code>, exit <strong>*<em>*3*</em>*</strong>, <code>`kode: memory leak: 10000 object(s) were never freed`</code> |
+</p>
+<p>
+The leak check is the existing one (<code>`crates/kode-rt/src/object.rs`</code>): with
+ <code>`KODE_LEAK_CHECK=1`</code>, <code>`kode_rt_finish`</code> reports the live-object count and exits 3.
+ Nothing in the test suite covers cycles, and none of these three programs may be
+ added to <code>`tests/run-pass`</code> while the leak is real.
+</p>
+<h2>2. What <code>`weak`</code> is, and what it is not</h2>
+<p>
+A <code>`weak`</code> field is a <strong>*<em>*non-owning*</em>*</strong> reference. It lets a child point back at its
+ parent without keeping the parent alive:
+</p>
+<pre><code>
+class Dir {
+    name: string
+    parent: weak Dir? = none
+    children: [Dir] = []
+}
+
+class Tree {
+    root: Dir
+    fn add(parent: Dir, name: string) -&gt; Dir {
+        d = Dir(name: name, parent: parent)
+        parent.children.add(d)
+        return d
+    }
+}
+
+t = Tree(root: Dir(name: &quot;/&quot;))
+etc = t.add(t.root, &quot;etc&quot;)
+print(etc.name, etc.parent!.name)
+</code></pre>
+<p>
+<code>`weak`</code> is <strong>*<em>*not*</em>*</strong> a cycle collector. A cycle built entirely from strong fields
+ still leaks after this ADR, exactly as <code>`cycle.kode`</code> and <code>`ring.kode`</code> do today.
+ What changes is that a user can now <em>*express*</em> a back-edge without creating the
+ cycle. Any claim that &quot;9.5 fixes cycle leaks&quot; is wrong and must not be written
+ in the docs; the honest statement is &quot;9.5 makes cycles avoidable&quot;.
+</p>
+<h2>3. Syntax</h2>
+<p>
+<code>`weak`</code> is a <strong>*<em>*type modifier allowed only on class fields*</em>*</strong>:
+</p>
+<pre><code>
+FieldDecl: name &quot;:&quot; Type
+Type      : &quot;weak&quot;? TypeName (&quot;?&quot; )?
+</code></pre>
+<ul>
+<li><code>`weak Parent?`</code> is the only well-formed use: the target must be a class type</li>
+</ul>
+<p>
+  and it must be optional, because a weak field is always allowed to be <code>`none`</code>
+   and reading one that has been destroyed yields <code>`none`</code>.
+</p>
+<ul>
+<li>Parsed in <code>`crates/kode-syntax/src/parser/`</code> where a field's type annotation is</li>
+</ul>
+<p>
+  parsed (<code>`parse_class`</code> in <code>`parser/item.rs`</code>), so <code>`FieldDecl`</code> gains one bool, and
+   <code>`TypeAnn`</code> gains <code>`is_weak: bool`</code>.
+</p>
+<ul>
+<li>Not allowed on locals, parameters, return types, list elements, map values or</li>
+</ul>
+<p>
+  generic arguments. <code>`weak [Dir]?`</code>, <code>`weak string?`</code>, <code>`fn f(p: weak Dir?)`</code> and
+   <code>`x: weak Dir? = none`</code> inside a body are compile errors.
+</p>
+<p>
+Two codes are <strong>*<em>*reserved*</em>*</strong> here and land with the implementation, together with
+ their rows in <code>`docs/reference/errors/index.md`</code> so <code>`kode explain`</code> works:
+</p>
+<p>
+| code | condition | hint |
+ |---|---|---|
+ | <code>`E0415`</code> | <code>`weak`</code> on a type that is not an optional class | &quot;<code>`weak`</code> needs a class type, like <code>`weak Parent?`</code>&quot; |
+ | <code>`E0416`</code> | <code>`weak`</code> outside a class field | &quot;a <code>`weak`</code> reference is a field; locals and parameters are normal references&quot; |
+</p>
+<h2>4. Semantics</h2>
+<ol>
+<li><strong>*<em>*Storing*</em><em>*</strong> into a weak field does not retain; <strong>*</em><em>*clearing*</em>*</strong> it (<code>`field = none`</code>)</li>
+</ol>
+<p>
+   drops the weak link.
+</p>
+<ol>
+<li><strong>*<em>*Reading*</em>*</strong> a weak field produces an ordinary <code>`T?`</code> value that the reader owns.</li>
+</ol>
+<p>
+   If the target was already destroyed, the read yields <code>`none`</code>. This is the only
+    observable difference from a strong field, and it is why <code>`weak`</code> needs no new
+    type in the checker: <code>`weak T?`</code> and <code>`T?`</code> read the same.
+</p>
+<ol>
+<li><strong>*<em>*The holder is unaffected*</em>*</strong> by the target's lifetime; a destroyed target</li>
+</ol>
+<p>
+   never writes through the weak link.
+</p>
+<ol>
+<li><strong>*<em>*The target's memory outlives its destruction*</em>*</strong> as long as a weak link</li>
+</ol>
+<p>
+   exists. &quot;Destroyed&quot; means: strong count reached zero, fields released, the
+    instance marked dead (refcount 0). The shell is freed when the last weak link
+    disappears. This is what makes <code>`none`</code> observable without a use-after-free.
+</p>
+<ol>
+<li><strong>*<em>*Upgrade is atomic against destruction.*</em>*</strong> In threaded programs the reader</li>
+</ol>
+<p>
+   must not resurrect an object between &quot;count is positive&quot; and &quot;retain&quot;; see §6.
+</p>
+<h2>5. Runtime layout</h2>
+<p>
+Current class instance (<code>`crates/kode-rt/src/object.rs`</code>):
+</p>
+<pre><code>
+[rc: i64][kind: i64][refmask: i64][field0][field1]...
+                         ^ kind = OBJ | class_id &lt;&lt; 8 | nfields &lt;&lt; 16
+                         ^ size = 24 + 8 * nfields
+</code></pre>
+<p>
+Proposed:
+</p>
+<pre><code>
+[rc][kind][refmask][weakmask][weak_rc][field0][field1]...
+                    ^ new      ^ new
+                    size = 40 + 8 * nfields  (+16 bytes per instance)
+</code></pre>
+<ul>
+<li><code>`weakmask`</code> parallels <code>`refmask`</code>: bit <em>*i*</em> set means field <em>*i*</em> is a weak link.</li>
+</ul>
+<p>
+  <code>`drop_obj`</code> releases strong fields through <code>`refmask`</code> and drops weak links
+   through <code>`weakmask`</code> (no <code>`release`</code>, just a <code>`weak_rc`</code> decrement).
+</p>
+<ul>
+<li><code>`weak_rc`</code> counts the weak links pointing at this instance. It lives in the</li>
+</ul>
+<p>
+  instance, not the shared header, so strings, lists and maps pay nothing —
+   <code>`weak`</code> is class-only by design.
+</p>
+<ul>
+<li>New runtime entry points, registered in <code>`kode-mir/src/ir.rs`</code> (<code>`RtFn`</code>) and</li>
+</ul>
+<p>
+  <code>`crates/kode-llvm/src/lower.rs`</code> (<code>`RT`</code>), per AGENTS.md:
+</p>
+<p>
+| symbol | job |
+ |---|---|
+ | <code>`kode_weak_set(field, value)`</code> | drop the old link, take a weak link on <code>`value`</code>, store the raw pointer |
+ | <code>`kode_weak_get(field)`</code> | upgrade: retain and return the pointer if <code>`rc &gt; 0`</code>, else return null |
+ | <code>`kode_weak_drop(field)`</code> | clear a link (used by <code>`drop_obj`</code> and by assignment of <code>`none`</code>) |
+</p>
+<p>
+<code>`kode_obj_new`</code> and <code>`kode_obj_new_class`</code> gain a <code>`weakmask`</code> argument, which is an
+ ABI change: bump <code>`kode_rt_abi_0004`</code> to <code>`kode_rt_abi_0005`</code> and <code>`RT_ABI`</code> in
+ <code>`kode-cli/src/doctor.rs`</code>, so an old embedded runtime can never be linked by
+ mistake.
+</p>
+<h2>6. Destruction and upgrade, precisely</h2>
+<p>
+<code>`kode_release`</code> today frees the object when the count reaches zero, in the same
+ call. With weak links the last strong release must instead:
+</p>
+<ol>
+<li>release every strong field (<code>`refmask`</code>), recursively,</li>
+<li>mark the instance dead by leaving <code>`rc == 0`</code> (it already is),</li>
+<li>free the memory <strong>*<em>*only if*</em>*</strong> <code>`weak_rc == 0`</code>; otherwise leave the shell for the</li>
+</ol>
+<p>
+   last weak link to free.
+</p>
+<p>
+<code>`kode_weak_drop`</code> decrements <code>`weak_rc`</code> and frees the shell when it reaches zero
+ <strong>*<em>*and*</em>*</strong> <code>`rc == 0`</code>.
+</p>
+<p>
+<code>`kode_weak_get`</code> must not be racy in threaded programs (reference counts are
+ atomic in every program, <code>`crates/kode-rt/src/object.rs`</code>). The upgrade is a compare-and-swap loop on
+ <code>`rc`</code>: succeed only if the value read is greater than zero, otherwise return
+ <code>`null`</code>. A plain load followed by <code>`kode_retain`</code> would be a use-after-free: the
+ object can be destroyed between the two.
+</p>
+<h2>7. Compiler changes</h2>
+<p>
+| crate | change |
+ |---|---|
+ | <code>`kode-syntax`</code> | <code>`weak`</code> token (<code>`token.rs`</code>), <code>`FieldDecl.is_weak`</code>, <code>`TypeAnn.is_weak`</code>, field-type parsing |
+ | <code>`kode-sema`</code> | reject <code>`E0415`</code>/<code>`E0416`</code>; record each class's weak fields for the layout and for field access |
+ | <code>`kode-mir`</code> | pass <code>`weakmask`</code> to the constructor; store to a weak field emits <code>`kode_weak_set`</code>; load emits <code>`kode_weak_get`</code>; <code>`drop_obj`</code> path uses <code>`weakmask`</code> |
+ | <code>`kode-llvm`</code> | <code>`RT`</code> entries for the three new runtime symbols |
+ | <code>`kode-rt`</code> | <code>`object.rs`</code> layout, <code>`weak_rc`</code>, the three entry points, <code>`weakmask`</code> in <code>`drop_obj`</code> |
+</p>
+<p>
+Ownership rules do not change for strong values; a weak field is simply never
+ retained, which is one fewer rule to get wrong than the manual
+ <code>`a.next = none`</code> convention it replaces.
+</p>
+<h2>8. Tests (written before the implementation, per AGENTS.md)</h2>
+<p>
+<code>`tests/run-pass/`</code> (each with a <code>`.out`</code>, all run under <code>`KODE_LEAK_CHECK=1`</code>):
+</p>
+<p>
+| file | asserts |
+ |---|---|
+ | <code>`weak_parent.kode`</code> | parent/child tree with a <code>`weak`</code> back-link; reading <code>`child.parent!.name`</code> works; <strong>*<em>*0 leaks*</em>*</strong> |
+ | <code>`weak_after_free.kode`</code> | child outlives parent: <code>`child.parent`</code> reads <code>`none`</code>, no crash, 0 leaks |
+ | <code>`weak_clear.kode`</code> | assigning <code>`none`</code> and re-pointing a weak field keeps counts right (0 leaks) |
+ | <code>`weak_in_list.kode`</code> | a list holds children, children hold <code>`weak`</code> parents, list is freed normally |
+</p>
+<p>
+<code>`tests/compile-fail/`</code>:
+</p>
+<p>
+| file | code |
+ |---|---|
+ | <code>`e0415_weak_not_class.kode`</code> + <code>`.err`</code> | <code>`E0415`</code> (<code>`weak [int]?`</code>) |
+ | <code>`e0416_weak_parameter.kode`</code> + <code>`.err`</code> | <code>`E0416`</code> (<code>`fn f(p: weak Dir?)`</code>) |
+</p>
+<p>
+Unit tests in <code>`crates/kode-rt/src/object.rs`</code>:
+</p>
+<ul>
+<li><code>`weak_shell_survives_until_the_last_link_drops`</code> — with the crate's <code>`counting()`</code></li>
+</ul>
+<p>
+  guard, the live count is unchanged after a full strong-then-weak teardown.
+</p>
+<ul>
+<li><code>`weak_get_after_drop_is_null`</code>.</li>
+<li><code>`weak_upgrade_never_resurrects`</code> — two threads, one upgrading in a loop while</li>
+</ul>
+<p>
+  the other drops the last strong reference; the upgraded pointer is either a
+   valid object or null, and a leak check at the end must show zero.
+</p>
+<p>
+<code>`benchmarks/leaks/report.md`</code> stays the record that the <strong>*<em>*strong*</em>*</strong> cycle still
+ leaks after 9.5: <code>`cycle.kode`</code> and <code>`ring.kode`</code> are expected to keep exiting 3.
+ Only a new program using a <code>`weak`</code> back-edge is expected to exit 0, and that
+ program is added to the benchmark set when the feature lands.
+</p>
+<h2>9. Alternatives considered</h2>
+<ul>
+<li><strong>*<em>*Cycle collector (Bacon–Rajan trial deletion).*</em>*</strong> Collects real cycles, so</li>
+</ul>
+<p>
+  <code>`cycle.kode`</code> and <code>`ring.kode`</code> would stop leaking without user changes. Rejected
+   for v1.0: a collector needs a write barrier on every field store, a
+   collection pass with pauses, and a second way to free objects — a much larger
+   change to the one ownership model the compiler already implements, for a
+   problem <code>`weak`</code> makes avoidable. Revisit after v1.0 if real programs still
+   build strong cycles.
+</p>
+<ul>
+<li><strong>*<em>*Manual breaking (<code>`a.next = none`</code>), the status quo.*</em>*</strong> Free, and already</li>
+</ul>
+<p>
+  documented. It fails exactly where cycles are natural (trees, observers,
+   caches): forgetting one assignment leaks the whole group — measured as 2
+   objects in <code>`cycle.kode`</code> and 10,000 in <code>`ring.kode`</code>, with no error at the point
+   of the mistake.
+</p>
+<ul>
+<li><strong>*<em>*A raw, untracked pointer (<code>`raw T?`</code>).*</em>*</strong> Zero runtime cost, but reading one</li>
+</ul>
+<p>
+  after the target is freed is a use-after-free; unacceptable as the safe
+   default. Could be offered later as an explicitly unsafe escape hatch.
+</p>
+<ul>
+<li><strong>*<em>*Arena / region allocation for the AST-style graphs.*</em>*</strong> The right answer for a</li>
+</ul>
+<p>
+  compiler's own data structures, and probably what self-hosting needs
+   (<code>`docs/architecture/self-hosting.md`</code> step 4). It is a different memory model for a
+   different purpose; it does not replace a back-edge in an ordinary object
+   graph.
+</p>
+<ul>
+<li>**Weak links that store <code>`none`</code> by rewriting the referrer's fields at free</li>
+</ul>
+<p>
+  time** (eager clearing). No shell, no <code>`weak_rc`</code>, but freeing thread must write
+   into objects it does not own, which needs a lock or an intrusive list per
+   object and makes the free path unbounded. Rejected: the shell costs 8 bytes,
+   eager clearing costs a synchronization design.
+</p>
+<h2>10. Costs and consequences</h2>
+<ul>
+<li><strong>*<em>*+16 bytes per class instance*</em>*</strong> (<code>`weakmask`</code> and <code>`weak_rc`</code>), nothing for</li>
+</ul>
+<p>
+  strings, lists or maps. Binary size: no new crate, three small runtime
+   functions; the binary-size effect should be measured before merging, per
+   AGENTS.md rule 8.
+</p>
+<ul>
+<li>One CAS on a weak read; no cost for programs that never use <code>`weak`</code>.</li>
+<li>A destroyed-but-referenced object keeps its fields' memory until the last weak</li>
+</ul>
+<p>
+  link goes; a program that keeps weak links to dead objects forever keeps their
+   shells. Documented, and visible in <code>`KODE_LEAK_CHECK`</code> only if the shells
+   outlive the program.
+</p>
+<ul>
+<li><code>`weak`</code> does not stop strong cycles. <code>`docs/planning/PLAN-v1.md`</code> and <code>`docs/planning/ROADMAP.md`</code></li>
+</ul>
+<p>
+  used to promise &quot;cycle-safe memory&quot;; they now say &quot;cycle-avoiding&quot;, because
+   this design does not collect a cycle that strong fields already built.
+</p>
+<ul>
+<li>No change to pending/error paths, no change to how lists or maps own items.</li>
+</ul>
+<h2>11. Open questions for the maintainer</h2>
+<ol>
+<li>Approve the layout change (+16 bytes per class instance, ABI 0005) rather</li>
+</ol>
+<p>
+   than a separate control block, or prefer a control block that keeps the
+    instance at 24 bytes but adds an allocation per weakly-referenced object?
+</p>
+<ol>
+<li>Should <code>`weak`</code> also work for interface-typed fields (<code>`weak Shape?`</code>), or is</li>
+</ol>
+<p>
+   class-only enough for v1.0?
+</p>
+<ol>
+<li>Is a cycle collector worth planning for after v1.0, or is <code>`weak`</code> plus arenas</li>
+</ol>
+<p>
+   for the compiler's own graphs the whole answer?
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0039-enum-payloads | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0039-enum-payloads
+</div>
+<article class="article">
+<h1>ADR 0039: Enum payloads</h1>
+<p>
+Status: <strong>*<em>*accepted*</em>*</strong> — slices 1-3 landed. Payload variants parse and appear
+ in <code>`kode ast`</code>, are constructed (<code>`Shape.Circle(radius: 1.5)`</code>), print with their
+ field names, and a <code>`match`</code> compares the tag; the object layout is the class
+ layout with the variant tag in the class-id bits, and <code>`kode_enum_tag`</code> is the one
+ new runtime symbol. The representation rule of §2 is exactly as written: tag-only
+ enums stay <code>`int`</code>, one payload variant makes every variant a heap object. <code>`E0253`</code>
+ is gone; <code>`E0417`</code>, <code>`E0419`</code> and <code>`E0420`</code> landed with their rows. Slice 2 (pattern
+ bindings, <code>`Shape.Circle(r)`</code>) binds positionally, names are ordinary locals, and a
+ recursive <code>`Value`</code> tree runs leak-clean. Slice 3 (<code>`is`</code> and narrowing) is in: `s is
+ Shape.Circle<code>` is one tag compare, the true branch may read `</code>s.radius`, and a read
+ without a narrowing is <code>`E0419`</code> rather than a runtime check. Only <code>`E0418`</code> stays
+ folded into <code>`E0208`</code>/<code>`E0216`</code> (constructor field names), and a pattern with the wrong
+ number of names is <code>`E0207`</code>.
+ Date: 2026-11-11.
+ Plan item: <code>`docs/planning/PLAN-v1.md`</code> 9.7, <code>`docs/STATUS.md`</code> 1.1. Blocks S2 of
+ <code>`docs/planning/PLAN-self-hosting.md`</code>.
+ Related: ADR 0009 (tag enums today), ADR 0027 (enum printing), ADR 0010 (only MIR
+ reaches the backend).
+</p>
+<h2>1. Context</h2>
+<p>
+Enums are tags only. <code>`EnumInfo`</code> stores <code>`variants: Vec&lt;String&gt;`</code> and the MIR type
+ of an enum is <code>`Ty::Int`</code> (<code>`kode-mir/src/lower/mod.rs`</code>: `Type::Int | Type::Enum(_)
+ =&gt; Ty::Int<code>`), so `</code>Color.Green<code>` is the integer 1 and `</code>match` is an integer switch.
+</p>
+<p>
+That is exactly right for a tag enum and exactly wrong for an AST, which is a
+ tagged union: a node is a call <em>*with*</em> a callee and arguments, or an identifier
+ <em>*with*</em> a name. <code>`docs/planning/PLAN-v1.md`</code> states the consequence already — without
+ payloads the AST becomes &quot;N parallel fields plus a tag&quot;, the duplication the
+ project exists to avoid. S2 (the parser in Kode) cannot be written honestly
+ before this lands.
+</p>
+<h2>2. Decision</h2>
+<p>
+An enum variant may declare fields. One syntax, one rule about representation:
+</p>
+<pre><code>
+enum Shape {
+    Circle(radius: float)
+    Rect(width: float, height: float)
+    Empty
+}
+
+s = Shape.Circle(radius: 1.5)
+print(s)                       // Shape.Circle(radius: 1.5)
+
+match s {
+    Shape.Circle(r) =&gt; print(&quot;circle&quot;, r)
+    Shape.Rect(w, h) =&gt; print(&quot;rect&quot;, w * h)
+    Shape.Empty =&gt; print(&quot;empty&quot;)
+}
+</code></pre>
+<ul>
+<li>A variant declares <strong>*<em>*named*</em>*</strong> fields, in parentheses, in order. Names are</li>
+</ul>
+<p>
+  documentation and printing; patterns bind <strong>*<em>*positionally*</em>*</strong>, in that order.
+</p>
+<ul>
+<li>A variant with no parentheses is unchanged (<code>`Shape.Empty`</code>).</li>
+<li><strong>*<em>*One rule decides the representation:*</em>*</strong> an enum whose every variant has no</li>
+</ul>
+<p>
+  fields keeps today's <code>`int`</code> representation, unchanged — no allocation, no ABI
+   change, no cost for existing programs. An enum with <em>*at least one*</em> payload
+   variant represents <strong>*<em>*every*</em>*</strong> variant as a heap object, including the
+   payload-less ones (0 fields). A program never has to think about which it got;
+   the rule is visible in the declaration.
+</p>
+<ul>
+<li>A payload variant is <strong>*<em>*only*</em>*</strong> usable as a constructor call: <code>`Shape.Circle`</code> on</li>
+</ul>
+<p>
+  its own is <code>`E0417`</code>, not a function value.
+</p>
+<ul>
+<li><code>`==`</code> is <code>`E0420`</code> on a payload enum; use <code>`match`</code> or <code>`is`</code>. Structural equality on</li>
+</ul>
+<p>
+  heap values needs a definition of equality for every payload (and, for
+   classes, a decision about pointer identity vs structure) that this ADR does
+   not open.
+</p>
+<h2>3. Runtime representation</h2>
+<p>
+Reuse the class-instance layout exactly as it is (<code>`crates/kode-rt/src/object.rs`</code>):
+</p>
+<pre><code>
+[rc: i64][kind: i64][refmask: i64][field0][field1]...
+                ^ kind = OBJ | tag &lt;&lt; 8 | nfields &lt;&lt; 16
+                  size = 24 + 8 * nfields
+</code></pre>
+<p>
+<code>`tag`</code> is the variant index in declaration order — the number tag enums already
+ use — and <code>`nfields`</code> is that variant's field count. Because the tag and the count
+ live in the header, <code>`kode_retain`</code>, <code>`kode_release`</code>, <code>`drop_obj`</code> and the refmask
+ sweep work unchanged, and <code>`nfields`</code> at drop time is correct even though the
+ static type does not know which variant it holds.
+</p>
+<p>
+Consequences:
+</p>
+<ul>
+<li><strong>*<em>*No ABI change*</em>*</strong>, no new object kind, no allocator change. <code>`kode_rt_abi_0004`</code></li>
+</ul>
+<p>
+  stays.
+</p>
+<ul>
+<li>One new runtime entry point, registered in <code>`kode-mir/src/ir.rs`</code> (<code>`RtFn`</code>) and</li>
+</ul>
+<p>
+  <code>`crates/kode-llvm/src/lower.rs`</code> (<code>`RT`</code>): <code>`kode_enum_tag(ref) -&gt; int`</code>, which
+   reads the tag out of the header for <code>`match`</code> and <code>`is`</code>. Construction uses the
+   existing <code>`kode_obj_new_class(tag, nfields, refmask)`</code>; field reads and writes
+   use the existing class paths.
+</p>
+<ul>
+<li>Enum identity is <strong>*<em>*not*</em>*</strong> in the header. <code>`match`</code> inside one enum needs only the</li>
+</ul>
+<p>
+  tag, and a value of the wrong enum type cannot reach that code: the checker
+   rejects it. Adding an enum id would cost 8 bytes per value to defend against
+   a mistake the type system already prevents.
+</p>
+<h2>4. Semantics</h2>
+<ol>
+<li><strong>*<em>*Construction*</em>*</strong> evaluates each field expression once, left to right, retains</li>
+</ol>
+<p>
+   it into the object, and may name arguments (`Shape.Rect(width: 1.0,
+    height: 2.0)`), matching class constructors (ADR 0015). Arity, names and types
+    are checked exactly like a constructor; a wrong name is <code>`E0418`</code>.
+</p>
+<ol>
+<li><strong>*<em>*Reading a field*</em>*</strong> is only possible through <code>`match`</code>; there is no <code>`.radius`</code></li>
+</ol>
+<p>
+   access on <code>`Shape`</code>. That keeps downcasting explicit and total.
+</p>
+<ol>
+<li><strong>*<em>*<code>`match`</code>*</em>*</strong> compares the tag and binds the fields of the matched variant. A</li>
+</ol>
+<p>
+   binding retains the field for the arm; leaving the arm releases it, which is
+    the rule class field reads already follow (<code>`kode-mir/src/lower/mod.rs`</code>).
+    Exhaustiveness is the existing rule (E0224): every variant, or <code>`_`</code>.
+</p>
+<ol>
+<li><strong>*<em>*<code>`is`</code>*</em>*</strong> tests a variant and narrows in the same way <code>`!= none`</code> narrows today:</li>
+</ol>
+<p>
+   ```kode
+    if s is Shape.Circle {
+        print(s.radius)      // narrowed: the Circle variant
+    }
+    ```
+</p>
+<p>
+   <code>`s is Shape.Circle`</code> is a compile-time constant when the static type already
+    proves it; otherwise it is a tag compare. <code>`s.radius`</code> after a failed <code>`is`</code>
+    (reachable only through <code>`else`</code>) is <code>`E0419`</code>.
+</p>
+<ol>
+<li><strong>*<em>*Printing*</em>*</strong> keeps the source form, as ADR 0027 established for tag enums:</li>
+</ol>
+<p>
+   <code>`Shape.Circle(radius: 1.5)`</code>, <code>`Shape.Empty`</code>. Field names come from the
+    declaration and the text is built at compile time (static string operands),
+    so printing costs no reflection.
+</p>
+<ol>
+<li><strong>*<em>*Lists, maps, optionals and arguments*</em>*</strong> carry payload enums as ordinary</li>
+</ol>
+<p>
+   references; <code>`Shape?`</code> works for the same reason <code>`string?`</code> does (ADR 0013).
+</p>
+<ol>
+<li><strong>*<em>*No <code>`match`</code> on a field of a value that moved*</em>*</strong>: payloads are shared</li>
+</ol>
+<p>
+   references, not linear values; there is no move.
+</p>
+<h2>5. Checker changes</h2>
+<p>
+| crate | change |
+ |---|---|
+ | <code>`kode-syntax`</code> | <code>`EnumDecl.variants: Vec&lt;EnumVariant { name, name_span, fields: Vec&lt;Param&gt; }&gt;`</code>; parse <code>`Name(field: Type, ...)`</code>; the AST dump gains the variant fields; <code>`fmt`</code> prints them back |
+ | <code>`kode-sema`</code> | <code>`EnumInfo`</code> gains per-variant fields and the <code>`has_payloads`</code> flag; <code>`Type::Enum(name)`</code> keeps its identity, but <code>`Type::enum_payload(..)`</code> answers &quot;is this variant a constructor, and with which signature&quot;; construction type-checking reuses the class-constructor path; <code>`match`</code> patterns resolve variant + field count; <code>`is`</code> narrows; <code>`E0417`</code>–<code>`E0420`</code> |
+ | <code>`kode-mir`</code> | payload enums lower as references (<code>`Ty::Ref`</code>) instead of <code>`Ty::Int`</code>: constructor (<code>`kode_obj_new_class`</code> with tag and count), tag read (<code>`kode_enum_tag`</code>), field bind, print |
+ | <code>`kode-llvm`</code> | one <code>`RT`</code> row for <code>`kode_enum_tag`</code>; nothing else — IR sees only MIR |
+</p>
+<p>
+<code>`E0253`</code> (&quot;enum payloads are not supported yet&quot;) is today's diagnostic for
+ <code>`Shape.Circle(1)`</code>; slice 1 removes it, and it must be deleted from
+ <code>`docs/reference/errors/index.md`</code> in that commit rather than left as a dead code.
+</p>
+<p>
+Reserved codes, to land with their implementations and their
+ <code>`docs/reference/errors/index.md`</code> rows so <code>`kode explain`</code> works:
+</p>
+<p>
+| code | condition | hint |
+ |---|---|---|
+ | <code>`E0417`</code> | a payload variant used as a value | &quot;<code>`Shape.Circle`</code> is a constructor; write <code>`Shape.Circle(radius: 1.0)`</code>&quot; |
+ | <code>`E0418`</code> | unknown or duplicate field in a variant constructor or pattern | &quot;the variant declares <code>`radius`</code> and <code>`height`</code>&quot; |
+ | <code>`E0419`</code> | a field read on a variant the value may not be | &quot;narrow with <code>`if s is Shape.Circle { }`</code> first&quot; |
+ | <code>`E0420`</code> | <code>`==`</code> on an enum with payloads | &quot;use <code>`match`</code>, or <code>`is`</code> to compare the variant&quot; |
+</p>
+<h2>6. Ownership and leaks</h2>
+<ul>
+<li>Construction retains each field, so a constructed enum owns its payloads.</li>
+<li><code>`drop_obj`</code> already releases fields through <code>`refmask`</code>; an enum object sets the</li>
+</ul>
+<p>
+  same mask, so nothing new is needed in the runtime.
+</p>
+<ul>
+<li>A match binding retains the field when it is bound and releases it when the</li>
+</ul>
+<p>
+  arm's scope ends, so the object may be dropped while the binding lives.
+</p>
+<ul>
+<li>No cycles are introduced: an enum cannot contain itself except through a list,</li>
+</ul>
+<p>
+  class or optional, which are the existing reference types.
+</p>
+<ul>
+<li><code>`KODE_LEAK_CHECK=1`</code> must stay at zero live objects for every new test; a</li>
+</ul>
+<p>
+  payload enum in a list, matched and dropped, is the case that catches a missed
+   release.
+</p>
+<h2>7. Alternatives considered</h2>
+<ul>
+<li><strong>*<em>*Payloads as plain structs or classes.*</em>*</strong> No exhaustiveness, no <code>`is`</code>, and the</li>
+</ul>
+<p>
+  AST would be N parallel optional fields plus a tag — the duplication this ADR
+   exists to remove.
+</p>
+<ul>
+<li><strong>*<em>*A fixed union of scalar slots instead of a heap object.*</em>*</strong> Fits tag-only</li>
+</ul>
+<p>
+  enums but cannot hold strings, lists or nested enums; the AST needs all three.
+</p>
+<ul>
+<li><strong>*<em>*Boxed payloads behind a pointer with a separate tag word.*</em>*</strong> Costs the same</li>
+</ul>
+<p>
+  allocation and one more indirection, and buys nothing: the header already has
+   room for the tag.
+</p>
+<ul>
+<li><strong>*<em>*Structural <code>`==`</code> on payload enums.*</em>*</strong> Would need equality for every payload</li>
+</ul>
+<p>
+  type, a cycle policy, and a decision about classes; <code>`match`</code> covers the real use
+   and keeps the rule simple. Revisit if a program needs it.
+</p>
+<ul>
+<li><strong>*<em>*Field access without narrowing (<code>`s.radius`</code>).*</em>*</strong> Unsafe by construction (the</li>
+</ul>
+<p>
+  value may be another variant) and would need a runtime check with a
+   catchable error for a mistake the type system can catch statically.
+</p>
+<h2>8. Costs</h2>
+<ul>
+<li>Program with payload enums: one allocation per constructed variant, one tag</li>
+</ul>
+<p>
+  read per <code>`match`</code> arm, 8 bytes per field — the same as a class with the same
+   fields. Tag-only programs pay nothing and their ABI is unchanged.
+</p>
+<ul>
+<li>Compiler: new syntax in the parser, dump and formatter; checker rules; one MIR</li>
+</ul>
+<p>
+  path; one runtime function. Binary-size effect of <code>`kode_enum_tag`</code> is a few
+   dozen bytes and must still be measured against the budget before merging
+   (AGENTS.md rule 8, <code>`benchmarks/report.md`</code>).
+</p>
+<h2>9. Slices (each one branch, one commit set, tests first)</h2>
+<p>
+| slice | branch | tests |
+ |---|---|---|
+ | 1. declaration, construction, printing | <code>`feat/enum-payloads`</code> | <code>`tests/run-pass/enum_payloads.kode`</code> (+<code>`.out`</code>), <code>`enum_print.kode`</code>; <code>`compile-fail/e0417_payload_value.kode`</code>, <code>`e0418_unknown_field.kode`</code> |
+ | 2. <code>`match`</code> destructuring and exhaustiveness | <code>`feat/enum-match`</code> | <code>`tests/run-pass/enum_match.kode`</code>; <code>`compile-fail/e0224_enum_match_incomplete.kode`</code> |
+ | 3. <code>`is`</code> and narrowing | <code>`feat/enum-is`</code> | <code>`tests/run-pass/enum_is.kode`</code>; <code>`compile-fail/e0419_field_without_narrow.kode`</code> |
+ | 4. <code>`==`</code> diagnostic and dump/fmt polish | <code>`feat/enum-eq-diagnostic`</code> | <code>`compile-fail/e0420_enum_eq.kode`</code>; <code>`crates/kode-syntax`</code> dump test |
+</p>
+<p>
+Each slice ends green: <code>`cargo test --workspace`</code> with <code>`KODE_LEAK_CHECK=1`</code>,
+ <code>`cargo clippy --workspace`</code>, <code>`./target/debug/kode fmt --check &lt;paths&gt;`</code>, and — once
+ <code>`kode ast`</code> exists for the port — <code>`./scripts/selfhost.sh stage0`</code>.
+</p>
+<h2>10. Open questions for the maintainer</h2>
+<ol>
+<li>Confirm the representation rule (§2): tag-only enums stay <code>`int`</code>, any payload</li>
+</ol>
+<p>
+   makes the whole enum heap. The alternative — every enum heap — is simpler to
+    explain but makes every existing <code>`match`</code> an allocation-free switch no longer,
+    and changes the ABI for programs that never asked for it.
+</p>
+<ol>
+<li>Positional bindings in patterns (<code>`Shape.Rect(w, h)`</code>) with named fields in the</li>
+</ol>
+<p>
+   declaration, or named bindings in patterns too (<code>`Shape.Rect(width: w)`</code>)?
+</p>
+<ol>
+<li>Is <code>`is`</code> plus narrowing the right naming, or should the downcast be an</li>
+</ol>
+<p>
+   expression (<code>`s as Shape.Circle`</code>) with a <code>`none`</code> result for non-matches?
+</p>
+<ol>
+<li>Do we want payload enums printable by default (as in §4.5), or is a</li>
+</ol>
+<p>
+   <code>`print`</code> that says <code>`Shape.Circle(...)`</code> too much magic for a systems language?
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

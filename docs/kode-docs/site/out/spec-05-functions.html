@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>05-functions | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    05-functions
+</div>
+<article class="article">
+<h1>5. Functions</h1>
+<pre><code>
+fn add(a: int, b: int) -&gt; int {
+    return a + b
+}
+
+fn square(x: int) -&gt; int =&gt; x * x      # one expression
+
+fn log(msg: string) {                  # returns nothing: no `-&gt;`
+    print(&quot;log:&quot;, msg)
+}
+</code></pre>
+<ul>
+<li>Functions are defined at the top level only and may be used before their definition.</li>
+<li>Parameters must have types. <strong>*<em>*The return type must be written when the function returns a value.*</em>*</strong></li>
+</ul>
+<p>
+  This is a deliberate rule: the signature is the contract, which also helps AI agents (ADR 0007).
+</p>
+<ul>
+<li>Every path of a value-returning function must <code>`return`</code> (E0305).</li>
+<li>Recursion and mutual recursion work.</li>
+<li>Arguments can be named: <code>`greet(name: &quot;Asha&quot;)`</code>. Positional arguments come first.</li>
+<li>A function that can fail (<code>`throw`</code>, or a call to one that can) just propagates errors to its caller.</li>
+<li>Built-in functions: <code>`print(...)`</code>, <code>`len(string | list | map)`</code>, <code>`int(x)`</code>, <code>`float(x)`</code>, <code>`string(x)`</code>, <code>`assert(cond)`</code>.</li>
+</ul>
+<p>
+  They cannot be redefined (E0302).
+</p>
+<ul>
+<li><code>`print`</code> takes any number of values, separates them with a space and ends with a new line.</li>
+</ul>
+<h2>Function values and closures</h2>
+<pre><code>
+fn double(n: int) -&gt; int =&gt; n * 2
+
+fn apply(f: fn(int) -&gt; int, n: int) -&gt; int {
+    return f(n)
+}
+
+f = double
+print(f(21))                 # 42
+print(apply(double, 5))      # 10
+
+add = |x: int| x + 10        # a closure
+print(add(5))                # 15
+print(apply(|x: int| x * x, 7))   # 49
+</code></pre>
+<ul>
+<li>A function type is written <code>`fn(int) -&gt; int`</code>; <code>`fn()`</code> takes no arguments.</li>
+<li>A closure <code>`|x: int| x * 2`</code> has an expression body. Its parameters must have</li>
+</ul>
+<p>
+  types (E0241): nothing is inferred across a closure boundary.
+</p>
+<ul>
+<li>A closure captures <strong>*<em>*by value*</em>*</strong> every variable visible where it is written, so</li>
+</ul>
+<p>
+  changing a variable afterwards does not change the closure. Optional numbers
+   and bools cannot be captured yet (E0219).
+</p>
+<ul>
+<li>A function value is called by name: <code>`f(1)`</code> where <code>`f`</code> is a variable. It cannot</li>
+</ul>
+<p>
+  be called on an expression such as <code>`make()(1)`</code>.
+</p>
+<ul>
+<li>Inside a closure, a field of <code>`this`</code> is not visible (E0242); copy it into a</li>
+</ul>
+<p>
+  variable before the closure and capture that.
+</p>
+<ul>
+<li>Named functions and closures have the same type, so either can be passed,</li>
+</ul>
+<p>
+  returned or stored. A function value cannot be printed (E0203).
+</p>
+<ul>
+<li>ADR 0028 records the representation: one heap object holding the code address</li>
+</ul>
+<p>
+  and the captures.
+</p>
+<h2>Generic functions</h2>
+<pre><code>
+fn first&lt;T&gt;(xs: [T]) -&gt; T {
+    return xs[0]
+}
+
+fn pair&lt;T&gt;(a: T, b: T) -&gt; [T] =&gt; [a, b]
+
+fn apply_all&lt;T, U&gt;(xs: [T], f: fn(T) -&gt; U) -&gt; [U] =&gt; xs.map(f)
+
+print(first([10, 20, 30]))                        # 10
+print(first([&quot;a&quot;, &quot;b&quot;]))                          # a
+print(pair(1, 2)[1])                              # 2
+print(apply_all([1, 2], |n: int| &quot;n${n}&quot;)[0])     # n1
+</code></pre>
+<ul>
+<li>A function declares its type parameters after its name: <code>`fn name&lt;T, U&gt;(...)`</code>.</li>
+<li>Type arguments are inferred at each call from the argument types. They cannot</li>
+</ul>
+<p>
+  be written explicitly yet.
+</p>
+<ul>
+<li>Every type parameter must appear in a parameter type, otherwise the call is</li>
+</ul>
+<p>
+  E0250. A parameter that appears twice must receive the same type: <code>`pair(1, &quot;a&quot;)`</code>
+   is E0208.
+</p>
+<ul>
+<li>The body is checked and compiled once per concrete combination of types</li>
+</ul>
+<p>
+  (monomorphization, ADR 0030), so a generic function is as fast as a
+   hand-written one. Calls with identical types share one compiled function.
+</p>
+<ul>
+<li>A generic function is not a value: <code>`f = first`</code> is E0251. Wrap a concrete call</li>
+</ul>
+<p>
+  in a closure instead.
+</p>
+<ul>
+<li>A method of a non-generic class may declare its own type parameters:</li>
+</ul>
+<p>
+  <code>`fn id&lt;T&gt;(x: T) -&gt; T =&gt; x`</code>. A method of a generic class cannot declare its own
+   yet (E0252). Generic classes work (ADR 0040). Constraints and explicit call
+   type arguments are not implemented.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0028-function-values-and-closures | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0028-function-values-and-closures
+</div>
+<article class="article">
+<h1>ADR 0028: Function values and closures</h1>
+<p>
+Status: accepted. 2026-11-05.
+</p>
+<h2>Context</h2>
+<p>
+Until now a function name was a value only where the compiler expected one:
+ <code>`spawn work(1)`</code>, <code>`serve(port, handler)`</code>, a route table, an HTTP handler. Every
+ other place needed a dedicated built-in. <code>`map`</code> and <code>`filter`</code> were blocked on this
+ and listed as &quot;not yet&quot; in the collections chapter: a list could be walked with
+ <code>`for`</code>, but the loop had to be written out every time.
+</p>
+<p>
+ADR 0018 recorded &quot;there are no function values or closures&quot; as a simplifying
+ assumption for the web layer. That assumption is what this ADR removes.
+</p>
+<h2>Decision</h2>
+<h3>One function type</h3>
+<p>
+<code>`fn(int) -&gt; int`</code> is a type like <code>`[int]`</code>. <code>`fn()`</code> takes no arguments. A named
+ function and a closure have the same type, so either can be passed, returned,
+ assigned and stored:
+</p>
+<pre><code>
+fn double(n: int) -&gt; int =&gt; n * 2
+fn apply(f: fn(int) -&gt; int, n: int) -&gt; int =&gt; f(n)
+
+f = double
+print(apply(double, 5))          # 10
+print(apply(|x: int| x * x, 7))  # 49
+</code></pre>
+<p>
+A closure is written <code>`|x: int| x * 2`</code> and has an expression body. Its parameters
+ <strong>*<em>*must*</em>*</strong> be annotated (E0241): Kode never infers a type across a closure
+ boundary, and an untyped parameter would make the error appear at the call site
+ instead of the definition.
+</p>
+<h3>Representation: an ordinary heap object</h3>
+<p>
+A closure is allocated by the existing <code>`kode_obj_new`</code>:
+</p>
+<pre><code>
+[rc][kind][refmask][code address][capture 0][capture 1]...
+  0    8      16          24           32
+</code></pre>
+<ul>
+<li>Field 0 is the address of the closure body.</li>
+<li>The captures follow it as normal object fields, and the object's <code>`refmask`</code></li>
+</ul>
+<p>
+  makes <code>`drop_obj`</code> release captured references exactly as it releases class
+   fields. No new object kind, no new runtime function, no new drop logic.
+</p>
+<ul>
+<li>The closure is reference counted like any other heap value, so the MIR</li>
+</ul>
+<p>
+  ownership rules apply to it unchanged.
+</p>
+<h3>One calling convention</h3>
+<p>
+A closure body is a compiled function whose **first parameter is the closure
+ object itself**. Captures are read from it (<code>`load closure + 32`</code>) instead of from
+ a separate environment pointer. The declared parameters follow.
+</p>
+<p>
+A named function used as a value gets a generated wrapper with the same shape:
+ it ignores parameter 0 and calls the real function. Wrappers are created once per
+ function.
+</p>
+<p>
+<code>`CallIndirect`</code> loads the code address from offset 24 and calls it with the object
+ plus the arguments. Parameter types come from MIR, so <code>`bool`</code> stays one byte,
+ <code>`float`</code> stays <code>`f64`</code> and references stay pointers: there is no boxing and no
+ generic ABI.
+</p>
+<h3>Capture is by value, and v1 captures everything</h3>
+<p>
+A closure captures <strong>*<em>*every variable visible where it is written*</em>*</strong>, except
+ optional numbers and bools (E0219). There is no free-variable analysis.
+</p>
+<p>
+This is deliberately blunt. It cannot miss a name that a later refactor
+ introduces inside the body, the closure's lifetime rules stay identical to a
+ class instance's, and the compiler needs no new analysis pass. The cost is that
+ an unused variable is retained for as long as the closure lives; that is visible
+ in a memory profile but never in behaviour.
+</p>
+<p>
+Nested closures need no special case: the outer closure's captures are ordinary
+ locals in its body, so the inner closure captures them from there.
+</p>
+<p>
+Rejected alternatives:
+</p>
+<ul>
+<li><strong>*<em>*Capture by reference (cells).*</em>*</strong> It would change what assignment does inside a</li>
+</ul>
+<p>
+  closure, need a new heap cell and a retain for every captured variable, and
+   make <code>`x = 1`</code> inside a closure visible outside it. Capture by value is the rule
+   in the spec and matches the rest of the memory model.
+</p>
+<ul>
+<li><strong>*<em>*A separate environment object and an extra ABI parameter.*</em>*</strong> It needs a second</li>
+</ul>
+<p>
+  allocation per closure and a second object kind to free; reusing the object's
+   own field area costs nothing.
+</p>
+<ul>
+<li><strong>*<em>*Runtime <code>`map`</code>/<code>`filter`</code>.*</em>*</strong> A Rust runtime function cannot call back into</li>
+</ul>
+<p>
+  generated code without a callback ABI. The loop is compiled inline instead.
+</p>
+<ul>
+<li><strong>*<em>*Inferring closure parameter types from the expected type.*</em>*</strong> It works for</li>
+</ul>
+<p>
+  <code>`xs.map(`</code> but not for <code>`f = |x| x + 1`</code>, and would need bidirectional checking
+   threaded through every expression position.
+</p>
+<h3>Two restrictions, both temporary</h3>
+<ul>
+<li>A closure cannot read a field of <code>`this`</code> (E0242): the calling convention has no</li>
+</ul>
+<p>
+  <code>`this`</code>. Copy the field into a variable first. Methods of <code>`this`</code> are likewise
+   not reachable.
+</p>
+<ul>
+<li>A function value is called by name (<code>`f(1)`</code> where <code>`f`</code> is a variable), not on an</li>
+</ul>
+<p>
+  arbitrary expression: <code>`(make())(1)`</code> does not parse yet.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li><code>`map`</code> and <code>`filter`</code> are available on lists (<code>`[int]`</code>, <code>`[float]`</code>, <code>`[string]`</code>,</li>
+</ul>
+<p>
+  <code>`[bool]`</code> and reference types) and are lowered to one loop with one result
+   allocation. <code>`filter`</code> retains the items it keeps.
+</p>
+<ul>
+<li><code>`E0241`</code> (closure parameter needs a type) and <code>`E0242`</code> (bad function value or</li>
+</ul>
+<p>
+  <code>`map`</code>/<code>`filter`</code> callback) join the error table.
+</p>
+<ul>
+<li>New MIR: <code>`Inst::CallIndirect`</code>, <code>`Operand::ClosureFn`</code>/<code>`FnVal`</code>,</li>
+</ul>
+<p>
+  <code>`MirProgram::closures`</code>/<code>`fnvals`</code>. <code>`kode mir`</code> shows <code>`call _1 with (...)`</code>.
+</p>
+<ul>
+<li>The LSP walker visits closure bodies, so hover and go-to-definition work inside</li>
+</ul>
+<p>
+  them.
+</p>
+<ul>
+<li>This ADR supersedes the &quot;no function values&quot; assumptions noted in ADRs 0018</li>
+</ul>
+<p>
+  and 0020; their calling conventions for <code>`serve`</code> and routes are unchanged.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

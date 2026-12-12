@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>08-collections | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    08-collections
+</div>
+<article class="article">
+<h1>8. Lists and maps</h1>
+<pre><code>
+xs = [3, 1, 2]                 # [int]
+xs.add(10)                     # append
+print(xs[0], xs.len(), len(xs))
+xs[1] = 99                     # change an item
+
+names: [string] = []           # an empty list needs a declared type
+
+ages = {&quot;asha&quot;: 30, &quot;ravi&quot;: 25}    # {string: int}, keys are always strings
+ages[&quot;maya&quot;] = 28
+ages[&quot;asha&quot;] += 1
+print(&quot;ravi&quot; in ages, ages.has(&quot;zed&quot;), ages.len())
+for k, v in ages { print(k, v) }   # insertion order
+for k in ages { print(k) }
+ks = ages.keys()                   # a new [string]
+
+for x in xs { print(x) }           # items
+for i, x in xs { print(i, x) }     # index and item
+</code></pre>
+<ul>
+<li>Item types are <code>`int`</code>, <code>`float`</code>, <code>`bool`</code>, <code>`string`</code>, classes, and other lists and maps.</li>
+</ul>
+<p>
+  All items must have the same type (E0213).
+</p>
+<ul>
+<li>Index out of range, and a missing map key, stop the program with an error that names the line.</li>
+<li>Lists and maps are reference counted like strings; <code>`b = a`</code> shares the same list.</li>
+<li><code>`xs.map(f)`</code> returns a new list holding the results; <code>`xs.filter(f)`</code> keeps the</li>
+</ul>
+<p>
+  items where <code>`f`</code> returns true. The function takes one item:
+</p>
+<pre><code>
+xs = [1, 2, 3, 4]
+doubled = xs.map(|x: int| x * 2)        # [2, 4, 6, 8]
+evens = xs.filter(|x: int| x % 2 == 0)  # [2, 4]
+</code></pre>
+<ul>
+<li>The function must take one item of the list's type and return a value (E0242);</li>
+</ul>
+<p>
+  the function given to <code>`filter`</code> must return a <code>`bool`</code>.
+</p>
+<ul>
+<li>Not yet: integer map keys.</li>
+</ul>
+<h2>Printing a collection</h2>
+<pre><code>
+print([1, 2, 3])                 # [1, 2, 3]
+print([&quot;a&quot;, &quot;b&quot;])               # [&quot;a&quot;, &quot;b&quot;]
+print({&quot;name&quot;: &quot;Asha&quot;, &quot;age&quot;: 3})   # {&quot;name&quot;: &quot;Asha&quot;, &quot;age&quot;: 3}
+print(&quot;xs: ${xs}&quot;)              # xs: [1, 2, 3]
+print([[1], [2, 3]])            # [[1], [2, 3]]
+</code></pre>
+<ul>
+<li>A list or map prints when its items print. Strings inside a collection are</li>
+</ul>
+<p>
+  quoted and escaped, so <code>`[&quot;a, b&quot;]`</code> and <code>`[&quot;a&quot;, &quot;b&quot;]`</code> stay distinct.
+</p>
+<ul>
+<li>Maps print in insertion order; keys are strings, so they are quoted.</li>
+<li>Classes, enums, interfaces, functions, tasks and channels inside a collection are</li>
+</ul>
+<p>
+  E0203: loop over it and print the parts. See ADR 0031.
+</p>
+<h2>Slices</h2>
+<pre><code>
+xs = [10, 20, 30, 40, 50]
+print(xs[1..3].len())       # 2: items 1 and 2
+print(xs[..2].len())        # 2: from the start
+print(xs[3..].len())        # 2: to the end
+print(xs[0..=2].len())      # 3: includes index 2
+print(xs[10..20].len())     # 0: bounds are clamped
+
+part = xs[1..3]
+part.add(99)
+print(xs.len())             # 5: a slice is a copy, not a view
+</code></pre>
+<ul>
+<li><code>`xs[a..b]`</code> is a <strong>*<em>*new list*</em>*</strong> holding the items in <code>`[a, b)`</code>. <code>`xs[a..=b]`</code> includes</li>
+</ul>
+<p>
+  <code>`b`</code>. Either bound may be left out.
+</p>
+<ul>
+<li>Bounds are clamped to <code>`[0, len]`</code>: a bound past the end stops at the end, a</li>
+</ul>
+<p>
+  negative bound counts from the start (it becomes 0), and <code>`a &gt;= b`</code> is empty.
+   Indexing is still strict, because an index mistake is usually a bug.
+</p>
+<ul>
+<li>Only a list can be sliced (E0211), and the bounds must be ints (E0212).</li>
+<li>Items are retained when copied, so a slice of strings owns its references. A</li>
+</ul>
+<p>
+  slice of <code>`[bool]`</code> stays packed, one byte per item.
+</p>
+<ul>
+<li>ADR 0027 records the decision and the rejected view and negative-index designs.</li>
+</ul>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

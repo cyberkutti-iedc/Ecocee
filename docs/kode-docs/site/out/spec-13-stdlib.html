@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>13-stdlib | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    13-stdlib
+</div>
+<article class="article">
+<h1>13. Standard library (v0.3)</h1>
+<p>
+All of these are runtime functions listed in one table (<code>`crates/kode-sema/src/std_fns.rs`</code>).
+ Adding one means one table row and one <code>`extern &quot;C&quot;`</code> function in <code>`crates/kode-rt/src/std_fns.rs`</code>.
+</p>
+<p>
+| Console | |
+ |---|---|
+ | <code>`print(...)`</code> | write values to stdout, separated by spaces, then a newline |
+ | <code>`stderr(...)`</code> | the same, on stderr: for diagnostics (ADR 0045) |
+</p>
+<p>
+<code>`print`</code> and <code>`stderr`</code> take the same arguments and apply the same rules; only the
+ stream differs. Values that cannot be printed are <code>`E0203`</code>.
+</p>
+<p>
+| Building text | |
+ |---|---|
+ | <code>`StringBuilder()`</code> | a growable text buffer (ADR 0044); not printable |
+ | <code>`sb.push(s)`</code> | append a string (E0208 if <code>`s`</code> is not a string) |
+ | <code>`sb.build()`</code> | the text so far as a new <code>`string`</code>; the builder stays usable |
+</p>
+<p>
+Building text with <code>`+`</code> copies everything written so far on every append. When a
+ loop appends many pieces, push them into a builder and call <code>`build()`</code> once.
+</p>
+<p>
+| Byte buffers | |
+ |---|---|
+ | <code>`bytes(n)`</code> | a buffer of <code>`n`</code> zero bytes (ADR 0043); not printable |
+ | <code>`b.size()`</code> | number of bytes |
+ | <code>`b.get(i)`</code> | byte at <code>`i`</code> as an int, 0..=255; bounds-checked |
+ | <code>`b.set(i, v)`</code> | store one byte; the index is checked and <code>`v`</code> must be 0..=255 |
+</p>
+<p>
+| Strings | |
+ |---|---|
+ | <code>`s.size()`</code> | bytes (<code>`len(s)`</code> counts characters) |
+ | <code>`s.byte_at(i)`</code> | byte at position <code>`i`</code> |
+ | <code>`s.slice(a, b)`</code> | bytes <code>`a`</code> to <code>`b`</code> (error if not on a character boundary) |
+ | <code>`s.contains(t)`</code> <code>`s.starts_with(t)`</code> <code>`s.ends_with(t)`</code> | bool |
+ | <code>`s.find(t)`</code> | position or -1 |
+ | <code>`s.upper()`</code> <code>`s.lower()`</code> <code>`s.trim()`</code> | new string |
+ | <code>`s.replace(a, b)`</code> <code>`s.repeat(n)`</code> | new string |
+ | <code>`s.split(sep)`</code> | <code>`[string]`</code> |
+ | <code>`s.lines()`</code> | <code>`[string]`</code>, split on <code>`\n`</code> with any trailing <code>`\r`</code> removed |
+ | <code>`s.char_at(i)`</code> | one character (not byte); raises an error when out of range |
+ | <code>`s.is_empty()`</code> | bool |
+ | <code>`s.count(sub)`</code> | non-overlapping occurrences |
+ | <code>`s.to_int()`</code> <code>`s.to_float()`</code> | raise an error if the text is not a number |
+ | <code>`chr(n)`</code> | the character with that code; raises an error unless <code>`0 &lt;= n &lt;= 1114111`</code> and <code>`n`</code> is not a surrogate |
+</p>
+<p>
+| Lists and maps | |
+ |---|---|
+ | <code>`xs.sort()`</code> | for <code>`[int]`</code>, <code>`[float]`</code>, <code>`[string]`</code> |
+ | <code>`xs.pop()`</code> <code>`xs.clear()`</code> <code>`xs.reverse()`</code> | not for <code>`[bool]`</code> |
+ | <code>`xs.contains(v)`</code> <code>`xs.index_of(v)`</code> | for <code>`[int]`</code>, <code>`[float]`</code>, <code>`[string]`</code>; <code>`index_of`</code> is -1 when missing |
+ | <code>`xs.insert(i, v)`</code> <code>`xs.remove_at(i)`</code> | raise an error when the index is out of range |
+ | <code>`xs.first()`</code> <code>`xs.last()`</code> | the item, or a catchable error on an empty list |
+ | <code>`words.join(sep)`</code> | for <code>`[string]`</code> |
+ | <code>`m.remove(key)`</code> | |
+ | <code>`m.values()`</code> | <code>`[T]`</code> in insertion order |
+</p>
+<p>
+| Files, program, time | |
+ |---|---|
+ | <code>`read_file(path)`</code> <code>`write_file(path, text)`</code> | raise an error on failure |
+ | <code>`read_dir(path)`</code> | <code>`[string]`</code>: every entry of the directory as a full path, sorted; raises an error when the directory cannot be read |
+ | <code>`is_file(path)`</code> <code>`is_dir(path)`</code> | <code>`bool`</code>; a path that does not exist, and a symbolic link, are neither |
+ | <code>`args()`</code> | program arguments: <code>`kode run app.kode -- a b`</code> gives <code>`[&quot;a&quot;, &quot;b&quot;]`</code> |
+ | <code>`env(name)`</code> | <code>`string?`</code> |
+ | <code>`exit(code)`</code> | |
+ | <code>`sleep(ms)`</code> <code>`now_ms()`</code> | |
+ | <code>`exec(program, args, cwd)`</code> | runs a program without a shell and returns <code>`ProcessResult { code, stdout, stderr }`</code>; an empty <code>`cwd`</code> inherits the current directory. A program that cannot start raises an error; a non-zero exit is a <code>`code`</code>, not an error. |
+</p>
+<p>
+Directory traversal is one level at a time: <code>`read_dir`</code> lists the entries of one
+ directory, and a program calls it again for each directory it wants to enter, so it
+ decides where to stop. <code>`is_file`</code> and <code>`is_dir`</code> read the path without following a
+ symbolic link, so a scan cannot loop on a link that points at its own parent.
+</p>
+<pre><code>
+fn walk(dir: string) {
+    for path in read_dir(dir) {
+        if is_dir(path) {
+            walk(path)
+        } else if is_file(path) {
+            print(path)
+        }
+    }
+}
+</code></pre>
+<p>
+See <code>`examples/apps/scan.kode`</code> for a scanner that skips generated directories and
+ binary files before it descends.
+</p>
+<h2>Modules</h2>
+<p>
+The library is also reachable with Python-style names:
+</p>
+<pre><code>
+data = json.parse(text)
+print(json.stringify(data))
+
+print(math.sqrt(2.0), math.pi, math.floor(2.9))
+now = time.now_ms()
+text = fs.read(&quot;notes.txt&quot;)
+for entry in fs.read_dir(&quot;src&quot;) { print(entry) }
+res = http.get(&quot;http://localhost:8080/hello&quot;)
+</code></pre>
+<p>
+| Module | Functions |
+ |---|---|
+ | <code>`json`</code> | <code>`parse`</code>, <code>`stringify`</code>, <code>`object`</code>, <code>`null`</code>, <code>`bool`</code>, <code>`int`</code>, <code>`float`</code>, <code>`string`</code>, <code>`list`</code>, <code>`map`</code> |
+ | <code>`http`</code> | <code>`get`</code>, <code>`post`</code>, <code>`request`</code> |
+ | <code>`fs`</code> | <code>`read`</code>, <code>`write`</code> |
+ | <code>`time`</code> | <code>`now_ms`</code>, <code>`sleep`</code> |
+ | <code>`math`</code> | <code>`sqrt`</code>, <code>`abs`</code>, <code>`floor`</code>, <code>`ceil`</code>, <code>`round`</code>, <code>`pow`</code>, <code>`min`</code>, <code>`max`</code>, <code>`sin`</code>, <code>`cos`</code>, <code>`tan`</code>, <code>`log`</code>, <code>`exp`</code>; constants <code>`pi`</code> and <code>`e`</code> |
+</p>
+<p>
+<code>`math.min`</code> and <code>`math.max`</code> take two floats. <code>`floor`</code>, <code>`ceil`</code> and <code>`round`</code> return floats, like
+ Python. A variable with the same name shadows a module.
+</p>
+<h2>Kode-source modules</h2>
+<p>
+Some of the library is ordinary Kode source under <code>`std/`</code> (ADR 0056). Import it
+ with the normal path form; there is no new syntax:
+</p>
+<pre><code>
+import &quot;std/math&quot;
+print(clamp(5.0, 0.0, 3.0))       // 3.0
+
+import &quot;std/strings&quot; as text
+print(text.pad_left(&quot;7&quot;, 3, &quot;0&quot;)) // 007
+</code></pre>
+<p>
+A <code>`std/`</code> import resolves from the compiler's embedded copy before the disk, so a
+ program does not need the repository. A relative <code>`./std/...`</code> still means a folder
+ next to the importing file, and a package cannot shadow the embedded module.
+</p>
+<p>
+| Module | Kode-source functions | Native functions it uses |
+ |---|---|---|
+ | <code>`std/math`</code> | <code>`clamp`</code>, <code>`clamp_int`</code>, <code>`lerp`</code>, <code>`sign`</code>, <code>`is_even`</code>, <code>`is_odd`</code>, <code>`gcd`</code>, <code>`lcm`</code>, <code>`average`</code> | none directly |
+ | <code>`std/strings`</code> | <code>`pad_left`</code>, <code>`pad_right`</code>, <code>`capitalize`</code>, <code>`is_blank`</code>, <code>`truncate`</code>, <code>`join`</code>, <code>`split_lines`</code> | string methods (<code>`size`</code>, <code>`slice`</code>, <code>`repeat`</code>, <code>`lines`</code>, ...) |
+ | <code>`std/collections`</code> | <code>`sum`</code>, <code>`min_of`</code>, <code>`max_of`</code>, <code>`reversed`</code>, <code>`unique`</code>, <code>`count_of`</code>, <code>`flatten`</code> | list methods (<code>`len`</code>, <code>`add`</code>, <code>`contains`</code>) |
+</p>
+<p>
+These are the modules that compose behavior. The remaining approved modules are
+ deliberately not created yet:
+</p>
+<ul>
+<li><code>`std/json`</code>, <code>`std/filesystem`</code>, <code>`std/process`</code>, <code>`std/time`</code> would be one-line</li>
+</ul>
+<p>
+  wrappers over a single runtime call (<code>`json.parse`</code>, <code>`fs.read`</code>, <code>`exec`</code>,
+   <code>`now_ms`</code>). A wrapper adds a name without adding behavior, so the runtime
+   functions stay the API until a module has real composition to offer.
+</p>
+<ul>
+<li>Networking, TLS and PostgreSQL stay native: they own memory and OS resources,</li>
+</ul>
+<p>
+  which rule 4 of <code>`docs/architecture/stdlib-boundaries.md`</code> keeps out of Kode
+   source. PostgreSQL also belongs to the separate <code>`kode-pg`</code> package.
+</p>
+<p>
+Limitations of the current language show up in the modules: free functions cannot
+ be generic yet, so <code>`std/collections`</code> takes <code>`[int]`</code>; and <code>`s.slice`</code> is byte-based,
+ so <code>`std/strings`</code> pads and truncates bytes and documents ASCII-only helpers. The
+ module files state this at the top.
+</p>
+<h2>Release files and installers</h2>
+<p>
+A release is published from a tag and produces a binary per platform plus notes
+ (see <code>`docs/operations/releasing.md`</code>). The release workflow produces a tarball plus a native
+ installer for each platform: a <code>`.deb`</code> on Linux, a <code>`.dmg`</code> disk image on macOS, and
+ a <code>`.zip`</code> plus a standalone <code>`.exe`</code> on Windows. Downloads are checksummed.
+</p>
+<h2>Web server</h2>
+<pre><code>
+fn handle(method: string, path: string, body: string) -&gt; string {
+    if path == &quot;/hello&quot; { return &quot;Hello from Kode&quot; }
+    throw Error(message: &quot;not found&quot;, code: 404)
+}
+
+serve(8080, handle)
+</code></pre>
+<p>
+<code>`serve(port, handler)`</code> runs an HTTP/1.1 server with keep-alive on a pool of threads. The handler
+ receives the method, the path (with the query) and the body, and returns the response text
+ (JSON is detected when it starts with <code>`{`</code> or <code>`[`</code>). An error with a <code>`code`</code> from 400 to 599 becomes
+ that status; any other error is a 500. Try it: <code>`kode run tests/integration/http/server.kode -- 8080`</code>
+ and <code>`curl localhost:8080/hello`</code>.
+</p>
+<p>
+For an API, <code>`Router()`</code> with <code>`Request`</code> and <code>`Response`</code> reads like Express or FastAPI:
+</p>
+<pre><code>
+fn get_user(req: Request) -&gt; Response {
+    user = json_obj()
+    user[&quot;id&quot;] = json_int(req.params[&quot;id&quot;].to_int())
+    user[&quot;name&quot;] = json_string(&quot;Asha&quot;)
+    return Response.json(json_map(user))
+}
+
+fn create_user(req: Request) -&gt; Response {
+    doc = req.json()
+    return Response(status: 201, body: doc.encode(), content_type: &quot;application/json&quot;)
+}
+
+routes = Router()
+routes.get(&quot;/users/:id&quot;, get_user)
+routes.post(&quot;/users&quot;, create_user)
+serve(8080, routes)
+</code></pre>
+<p>
+<code>`routes.get`</code>, <code>`post`</code>, <code>`put`</code>, <code>`patch`</code> and <code>`delete`</code> take a path and the name of a function
+ <code>`fn name(req: Request) -&gt; Response`</code>. A pattern matches one segment with <code>`:name`</code> and the rest
+ with <code>`*name`</code>; captured values are in <code>`req.params`</code>. <code>`Request`</code> has <code>`method`</code>, <code>`path`</code>, <code>`params`</code>,
+ <code>`query`</code>, <code>`headers`</code> (names lowercased) and <code>`body`</code>, plus <code>`req.json()`</code>, which parses the body and
+ raises a catchable error when it is not JSON.
+</p>
+<h3>TLS</h3>
+<pre><code>
+serve_tls(8443, &quot;server.der&quot;, &quot;server-key.der&quot;, routes)
+</code></pre>
+<p>
+<code>`serve_tls(port, certificate, private_key, handler)`</code> is <code>`serve`</code> over HTTPS; the last argument is
+ a handler function or a <code>`Router`</code>, exactly as above. Both files are <strong>*<em>*DER, not PEM*</em>*</strong>:
+</p>
+<pre><code>
+openssl x509 -in server.crt -outform der -out server.der
+openssl pkcs8 -topk8 -nocrypt -in server.key -outform der -out server-key.der
+</code></pre>
+<p>
+The server uses rustls, like the client. A TLS server runs one thread per connection (the
+ handshake runs there, with a 5-second timeout) instead of the epoll loop that plaintext <code>`serve`</code>
+ uses, so memory grows with open connections. Certificates are read once at startup, so rotating
+ one means restarting the server. See ADR 0034.
+</p>
+<p>
+<code>`Response`</code> has <code>`status`</code>, <code>`body`</code> and <code>`content_type`</code>. Build one with <code>`Response.json(value)`</code>,
+ <code>`Response.text(text)`</code>, <code>`response(status, body, content_type)`</code> or
+ <code>`Response(status: ..., body: ..., content_type: ...)`</code>; an empty content type is inferred from
+ the body. Unknown paths answer 404, and a known path with the wrong method answers 405. An
+ uncaught error answers with its <code>`code`</code> (400 to 599) or 500, as with the plain handler.
+ <code>`json_obj()`</code> returns an empty <code>`{string: Json}`</code> to fill key by key. Query and captured path
+ values are not percent-decoded yet.
+</p>
+<p>
+Try it: <code>`kode run examples/web/api.kode -- 8080`</code>, then <code>`curl localhost:8080/users/7`</code>.
+</p>
+<h2>JSON</h2>
+<pre><code>
+doc = json_parse(&quot;{\&quot;name\&quot;:\&quot;Asha\&quot;,\&quot;tags\&quot;:[\&quot;ai\&quot;]}&quot;)
+print(doc[&quot;name&quot;].as_string())
+print(doc[&quot;tags&quot;][0].as_string())
+print(doc[&quot;tags&quot;].len())
+print(doc.encode())
+
+out = json_map({
+    &quot;id&quot;: json_int(1),
+    &quot;tags&quot;: json_list([json_string(&quot;a&quot;), json_string(&quot;b&quot;)]),
+    &quot;ok&quot;: json_bool(true),
+    &quot;none&quot;: json_null()
+})
+</code></pre>
+<p>
+<code>`json_parse(text)`</code> returns a <code>`Json`</code> value and raises an error for invalid JSON. A <code>`Json`</code> value is
+ immutable and has a <code>`kind: JsonKind`</code> field (<code>`Null`</code>, <code>`Bool`</code>, <code>`Int`</code>, <code>`Float`</code>, <code>`Str`</code>, <code>`List`</code>, <code>`Map`</code>)
+ plus these methods: <code>`is_null()`</code>, <code>`as_bool()`</code>, <code>`as_int()`</code>, <code>`as_float()`</code>, <code>`as_string()`</code>, <code>`as_list()`</code>,
+ <code>`as_map()`</code>, <code>`len()`</code>, <code>`has(key)`</code> and <code>`encode()`</code>. An accessor raises an error when the value has a
+ different kind. <code>`j[&quot;key&quot;]`</code> and <code>`j[i]`</code> read a child and raise an error when it is missing.
+</p>
+<p>
+Build values with <code>`json_null()`</code>, <code>`json_bool(b)`</code>, <code>`json_int(i)`</code>, <code>`json_float(f)`</code>, <code>`json_string(s)`</code>,
+ <code>`json_list([Json])`</code> and <code>`json_map({string: Json})`</code>. Maps keep insertion order, so <code>`encode()`</code> output
+ is predictable. Integers must fit in <code>`int`</code>; floats must be finite. Nesting is limited to 256 levels.
+</p>
+<h2>HTTP client</h2>
+<pre><code>
+r = http_get(&quot;http://localhost:8080/hello&quot;)
+print(r.status, r.headers[&quot;content-type&quot;], r.body)
+
+r = http_post(&quot;http://localhost:8080/users&quot;, &quot;{\&quot;name\&quot;:\&quot;Asha\&quot;}&quot;, &quot;application/json&quot;)
+r = http_request(&quot;DELETE&quot;, &quot;http://localhost:8080/users/1&quot;, {}, &quot;&quot;)
+</code></pre>
+<p>
+<code>`HttpResponse`</code> has <code>`status: int`</code>, <code>`body: string`</code> and <code>`headers: {string: string}`</code> (names lowercased).
+ Responses with <code>`Content-Length`</code> or chunked transfer encoding are supported. The client sends
+ <code>`Connection: close`</code>, waits up to 30 seconds, limits a body to 64 MiB, and does not follow redirects.
+ <code>`https://`</code> is supported: the certificate is verified against the webpki root store and the host
+ name, and a failed handshake raises an error naming the host.
+</p>
+<p>
+Not yet: redirects, custom CAs and client certificates.
+</p>
+<h2>PostgreSQL</h2>
+<blockquote>Status: the <code>`pg`</code> module is currently a built-in runtime feature (legacy,</blockquote>
+<p>
+coupled to the compiler). It is documented as the initial contract of the
+ future <code>`kode-pg`</code> package; see <code>`docs/database.md`</code> for the migration plan and
+ proposed API. No compiler or runtime changes are made by that plan.
+</p>
+<pre><code>
+url = &quot;postgres://bench:bench@127.0.0.1:5432/app?sslmode=disable&quot;
+db = pg.connect(url)
+
+pg.exec(db, &quot;create table t (id int primary key, name text)&quot;)
+ins = pg.query(db, &quot;insert into t values ($1, $2)&quot;, [json.int(1), json.string(&quot;asha&quot;)])
+print(ins[&quot;command&quot;].as_string(), ins[&quot;affected&quot;].as_int())
+
+rows = pg.query(db, &quot;select id, name from t where id &gt; $1&quot;, [json.int(0)])
+for row in rows[&quot;rows&quot;].as_list() {
+    print(row[&quot;id&quot;].as_int(), row[&quot;name&quot;].as_string())
+}
+pg.close(db)
+</code></pre>
+<h3>Basic usage</h3>
+<p>
+<code>`pg.connect`</code> returns an <code>`int`</code> handle; <code>`pg.exec`</code> runs a simple query (one or more statements, the
+ last result is returned); <code>`pg.query`</code> uses the extended protocol with <code>`$1`</code> parameters. A parameter
+ is <code>`json.null()`</code>, a bool, an int, a float or a string, sent in PostgreSQL's text format. A result is
+ a JSON object with <code>`command`</code> (<code>`&quot;SELECT&quot;`</code>, <code>`&quot;INSERT 0 1&quot;`</code>, ...), <code>`columns`</code> (<code>`[string]`</code>), <code>`rows`</code>
+ (one object per row, keyed by column name) and <code>`affected`</code> (the row count from the command tag).
+</p>
+<p>
+Column values keep their type where JSON has one: <code>`bool`</code>, <code>`int2`</code>/<code>`int4`</code>/<code>`int8`</code>/<code>`oid`</code> and
+ <code>`float4`</code>/<code>`float8`</code> arrive as <code>`bool`</code>, <code>`int`</code> and <code>`float`</code>; NULL is <code>`json.null()`</code>; every other type
+ (<code>`numeric`</code>, <code>`uuid`</code>, <code>`timestamp`</code>, <code>`bytea`</code>, arrays) arrives as the text PostgreSQL sent, so nothing
+ loses precision. Duplicate column names keep the last value. A server error raises an <code>`Error`</code>
+ whose message starts with the SQLSTATE, for example <code>`42P01: relation &quot;t&quot; does not exist`</code>, and the
+ connection stays usable. <code>`pg.close`</code> closes a handle; calling it twice does nothing.
+</p>
+<h3>Connection pooling</h3>
+<pre><code>
+// Create a pool with min 2, max 10 connections, 30s idle timeout
+pool = pg.pool(url, 2, 10, 30000)
+
+// Use pool_query - automatically gets a connection, runs query, returns connection
+rows = pg.pool_query(pool, &quot;select * from t where id = $1&quot;, [json.int(1)])
+
+// Or use pool_exec for statements without parameters
+pg.pool_exec(pool, &quot;insert into t values (1, 'hello')&quot;)
+
+// For explicit control, borrow a connection manually
+conn = pg.pool_connect(pool)
+pg.exec(conn, &quot;complex multi-statement operation&quot;)
+pg.pool_release(conn)
+
+// Close the pool when done (closes all connections)
+pg.pool_close(pool)
+</code></pre>
+<p>
+<code>`pg.pool(url, min_connections, max_connections, idle_timeout_ms)`</code> creates a connection pool.
+ <code>`pg.pool_connect(pool)`</code> borrows a connection from the pool; <code>`pg.pool_release(conn)`</code> returns it.
+ <code>`pg.pool_query(pool, sql, params)`</code> and <code>`pg.pool_exec(pool, sql)`</code> are convenience functions that
+ handle connect/release automatically. <code>`pg.pool_close(pool)`</code> closes all connections in the pool.
+</p>
+<h3>Configuration</h3>
+<p>
+The connection string is <code>`postgres://user:password@host:port/database?sslmode=disable`</code>.
+ Environment variables <code>`PGHOST`</code>, <code>`PGPORT`</code>, <code>`PGUSER`</code>, <code>`PGPASSWORD`</code>, <code>`PGDATABASE`</code> can be used
+ with <code>`env()`</code> for configuration.
+</p>
+<h3>Supported types</h3>
+<p>
+| PostgreSQL type | Kode JSON type |
+ |---|---|
+ | bool | bool |
+ | int2, int4, int8, oid | int |
+ | float4, float8 | float |
+ | text, varchar, and all other types | string (as text) |
+ | NULL | json.null() |
+</p>
+<h3>Limitations</h3>
+<p>
+TLS is <strong>*<em>*opportunistic*</em>*</strong>: <code>`sslmode=prefer`</code> (the default) sends an SSLRequest and upgrades when the
+ server offers TLS, verified against the webpki roots and the host name; <code>`?sslmode=disable`</code> skips
+ it. <code>`sslmode=require`</code> and the <code>`verify-*`</code> modes are rejected for now (the default already upgrades
+ when it can, and cannot be forced). Cleartext and <code>`scram-sha-256`</code> authentication work; <code>`md5`</code> is
+ rejected. Not yet: <code>`COPY`</code>, binary format, notifications, cancellation, arrays or composite types
+ as parameters. Connection pooling is supported via <code>`pg.pool`</code>.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

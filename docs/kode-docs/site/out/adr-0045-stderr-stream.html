@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0045-stderr-stream | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0045-stderr-stream
+</div>
+<article class="article">
+<h1>45. A <code>`stderr`</code> stream</h1>
+<ul>
+<li>Status: accepted, and implemented</li>
+<li>Date: 2026-11-18</li>
+<li>Work packet: WP-10</li>
+</ul>
+<h2>Context</h2>
+<p>
+A compiler writes two kinds of output and they go to different places: the
+ program's answer on stdout, and diagnostics on stderr. Kode had only <code>`print`</code>,
+ which writes to stdout, so the port reported parse errors by opening a device
+ file:
+</p>
+<pre><code>
+write_file(&quot;/dev/stderr&quot;, report)
+</code></pre>
+<p>
+That works on Unix and nowhere else, it reopens the stream for every report, and
+ it writes bytes while the runtime holds stdout in a locked handle — so the two
+ streams have no ordering discipline at all. <code>`docs/architecture/self-hosting.md`</code> listed &quot;no
+ stderr stream&quot; as the last language gap S5 needed; the WP-10 probe was:
+</p>
+<pre><code>
+stderr(&quot;kode: a diagnostic&quot;)     # E0206: unknown function `stderr`
+print(&quot;stdout still works&quot;)
+</code></pre>
+<h2>Decision</h2>
+<p>
+<code>`stderr(...)`</code> is a builtin with <strong>*<em>*the same argument rules as <code>`print`</code>*</em>*</strong>:
+ variadic, space-separated, one newline at the end, the same conversions for
+ floats, enums, optionals, lists and maps, and the same rejections (<code>`E0203`</code> for a
+ value that cannot be printed, <code>`E0205`</code> for a call that returns nothing). Only the
+ stream differs.
+</p>
+<p>
+The alternative — <code>`stderr(text: string)`</code> taking one string — was rejected: a
+ diagnostic is usually assembled from a message and a location, and forcing that
+ through interpolation or <code>`string()`</code> makes every call site construct a string the
+ runtime is about to copy anyway. Sharing <code>`print`</code>'s rules also means there is one
+ formatting path to keep true, so <code>`stderr(1.5)`</code> and <code>`print(1.5)`</code> can never drift.
+</p>
+<p>
+The runtime side is six thin symbols in <code>`crates/kode-rt/src/io.rs`</code>
+ (<code>`kode_err_int/float/bool/str/sep/nl`</code>) mirroring the <code>`kode_print_*`</code> family;
+ <code>`kode_err_nl`</code> flushes stderr, so a diagnostic is on the terminal before a crash
+ or an <code>`exit`</code>. In MIR the <code>`print`</code> arm of <code>`builtin()`</code> serves both builtins and
+ picks the stream once (<code>`Builtin::Print | Builtin::Stderr`</code>). The runtime ABI
+ marker moves to <code>`0006`</code>.
+</p>
+<p>
+The port switches from one <code>`write_file`</code> of a concatenated report to one
+ <code>`stderr(render(...))`</code> per error. <code>`render`</code> already ends with a newline and
+ <code>`stderr`</code> adds one, which is exactly the oracle's blank line between reports —
+ so <code>`selfhost/spec/parse-errors`</code> still compares byte for byte.
+</p>
+<h2>Alternatives</h2>
+<ul>
+<li><strong>*<em>*A <code>`Stream`</code> object (<code>`err = stderr()`</code>, <code>`err.write(...)`</code>).*</em>*</strong> Rejected: a new</li>
+</ul>
+<p>
+  value type, methods and an owning handle for one call shape, and the port has
+   no use for a handle it passes around.
+</p>
+<ul>
+<li><strong>*<em>*A <code>`to: stderr`</code> named argument on <code>`print`</code>.*</em>*</strong> Rejected: named arguments for</li>
+</ul>
+<p>
+  builtins are new syntax for no additional capability.
+</p>
+<ul>
+<li><strong>*<em>*Keep <code>`write_file(&quot;/dev/stderr&quot;)`</code>.*</em>*</strong> Rejected: Unix-only, and the probe exists</li>
+</ul>
+<p>
+  because S5 must be able to report failures on Windows too.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>Diagnostics no longer depend on a device file, and the port drops its last</li>
+</ul>
+<p>
+  platform-specific workaround.
+</p>
+<ul>
+<li>stdout and stderr are flushed separately: a program that prints on both</li>
+</ul>
+<p>
+  streams sees each stream in order, not their interleaving.
+</p>
+<ul>
+<li><code>`stderr`</code> is not a value and has no handle, so it cannot be passed to a</li>
+</ul>
+<p>
+  function that logs. A logging handle would be its own feature.
+</p>
+<ul>
+<li>A run-pass program that writes to stderr states its expected text in a</li>
+</ul>
+<p>
+  <code>`name.err`</code> file; <code>`llvm_conformance`</code> compares it exactly, and a program without
+   one must keep stderr empty, so the leak check still fails loudly.
+</p>
+<h2>Evidence</h2>
+<ul>
+<li><code>`selfhost/spec/gates/wp10-stderr.kode`</code> compiles and runs: <code>`gates`</code> reports</li>
+</ul>
+<p>
+  <strong>*<em>*11 met, 2 blocked*</em>*</strong> (<code>`weak`</code>, <code>`u8`</code>/<code>`i32`</code>).
+</p>
+<ul>
+<li><code>`./scripts/selfhost.sh all`</code> stays green with the port's diagnostics routed</li>
+</ul>
+<p>
+  through <code>`stderr`</code>: stage0 and stage1 green, 51/51 parse cases byte-identical
+   (stdout <em>*and*</em> stderr), 25/25 self-parse, 270 token dumps.
+</p>
+<ul>
+<li><code>`tests/run-pass/stderr_stream.kode`</code> (+ <code>`.out`</code>, <code>`.err`</code>) covers a plain line,</li>
+</ul>
+<p>
+  several arguments, a list, an empty call, and stdout still working;
+   <code>`tests/compile-fail/e0203_stderr_bytes.kode`</code> pins that <code>`bytes`</code> cannot be
+   written.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

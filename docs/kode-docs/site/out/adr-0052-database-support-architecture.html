@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0052-database-support-architecture | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0052-database-support-architecture
+</div>
+<article class="article">
+<h1>ADR 0052 — Database support architecture (compiler-independent)</h1>
+<p>
+Status: Accepted
+</p>
+<h2>Context</h2>
+<p>
+Kode's PostgreSQL support currently lives inside the compiler runtime
+ (<code>`crates/kode-rt/src/pg*.rs`</code>) and the builtin standard-function table
+ (<code>`crates/kode-sema/src/std_fns.rs`</code>). This couples the compiler to a database
+ technology and prevents independent evolution of the driver. The production
+ readiness and architecture plans require the compiler to stay database-free.
+</p>
+<h2>Decision</h2>
+<ol>
+<li>The compiler, MIR, LLVM backend, and core runtime remain free of database</li>
+</ol>
+<p>
+   dependencies.
+</p>
+<ol>
+<li>PostgreSQL support moves to an official, independently versioned package</li>
+</ol>
+<p>
+   (<code>`kode-pg`</code>) that uses only public language and runtime capabilities.
+</p>
+<ol>
+<li>The built-in <code>`pg_*`</code> functions are retained for compatibility and frozen as</li>
+</ol>
+<p>
+   the initial contract of <code>`kode-pg`</code>; migration is staged and non-breaking.
+</p>
+<ol>
+<li>The stable boundary is the package API documented in <code>`docs/database.md`</code>.</li>
+<li>The driver uses a native wire-protocol implementation first; an external</li>
+</ol>
+<p>
+   native library remains an option with documented trade-offs.
+</p>
+<ol>
+<li>Other databases follow the same package pattern without compiler changes.</li>
+</ol>
+<h2>Consequences</h2>
+<ul>
+<li>Compiler stays small and database-free.</li>
+<li>Driver becomes replaceable and independently maintainable.</li>
+<li>Current built-in API must be preserved during migration.</li>
+<li>No compiler semantics, runtime ABI, memory model, or public API changes are</li>
+</ul>
+<p>
+  required for this decision.
+</p>
+<h2>Alternatives considered</h2>
+<ul>
+<li>Keeping PostgreSQL in the core runtime: rejected, because it couples the</li>
+</ul>
+<p>
+  compiler to a database and blocks independent driver evolution.
+</p>
+<ul>
+<li>Using an external native library immediately: deferred; trade-offs documented</li>
+</ul>
+<p>
+  in <code>`docs/database.md`</code> section 8.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0031-printing-collections | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0031-printing-collections
+</div>
+<article class="article">
+<h1>31. Printing lists and maps</h1>
+<p>
+Status: accepted (M9, production core).
+</p>
+<h2>Context</h2>
+<p>
+<code>`print`</code> and string interpolation accepted ints, floats, bools, strings, enums and
+ optional numbers. A list or a map was E0203: &quot;cannot print <code>`[int]`</code> yet&quot;. That made
+ debugging awkward in the most ordinary case — you cannot look at a collection
+ without writing a loop — and it made <code>`${xs}`</code> unusable in messages and tests.
+</p>
+<p>
+A general-purpose language needs a way to see a value. Every comparable language has
+ one: Python <code>`[1, 2]`</code>, Go <code>`fmt.Println(xs)`</code> printing <code>`[1 2]`</code>, JavaScript <code>`[1,2]`</code>.
+</p>
+<h2>Decision</h2>
+<p>
+<code>`print(xs)`</code> and <code>`&quot;${xs}&quot;`</code> work for a list or a map whose <strong>*<em>*items can already print*</em>*</strong>.
+ Item types with a text form: <code>`int`</code>, <code>`float`</code>, <code>`bool`</code>, <code>`string`</code>, and lists or maps of
+ those, to any depth.
+</p>
+<p>
+The output is Python-like:
+</p>
+<pre><code>
+print([1, 2, 3])              # [1, 2, 3]
+print([&quot;a&quot;])                  # [&quot;a&quot;]
+print([true, false])          # [true, false]
+print({&quot;a&quot;: 1})               # {&quot;a&quot;: 1}
+print([[1], [2, 3]])          # [[1], [2, 3]]
+</code></pre>
+<ul>
+<li><strong>*<em>*Strings inside a collection are quoted and escaped*</em>*</strong> (<code>`&quot;`</code>, <code>`\`</code>, newline, tab,</li>
+</ul>
+<p>
+  carriage return). A top-level <code>`print(&quot;text&quot;)`</code> stays unquoted. Without quoting,
+   <code>`[&quot;a, b&quot;]`</code> and <code>`[&quot;a&quot;, &quot;b&quot;]`</code> would print identically.
+</p>
+<ul>
+<li><strong>*<em>*Maps keep insertion order.*</em>*</strong> Keys are strings by ADR 0014, so they print quoted.</li>
+<li><strong>*<em>*Empty collections print <code>`[]`</code> and <code>`{}`</code>.*</em>*</strong></li>
+</ul>
+<p>
+Class instances, enums, interfaces, function values, tasks and channels are still
+ E0203, with a hint to loop and print the parts. An enum inside a list would need the
+ variant table at run time; a class would need field names. Both are separate
+ decisions, not this one.
+</p>
+<h2>How it works</h2>
+<p>
+The compiler knows the item type and the runtime does not, so the compiler passes a
+ <strong>*<em>*descriptor string*</em>*</strong> and the runtime walks the value and the descriptor together:
+</p>
+<p>
+| descriptor | value |
+ |---|---|
+ | <code>`i`</code> | int |
+ | <code>`f`</code> | float |
+ | <code>`b`</code> | bool |
+ | <code>`s`</code> | string |
+ | <code>`[...]`</code> | list of the inner descriptor |
+ | <code>`{...}`</code> | map with that value type |
+</p>
+<p>
+<code>`kode_sema::types::repr_descriptor`</code> is the single place that builds it. The checker
+ uses it to accept or reject a <code>`print`</code>; the lowering uses it to emit the text, so the
+ two cannot disagree. The runtime entry point is <code>`kode_repr(value, descriptor)`</code> in
+ <code>`crates/kode-rt/src/repr.rs`</code>; MIR sees it as <code>`RtFn::Repr`</code>.
+</p>
+<p>
+Lists of <code>`bool`</code> are packed one byte per item (ADR 0019), so the formatter reads packed
+ and wide lists separately. Nothing is retained: the formatter borrows the collection
+ for the call and builds one new string, which the caller owns and releases. This is
+ what keeps <code>`KODE_LEAK_CHECK=1`</code> quiet.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>Debugging and tests get much shorter; <code>`print(xs)`</code> replaces a loop.</li>
+<li>The descriptor is a compiler/runtime contract. Adding a printable type means</li>
+</ul>
+<p>
+  extending <code>`repr_descriptor`</code>, <code>`parse`</code> and <code>`write`</code> in <code>`repr.rs`</code>.
+</p>
+<ul>
+<li>Output is a debugging form, not a serialisation format. <code>`json.stringify`</code> remains</li>
+</ul>
+<p>
+  the way to produce data; <code>`print`</code> output is for humans and may change.
+</p>
+<ul>
+<li>Nested collections cost one allocation for the whole text, not one per item.</li>
+</ul>
+<p>
+Tests: <code>`tests/run-pass/collection_print.kode`</code> (every supported shape, run under
+ <code>`KODE_LEAK_CHECK=1`</code>) and <code>`tests/compile-fail/e0203_print_class_list.kode`</code>.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

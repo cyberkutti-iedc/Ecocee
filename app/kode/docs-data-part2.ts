@@ -4,38 +4,16 @@ export const DOC_TOPICS_PART_2: DocTopic[] = [
   {
     number: 9,
     slug: "structs-and-enums",
-    title: "Structs and Enums",
-    shortTitle: "Structs & Enums",
+    title: "Enums and Pattern Matching",
+    shortTitle: "Enums & Matching",
     group: "types-and-control",
     description:
-      "Define value-type structs and algebraic enums with associated payloads, and branch exhaustively using match.",
-    keywords: ["struct", "enum", "match", "variants", "value types", "pattern matching"],
+      "Define algebraic enums with typed payload variants, branch exhaustively with match, and narrow types using is.",
+    keywords: ["enum", "match", "variants", "is", "pattern matching", "payload"],
     sections: [
       {
-        id: "structs",
-        title: "Structs as value types",
-        paragraphs: [
-          "A struct defines a fixed layout of typed fields with value semantics. Copying a struct produces an independent value without heap allocation.",
-        ],
-        code: {
-          filename: "point.kode",
-          language: "kode",
-          code: `struct Point {
-    x: float
-    y: float
-
-    fn distance_sq() -> float => self.x * self.x + self.y * self.y
-}
-
-p = Point(x: 3.0, y: 4.0)
-print(p.distance_sq())`,
-          output: `25`,
-          showLineNumbers: true,
-        },
-      },
-      {
         id: "enums-and-match",
-        title: "Enums and exhaustive matching",
+        title: "Enums with payload variants",
         paragraphs: [
           "Enums represent a closed set of variants. Variants can carry typed payloads, and match ensures every case is handled at compile time.",
         ],
@@ -58,6 +36,23 @@ fn describe(s: Status) -> string {
 
 print(describe(Status.Running(pid: 4120)))`,
           output: `pid 4120`,
+          showLineNumbers: true,
+        },
+      },
+      {
+        id: "is-narrowing",
+        title: "Variant checking with is",
+        paragraphs: [
+          "Use the is operator to test and narrow a specific enum variant inline inside an if branch.",
+        ],
+        code: {
+          filename: "narrow.kode",
+          language: "kode",
+          code: `s = Status.Failed(reason: "timeout")
+if s is Status.Failed(msg) {
+    print("failed: \${msg}")
+}`,
+          output: `failed: timeout`,
           showLineNumbers: true,
         },
       },
@@ -245,34 +240,36 @@ print(math.round(total))`,
           "Kode ships a focused standard library compiled directly into your binary so common backend and CLI tasks require zero third-party packages.",
         ],
         table: {
-          headers: ["Module", "Purpose"],
+          headers: ["Module / Type", "Purpose"],
           rows: [
-            ["http", "HTTP/1.1 server and client primitives"],
-            ["json", "Strict JSON encoding and decoding"],
-            ["fs", "File reading, writing, and directory traversal"],
-            ["math", "Trigonometry, rounding, min/max, constants"],
-            ["time", "Monotonic clocks, durations, and sleep"],
-            ["env", "Process arguments and environment variables"],
+            ["Router / serve", "HTTP/1.1 router, Request, Response, and TLS via rustls"],
+            ["json_obj / json_map", "Strict JSON encoding and decoding"],
+            ["read_file / write_file", "File reading, writing, and directory traversal"],
+            ["StringBuilder / bytes", "Efficient text assembly and raw byte buffers"],
+            ["pg (docs/database.md)", "PostgreSQL client transitioning to official package kode-pg"],
+            ["args / env / stderr", "Process arguments, environment variables, and stderr output"],
           ],
         },
       },
       {
         id: "http-server-example",
-        title: "Built-in HTTP server",
+        title: "Built-in HTTP router",
         paragraphs: [
-          "The http module lets you stand up a native HTTP endpoint in a handful of lines.",
+          "Kode's standard library includes Router, Request, Response, and serve() so you can expose a native JSON HTTP API without third-party dependencies.",
         ],
         code: {
-          filename: "server.kode",
+          filename: "api.kode",
           language: "kode",
-          code: `import http
+          code: `fn health(req: Request) -> Response {
+    return Response.text("ok")
+}
 
-app = http.server(port: 8080)
-app.get("/health", |req| http.json(200, { "status": "ok" }))
+routes = Router()
+routes.get("/health", health)
 
-print("listening on :8080")
-app.listen()`,
-          output: `listening on :8080`,
+print("listening on http://localhost:8080")
+serve(8080, routes)`,
+          output: `listening on http://localhost:8080`,
           showLineNumbers: true,
         },
       },
@@ -307,7 +304,7 @@ app.listen()`,
         table: {
           headers: ["Kind", "Examples", "Copy behaviour"],
           rows: [
-            ["Value types", "int, float, bool, struct, enum", "Copied by value on assignment"],
+            ["Scalar / Enum", "int, float, bool, enum", "Copied by value on assignment"],
             ["Reference types", "class, [T], {string: T}, string", "Reference-counted handle shared on assignment"],
           ],
         },
@@ -328,25 +325,25 @@ app.listen()`,
         id: "generics",
         title: "Generic functions and classes",
         paragraphs: [
-          "Type parameters appear in square brackets [T] after a function or class name. The compiler monomorphizes generics at compile time for native speed.",
+          "Type parameters use angle brackets <T> after a function or class name. The compiler monomorphizes generics from inferred type arguments at compile time.",
         ],
         code: {
           filename: "generics.kode",
           language: "kode",
-          code: `class Box[T] {
+          code: `class Box<T> {
     value: T
 
     fn get() -> T => self.value
 }
 
-fn first[T](items: [T]) -> T? {
+fn first<T>(items: [T]) -> T? {
     if items.len() == 0 {
         return none
     }
     return items[0]
 }
 
-b = Box[int](value: 99)
+b = Box(value: 99)
 print(b.get())
 print(first(["a", "b"]) ?? "empty")`,
           output: `99
@@ -358,19 +355,20 @@ a`,
         id: "concurrency",
         title: "Tasks and channels",
         paragraphs: [
-          "Spawn lightweight concurrent tasks with spawn and pass typed messages safely through Channel[T] without shared-memory data races.",
+          "Spawn lightweight concurrent tasks with spawn and pass typed messages safely through Channel<T> using send, recv, close, and await.",
         ],
         code: {
           filename: "channels.kode",
           language: "kode",
-          code: `ch = Channel[int]()
-
-spawn {
-    ch.send(21 * 2)
+          code: `fn worker(out: Channel<int>) {
+    send(out, 21 * 2)
 }
 
-result = ch.recv()
-print("received \${result}")`,
+ch: Channel<int> = channel()
+t = spawn worker(ch)
+print("received \${recv(ch)}")
+await t
+close(ch)`,
           output: `received 42`,
           showLineNumbers: true,
         },

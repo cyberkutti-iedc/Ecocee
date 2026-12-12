@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>Generics | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    Generics
+</div>
+<article class="article">
+<hr>
+<p>
+title: Generic functions
+</p>
+<hr>
+<p>
+A Kode function can declare type parameters after its name:
+</p>
+<pre><code>
+fn first&lt;T&gt;(xs: [T]) -&gt; T {
+    return xs[0]
+}
+
+fn pair&lt;T&gt;(a: T, b: T) -&gt; [T] =&gt; [a, b]
+
+fn apply_all&lt;T, U&gt;(xs: [T], f: fn(T) -&gt; U) -&gt; [U] =&gt; xs.map(f)
+
+print(first([10, 20, 30]))                        # 10
+print(first([&quot;a&quot;, &quot;b&quot;]))                          # a
+print(pair(1, 2)[1])                              # 2
+</code></pre>
+<h2>How type arguments are inferred</h2>
+<p>
+Kode infers the type arguments at each call from the argument types. Each declared
+ parameter type is unified with the type of the corresponding argument, binding type
+ parameters in declaration order. A parameter that appears twice must receive the same
+ type: <code>`pair(1, &quot;a&quot;)`</code> is error E0208 because <code>`T`</code> is first <code>`int`</code> and then <code>`string`</code>.
+</p>
+<ul>
+<li>Every type parameter must appear in a parameter type. If it does not, the call is</li>
+</ul>
+<p>
+  error E0250 (&quot;cannot infer the type parameter <code>`T`</code>&quot;).
+</p>
+<ul>
+<li>A generic function is not a value. The expression <code>`f = first`</code> is error E0251</li>
+</ul>
+<p>
+  (&quot;a generic function cannot be used as a value&quot;). To store one, wrap a concrete
+   call in a closure.
+</p>
+<ul>
+<li>A method of a non-generic class may declare its own type parameters. A method</li>
+</ul>
+<p>
+  of a generic class cannot declare its own yet; that is E0252.
+</p>
+<h2>Monomorphization</h2>
+<p>
+Kode compiles each distinct combination of type arguments into its own native function.
+ Two calls with the same concrete types share one compiled function.
+</p>
+<pre><code>
+fn identity&lt;T&gt;(x: T) -&gt; T {
+    return x
+}
+
+print(identity(41) + 1)     # identity.int
+print(identity(&quot;hi&quot;))       # identity.str
+</code></pre>
+<p>
+The compiler never re-enters the type checker for an instantiation. At a call site,
+ it clones the generic function, gives every expression a fresh id, replaces every type
+ parameter in the clone's annotations with the concrete type, resolves the parameter and
+ return types into an ordinary function signature, and appends the clone to the list of
+ bodies that the checker then checks and the compiler lowers. That keeps the type system
+ unchanged and makes recursion and generic-calls-generic work naturally: the instance is
+ registered before its body is checked, so a recursive call resolves to the same index.
+</p>
+<h2>Generics and the built-in types</h2>
+<p>
+The built-in collection types are written with type arguments, and generic
+ functions and generic classes can be written in ordinary Kode. The collection
+ types themselves are built into the checker rather than being declared in the
+ standard library.
+</p>
+<pre><code>
+fn keep&lt;T&gt;(xs: [T], f: fn(T) -&gt; bool) -&gt; [T] =&gt; xs.filter(f)
+fn count_of&lt;T&gt;(xs: [T], x: T) -&gt; int {
+    n = 0
+    for v in xs {
+        if v == x { n = n + 1 }
+    }
+    return n
+}
+
+print(keep([1, 2, 3, 4], |x: int| x % 2 == 0).len())  # 2
+print(count_of([1, 2, 2, 3], 2))                       # 2
+</code></pre>
+<h2>What is implemented</h2>
+<ul>
+<li><strong>*<em>*Generic functions*</em>*</strong> (ADR 0030), monomorphised from the argument types at each</li>
+</ul>
+<p>
+  call site.
+</p>
+<ul>
+<li><strong>*<em>*Generic classes and generic methods*</em>*</strong> (ADR 0040): <code>`class Box&lt;T&gt;`</code> gets one</li>
+</ul>
+<p>
+  instance per set of type arguments, inferred at the constructor, with fields and
+   methods substituted. A method may declare its own type parameters.
+</p>
+<ul>
+<li><strong>*<em>*Nested type arguments*</em>*</strong>, such as <code>`Box&lt;int&gt;`</code> inside <code>`[Box&lt;int&gt;]`</code>.</li>
+</ul>
+<h2>What is not implemented yet</h2>
+<ul>
+<li>Explicit type arguments (<code>`first::&lt;int&gt;`</code>).</li>
+<li>Constraints/traits. A parameter can only be used where every type is allowed; the</li>
+</ul>
+<p>
+  per-instantiation checking is what makes <code>`map`</code>/<code>`filter`</code> callbacks and element access
+   type-safe.
+</p>
+<h2>Examples</h2>
+<pre><code>
+fn twice&lt;T&gt;(f: fn(T) -&gt; T, x: T) -&gt; T =&gt; f(f(x))
+
+print(twice(|x: int| x + 1, 5))      # 7
+print(twice(|s: string| s + &quot;!&quot;, &quot;hi&quot;))  # hi!!
+</code></pre>
+<p>
+Two type parameters in one function work the same way: inference walks the
+ declaration in order and binds both. The return type can be one of the parameters
+ (two, here), because each is already bound by a parameter type.
+</p>
+<h2>Errors</h2>
+<p>
+| Code | When |
+ |---|---|
+ | E0250 | A type parameter cannot be inferred from the call. |
+ | E0251 | A generic function was used as a value. |
+ | E0252 | A method of a generic class was given its own type parameters. |
+</p>
+<p>
+Two existing error codes cover the other cases: E0207 when the call has the wrong
+ number of arguments, and E0208 when a parameter that is used more than once would get
+ two different types. These are the same codes used for non-generic calls, because the
+ checker checks an instantiated body with exactly the same rules as any other function.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

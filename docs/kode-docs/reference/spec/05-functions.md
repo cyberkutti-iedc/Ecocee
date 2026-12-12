@@ -1,0 +1,90 @@
+# 5. Functions
+
+```
+fn add(a: int, b: int) -> int {
+    return a + b
+}
+
+fn square(x: int) -> int => x * x      # one expression
+
+fn log(msg: string) {                  # returns nothing: no `->`
+    print("log:", msg)
+}
+```
+
+- Functions are defined at the top level only and may be used before their definition.
+- Parameters must have types. **The return type must be written when the function returns a value.**
+  This is a deliberate rule: the signature is the contract, which also helps AI agents (ADR 0007).
+- Every path of a value-returning function must `return` (E0305).
+- Recursion and mutual recursion work.
+- Arguments can be named: `greet(name: "Asha")`. Positional arguments come first.
+- A function that can fail (`throw`, or a call to one that can) just propagates errors to its caller.
+- Built-in functions: `print(...)`, `len(string | list | map)`, `int(x)`, `float(x)`, `string(x)`, `assert(cond)`.
+  They cannot be redefined (E0302).
+- `print` takes any number of values, separates them with a space and ends with a new line.
+
+## Function values and closures
+
+```
+fn double(n: int) -> int => n * 2
+
+fn apply(f: fn(int) -> int, n: int) -> int {
+    return f(n)
+}
+
+f = double
+print(f(21))                 # 42
+print(apply(double, 5))      # 10
+
+add = |x: int| x + 10        # a closure
+print(add(5))                # 15
+print(apply(|x: int| x * x, 7))   # 49
+```
+
+- A function type is written `fn(int) -> int`; `fn()` takes no arguments.
+- A closure `|x: int| x * 2` has an expression body. Its parameters must have
+  types (E0241): nothing is inferred across a closure boundary.
+- A closure captures **by value** every variable visible where it is written, so
+  changing a variable afterwards does not change the closure. Optional numbers
+  and bools cannot be captured yet (E0219).
+- A function value is called by name: `f(1)` where `f` is a variable. It cannot
+  be called on an expression such as `make()(1)`.
+- Inside a closure, a field of `this` is not visible (E0242); copy it into a
+  variable before the closure and capture that.
+- Named functions and closures have the same type, so either can be passed,
+  returned or stored. A function value cannot be printed (E0203).
+- ADR 0028 records the representation: one heap object holding the code address
+  and the captures.
+
+## Generic functions
+
+```
+fn first<T>(xs: [T]) -> T {
+    return xs[0]
+}
+
+fn pair<T>(a: T, b: T) -> [T] => [a, b]
+
+fn apply_all<T, U>(xs: [T], f: fn(T) -> U) -> [U] => xs.map(f)
+
+print(first([10, 20, 30]))                        # 10
+print(first(["a", "b"]))                          # a
+print(pair(1, 2)[1])                              # 2
+print(apply_all([1, 2], |n: int| "n${n}")[0])     # n1
+```
+
+- A function declares its type parameters after its name: `fn name<T, U>(...)`.
+- Type arguments are inferred at each call from the argument types. They cannot
+  be written explicitly yet.
+- Every type parameter must appear in a parameter type, otherwise the call is
+  E0250. A parameter that appears twice must receive the same type: `pair(1, "a")`
+  is E0208.
+- The body is checked and compiled once per concrete combination of types
+  (monomorphization, ADR 0030), so a generic function is as fast as a
+  hand-written one. Calls with identical types share one compiled function.
+- A generic function is not a value: `f = first` is E0251. Wrap a concrete call
+  in a closure instead.
+- A method of a non-generic class may declare its own type parameters:
+  `fn id<T>(x: T) -> T => x`. A method of a generic class cannot declare its own
+  yet (E0252). Generic classes work (ADR 0040). Constraints and explicit call
+  type arguments are not implemented.

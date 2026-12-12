@@ -103,10 +103,22 @@ t = spawn produce(jobs)
 print(recv(jobs))
 await t`,
   },
+  {
+    id: "HTTP API",
+    file: "api.kode",
+    out: "listening on http://localhost:8080",
+    code: `fn health(req: Request) -> Response {
+    return Response.text("ok")
+}
+
+routes = Router()
+routes.get("/health", health)
+serve(8080, routes)`,
+  },
 ];
-const TOK = /(#.*|"[^"]*"|\b(?:fn|if|else|return|spawn|await|while|for|in|try|catch|finally|throw|class|interface|implements|enum|match|const|pub|break|continue|and|or|not|none|Channel|User|Error)\b)/g;
-const KW = /^(fn|if|else|return|spawn|await|while|for|in|try|catch|finally|throw|class|interface|implements|enum|match|const|pub|break|continue|and|or|not|none)$/;
-const TYP = /^(Channel|User|Error)$/;
+const TOK = /(#.*|"[^"]*"|\b(?:fn|if|else|return|spawn|await|while|for|in|try|catch|finally|throw|class|interface|implements|enum|match|is|const|pub|break|continue|and|or|not|none|Channel|Router|Request|Response|User|Error)\b)/g;
+const KW = /^(fn|if|else|return|spawn|await|while|for|in|try|catch|finally|throw|class|interface|implements|enum|match|is|const|pub|break|continue|and|or|not|none)$/;
+const TYP = /^(Channel|Router|Request|Response|User|Error)$/;
 
 const SLIDE_VARIANTS = {
   enter: (dir: number) => ({ opacity: 0, x: dir * 24 }),

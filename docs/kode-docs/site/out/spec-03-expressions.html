@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>03-expressions | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    03-expressions
+</div>
+<article class="article">
+<h1>3. Expressions</h1>
+<p>
+From highest to lowest precedence:
+</p>
+<p>
+| Level | Operators |
+ |---|---|
+ | 1 | call <code>`f(x)`</code>, parentheses |
+ | 2 | unary <code>`-  ~`</code> |
+ | 3 | <code>`*  /  %`</code> |
+ | 4 | <code>`+  -`</code> |
+ | 5 | <code>`&lt;&lt;  &gt;&gt;`</code> |
+ | 6 | <code>`&lt;  &lt;=  &gt;  &gt;=  ==  !=  in`</code> |
+ | 7 | <code>`not`</code> |
+ | 8 | <code>`&amp;`</code> |
+ | 9 | <code>`^`</code> |
+ | 10 | <code>`|`</code> |
+ | 11 | <code>`and`</code> |
+ | 12 | <code>`or`</code> |
+</p>
+<ul>
+<li><code>`int / int`</code> truncates toward zero. <code>`int % int`</code> keeps the sign of the left side.</li>
+</ul>
+<p>
+  Dividing by zero stops the program with an error message (constant zero is a compile error, E0204).
+</p>
+<ul>
+<li><code>`float`</code> supports <code>`+ - * /`</code> and the comparisons. <code>`%`</code> is for ints only.</li>
+<li><code>`+`</code> also joins two strings. <code>`==`</code> and <code>`!=`</code> work on all four types. <code>`&lt; &lt;= &gt; &gt;=`</code> work on numbers.</li>
+<li><code>`&amp;  |  ^  ~  &lt;&lt;  &gt;&gt;`</code> work on ints only. <code>`~x`</code> is <code>`-x - 1`</code>; <code>`&gt;&gt;`</code> keeps the sign.</li>
+</ul>
+<p>
+  A shift by 64 or more, or by a negative amount, gives <code>`0`</code>.
+</p>
+<ul>
+<li><code>`x &amp;= y`</code>, <code>`x |= y`</code>, <code>`x ^= y`</code>, <code>`x &lt;&lt;= y`</code> and <code>`x &gt;&gt;= y`</code> are shorthand for the matching</li>
+</ul>
+<p>
+  binary assignment.
+</p>
+<ul>
+<li><code>`and`</code> and <code>`or`</code> stop early: the right side runs only when needed.</li>
+<li>The logical operators are words. <code>`&amp;&amp;`</code>, <code>`||`</code> and <code>`!`</code> are not aliases: <code>`|| 0`</code></li>
+</ul>
+<p>
+  starts a closure with no parameters, <code>`&amp;`</code> and <code>`|`</code> are the bitwise operators
+   above, and <code>`!`</code> after a value unwraps an optional. The parser points out the
+   word that was meant (E0102 for <code>`&amp;&amp;`</code> and <code>`!`</code>, E0110 for <code>`||`</code>).
+</p>
+<ul>
+<li>Conditions must be <code>`bool`</code>. There is no truthy or falsy (E0209).</li>
+<li><code>`if`</code> is a statement in v0.1, not an expression.</li>
+</ul>
+<h2>Nesting limit</h2>
+<p>
+An expression or block may nest at most 128 levels deep (ADR 0032). Depth is
+ counted the way the compiler walks the tree: one level per nested expression,
+ statement or block, and one level per operand of a left-to-right chain, so
+ <code>`a + b + c`</code> is two levels and 129 chained <code>`+`</code> operators are refused. Deeper
+ input is <code>`E0118`</code> with a hint to split it, not a compiler crash.
+</p>
+<pre><code>
+# 129 terms in one expression: E0118
+x: int = 1 + 1 + ...
+
+# the same value, accepted
+total = 0
+for i in 0..129 {
+    total = total + 1
+}
+</code></pre>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0040-generic-classes | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0040-generic-classes
+</div>
+<article class="article">
+<h1>ADR 0040: Generic classes</h1>
+<p>
+Status: <strong>*<em>*accepted in part*</em>*</strong> — slices 1a, 1b and 1c landed. <code>`class Box&lt;T&gt;`</code> and
+ <code>`Box&lt;int&gt;`</code> parse, appear in <code>`kode ast`</code> and count towards the nesting limit, and
+ instances are real: the constructor infers the type arguments from the field
+ annotations, one class is created per distinct tuple (<code>`Box.int`</code>, mangled by
+ <code>`instance_name`</code>), fields are substituted, and each method is instantiated as an
+ ordinary function with <code>`this`</code> first. <code>`E0421`</code> (arity), <code>`E0422`</code> (cannot infer) and
+ <code>`E0423`</code> (bare <code>`Box`</code>) cover the failure modes. Slice 1c adds generic methods: a
+ method may declare its own type parameters, compiled once per call's type
+ arguments as an ordinary method with <code>`this`</code> first, so the body can read fields and
+ its own parameters together. Still missing, by design: a method of a generic class
+ that declares its own parameters (E0252), constraints, explicit type arguments,
+ generic interfaces, and checking <code>`implements`</code> per instance.
+ Date: 2026-11-11.
+ Plan item: <code>`docs/planning/PLAN-v1.md`</code> 9.9, <code>`docs/STATUS.md`</code> 1.2. Blocks S2 of
+ <code>`docs/planning/PLAN-self-hosting.md`</code>.
+ Related: ADR 0030 (generic functions and monomorphization), ADR 0006 (no
+ inheritance), ADR 0031 (printing collections), ADR 0010 (only MIR reaches the
+ backend).
+</p>
+<h2>1. Context</h2>
+<p>
+Generic <em>*functions*</em> work and are monomorphized (ADR 0030): a call is resolved to
+ one concrete instance, named <code>`first.int`</code>, and the checker then checks a
+ declaration whose annotations are already concrete, so <code>`Type`</code> never contains a
+ type variable.
+</p>
+<p>
+Generic <em>*classes*</em> are refused today: <code>`class Box&lt;T&gt;`</code> is a parse error, <code>`ClassInfo`</code>
+ has no type parameters, and a method with type parameters is E0252.
+</p>
+<p>
+Every compiler data structure S2/S3 needs is a container of a type argument:
+ token buffers, AST node lists, symbol tables, diagnostic lists. Without generic
+ classes each container is duplicated per element type, or everything is a
+ <code>`string`</code>/<code>`int`</code> map — the second is what the port would do untreated, and it is
+ the kind of untyped shortcut the language otherwise refuses.
+</p>
+<h2>2. Decision</h2>
+<p>
+A class may declare type parameters, and one concrete instance is compiled per
+ set of type arguments — the same strategy, and the same machinery, as ADR 0030.
+</p>
+<pre><code>
+class Box&lt;T&gt; {
+    value: T
+    fn get() -&gt; T =&gt; value
+    fn replace(next: T) -&gt; T {
+        old = value
+        value = next
+        return old
+    }
+}
+
+b = Box(value: 1)          // Box&lt;int&gt;, inferred from the argument
+i = b.get()                // int
+s = Box(value: &quot;hi&quot;)       // Box&lt;string&gt;, a second instance
+
+boxes = [Box(value: 1), Box(value: 2)]   // [Box&lt;int&gt;]
+</code></pre>
+<ul>
+<li>Type arguments are <strong>*<em>*inferred at the constructor*</em>*</strong>, from the argument types,</li>
+</ul>
+<p>
+  exactly as a generic function's are from its parameters. Each declared type
+   parameter must be bound by at least one field or parameter type; otherwise the
+   constructor is <code>`E0422`</code>.
+</p>
+<ul>
+<li>In a type annotation, a class name may carry arguments: <code>`Box&lt;int&gt;`</code>,</li>
+</ul>
+<p>
+  <code>`[Box&lt;int&gt;]`</code>, <code>`{string: Box&lt;int&gt;}`</code>, <code>`Box&lt;int&gt;?`</code>. An annotation with the wrong
+   number of arguments is <code>`E0421`</code>.
+</p>
+<ul>
+<li>A method may use the class's type parameters. It may <strong>*<em>*not*</em>*</strong> declare its own:</li>
+</ul>
+<p>
+  that stays E0252 (see §6).
+</p>
+<ul>
+<li>No explicit type arguments at the constructor (<code>`Box&lt;int&gt;(value: 1)`</code>); a value</li>
+</ul>
+<p>
+  that cannot be inferred is an error, not a hint to annotate.
+</p>
+<h2>3. Where the work happens</h2>
+<p>
+Monomorphization is a <strong>*<em>*checker*</em>*</strong> transformation; MIR and the backend keep seeing
+ only concrete types, which is rule 4 of the project.
+</p>
+<ol>
+<li><code>`ClassDecl`</code> gains <code>`type_params: Vec&lt;(String, Span)&gt;`</code>; <code>`TypeAnn`</code> gains</li>
+</ol>
+<p>
+   <code>`args: Vec&lt;TypeAnn&gt;`</code> on a named type. Parser, AST dump and <code>`kode fmt`</code> learn
+    the syntax.
+</p>
+<ol>
+<li>Collection records <code>`ClassInfo`</code> with its type parameters and field types</li>
+</ol>
+<p>
+   containing them, as it records generic <code>`FnDecl`</code>s today.
+</p>
+<ol>
+<li>A constructor call with <code>`T`</code>s infers each argument from the field types: the</li>
+</ol>
+<p>
+   first binding wins, and a second occurrence must agree (`Box(value: [1],
+    other: [&quot;a&quot;])<code>` with `</code>T = int<code>` and `</code>T = string` is E0208, the existing
+    &quot;same parameter, two types&quot; code).
+</p>
+<ol>
+<li>Instantiation produces one concrete class <strong>*<em>*per distinct tuple*</em>*</strong> of type</li>
+</ol>
+<p>
+   arguments: clone the declaration, substitute every type parameter, mangle the
+    name (<code>`Box&lt;int&gt;`</code> → <code>`Box.int`</code>, <code>`Box&lt;[string]&gt;`</code> → <code>`Box.list_str`</code>), and record it
+    in <code>`Checked::classes`</code> with <code>`class_index`</code> pointing at it. Instances are
+    created on demand and reused: <code>`Box(value: 1)`</code> twice is one class.
+</p>
+<ol>
+<li>Each method is instantiated with <strong>*<em>*the class's*</em>*</strong> arguments, mangled</li>
+</ol>
+<p>
+   <code>`Box.int.get`</code>, and appended to <code>`Checked::bodies`</code> like any other function. The
+    existing resumable body pass (<code>`Checker::check_bodies`</code>) checks them, so a
+    generic class calling a generic function inside a generic class terminates
+    for the same reason ADR 0030 terminates.
+</p>
+<ol>
+<li>The constructor expression records which instance it resolved to, so lowering</li>
+</ol>
+<p>
+   emits the right field count and the right method names. MIR gains <strong>*<em>*nothing*</em>*</strong>:
+    instances are ordinary classes with ordinary fields.
+</p>
+<h2>4. How instances stay distinct</h2>
+<p>
+<code>`Type::Class(String)`</code> keeps a name, and that name is the mangled instance name, so
+ field lookup, <code>`[]`</code> element types, optionals, interfaces and printing all keep
+ working without new cases. <code>`Box&lt;int&gt;`</code> and <code>`Box&lt;string&gt;`</code> are two classes that
+ happen to come from one declaration; nothing at run time can mix them, because
+ the checker never lets a <code>`Box&lt;string&gt;`</code> where a <code>`Box&lt;int&gt;`</code> is expected (E0201).
+</p>
+<p>
+Instantiation depth is bounded by the program: <code>`Box&lt;Box&lt;int&gt;&gt;`</code> is a third class,
+ <code>`[Box&lt;Box&lt;int&gt;&gt;]`</code> a fourth. There is no recursion through a type argument unless
+ the program writes one, and a self-referential instantiation (`class Tree&lt;T&gt; {
+     child: Tree&lt;T&gt;? }`) resolves to the <em>*same*</em> name and terminates.
+</p>
+<h2>5. Interfaces and printing</h2>
+<ul>
+<li><code>`class Stack&lt;T&gt; implements Container`</code> instantiates the interface methods per</li>
+</ul>
+<p>
+  instance, with the same field-name mangling; the interface itself stays
+   non-generic (<code>`Container`</code> methods take <code>`string`</code>, or the class adapts).
+   Generic interfaces are <strong>*<em>*not*</em>*</strong> part of this ADR.
+</p>
+<ul>
+<li><code>`print(box)`</code> prints like any instance, using the mangled name's <strong>*<em>*source*</em>*</strong></li>
+</ul>
+<p>
+  name and field names: <code>`Box(value: 1)`</code>. The mangling is an implementation
+   detail and must not leak into output; ADR 0031's collection printing covers
+   <code>`[Box(value: 1), Box(value: 2)]`</code>.
+</p>
+<h2>6. Limits (deliberately not implemented here)</h2>
+<ul>
+<li><strong>*<em>*No generic methods in a generic class.*</em>*</strong> Slice 1c allows a method to declare</li>
+</ul>
+<p>
+  its own parameters when its class has none; one class of substitution at a time
+   keeps the two from being confused, and S2's containers do not need both. Generic
+   methods raise the same inference
+   questions as generic functions plus a receiver.
+</p>
+<ul>
+<li><strong>*<em>*No constraints/traits.*</em>*</strong> A type parameter can be used where every type is</li>
+</ul>
+<p>
+  allowed; a call on a <code>`T`</code> value is an error. This is ADR 0030's position,
+   unchanged.
+</p>
+<ul>
+<li><strong>*<em>*No explicit type arguments*</em>*</strong> at constructors or in <code>`new`</code>-style positions.</li>
+<li><strong>*<em>*No generic interfaces, no variance, no wildcards.*</em>*</strong></li>
+<li><strong>*<em>*No generic class as a value*</em>*</strong> without an instantiation (<code>`f = Box`</code>), same</li>
+</ul>
+<p>
+  reason as E0251 for functions: there is no type to give <code>`f`</code>.
+</p>
+<ul>
+<li><strong>*<em>*<code>`none`</code> and payload-less enums*</em>*</strong> cannot bind a type parameter on their own:</li>
+</ul>
+<p>
+  <code>`Box(value: none)`</code> is E0422, since no argument type can be inferred.
+</p>
+<h2>7. Reserved codes</h2>
+<p>
+| code | condition | hint |
+ |---|---|---|
+ | <code>`E0421`</code> | wrong number of type arguments in an annotation | &quot;<code>`Box`</code> takes one type argument: <code>`Box&lt;int&gt;`</code>&quot; |
+ | <code>`E0422`</code> | a type argument cannot be inferred at a constructor | &quot;pass a field that mentions <code>`T`</code>, or use a non-generic class&quot; |
+ | <code>`E0423`</code> | a generic class used where a concrete one is required | &quot;write <code>`Box&lt;int&gt;`</code>, not <code>`Box`</code>&quot; |
+</p>
+<p>
+Each lands with its implementation, its <code>`docs/reference/errors/index.md`</code> row and a
+ <code>`kode explain`</code> page, as rule 2 requires.
+</p>
+<h2>8. Costs</h2>
+<ul>
+<li><strong>*<em>*Zero runtime change*</em>*</strong>: instances are ordinary class instances, so field</li>
+</ul>
+<p>
+  access, allocation and reference counting are exactly today's cost, and no ABI
+   version moves.
+</p>
+<ul>
+<li><strong>*<em>*Compile time and binary size grow with the number of distinct instantiations*</em>*</strong>,</li>
+</ul>
+<p>
+  which is the same trade ADR 0030 accepted for functions. A program that uses
+   <code>`Box`</code> with ten element types gets ten classes; that is the price of
+   monomorphization and it must be measured for the port's own containers before
+   S2 relies on it (AGENTS.md rule 8, <code>`benchmarks/report.md`</code>).
+</p>
+<ul>
+<li><strong>*<em>*Checker complexity*</em>*</strong>: instance management is shared with generic functions,</li>
+</ul>
+<p>
+  so the new logic is constructor inference and annotation substitution, not a
+   second type-variable system.
+</p>
+<h2>9. Slices (each one branch, one commit set, tests first)</h2>
+<p>
+| slice | branch | tests |
+ |---|---|---|
+ | 1. syntax, one class, one type argument, constructor inference | <code>`feat/generic-classes`</code> | <code>`tests/run-pass/generic_classes.kode`</code> (+<code>`.out`</code>); <code>`compile-fail/e0421_type_arg_count.kode`</code>, <code>`e0422_cannot_infer_class.kode`</code> |
+ | 2. annotations (<code>`Box&lt;int&gt;`</code>, <code>`[Box&lt;int&gt;]`</code>, optionals), two instances, methods | <code>`feat/generic-class-annotations`</code> | <code>`tests/run-pass/generic_classes_nested.kode`</code>; <code>`compile-fail/e0423_generic_class_bare.kode`</code> |
+ | 3. interfaces per instance, printing, <code>`kode fmt`</code> and AST dump | <code>`feat/generic-class-interfaces`</code> | <code>`tests/run-pass/generic_class_implements.kode`</code>; <code>`crates/kode-syntax`</code> dump test |
+</p>
+<p>
+Each slice ends green under <code>`cargo test --workspace`</code> with <code>`KODE_LEAK_CHECK=1`</code>,
+ <code>`cargo clippy --workspace --all-targets -- -D warnings`</code>, and <code>`kode fmt --check`</code>.
+</p>
+<h2>10. Open questions for the maintainer</h2>
+<ol>
+<li>Mangling scheme for instances: <code>`Box.int`</code> (dot, like generic functions today),</li>
+</ol>
+<p>
+   <code>`Box$int`</code>, or <code>`Box_int`</code>? It is visible in <code>`kode mir`</code> and in generic-function
+    instance names already, so it should be chosen once for both.
+</p>
+<ol>
+<li>Should the constructor accept explicit arguments (<code>`Box&lt;int&gt;(value: none)`</code>) in</li>
+</ol>
+<p>
+   this ADR, or stay inference-only and require a non-empty field to infer from?
+</p>
+<ol>
+<li>Generic interfaces and generic methods: separate ADRs after S2 proves the</li>
+</ol>
+<p>
+   container pattern, or fold generic methods into this one now?
+</p>
+<ol>
+<li>Do we want a limit on distinct instantiations (compile-time guard) before</li>
+</ol>
+<p>
+   programs can generate thousands accidentally?
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

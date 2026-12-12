@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0041-optional-scalar-fields | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0041-optional-scalar-fields
+</div>
+<article class="article">
+<h1>ADR 0041: optional scalars in class fields</h1>
+<p>
+Status: <strong>*<em>*accepted*</em>*</strong> — fields, parameters and returns landed; a list or map of an
+ optional number is still E0219.
+</p>
+<h2>Context</h2>
+<p>
+<code>`int?`</code>, <code>`float?`</code> and <code>`bool?`</code> are a pair, the value and a <code>`present`</code> flag, never a box
+ (ADR 0024). They worked as locals only: E0219 refused them in a field or a parameter.
+ S2 needs them in fields before the AST exists, because a span with &quot;no parent&quot; and a
+ &quot;line if known&quot; is exactly this shape, and without it the port has to keep two
+ parallel fields (<code>`line`</code> and <code>`has_line`</code>) and remember to move them together.
+</p>
+<p>
+A class object is a header and one 8-byte slot per field; <code>`nfields`</code> in the class id
+ bits is both the size and the drop count, and the refmask says which slots own a
+ reference.
+</p>
+<h2>Decision</h2>
+<ol>
+<li><strong>*<em>*Two slots per optional scalar field.*</em>*</strong> The field's value is at its slot and the</li>
+</ol>
+<p>
+   flag in the slot after it. <code>`nfields`</code> counts slots, so the object is 16 bytes per
+    such field; neither slot owns a reference, so the refmask bit is clear for both and
+    drop is unchanged.
+</p>
+<ol>
+<li><strong>*<em>*One layout function.*</em>*</strong> Lowering computes each class's offsets once</li>
+</ol>
+<p>
+   (<code>`Lowerer::field_offsets`</code>) from the field types: 8 bytes, or 16 for an optional
+    scalar. Construction, field reads, field writes and <code>`this`</code>-reads all use it, so no
+    site can drift.
+</p>
+<ol>
+<li><strong>*<em>*The flag travels with the value.*</em>*</strong> Construction and assignment write both slots:</li>
+</ol>
+<p>
+   a value that already carries a flag (<code>`x: int?`</code>) passes its own flag, <code>`none`</code> writes
+    a clear flag, and a plain value the checker widened writes a set flag. A read hands
+    back the pair, so <code>`??`</code>, <code>`!`</code>, <code>`== none`</code> and narrowing are the same code as for a
+    local.
+</p>
+<ol>
+<li><strong>*<em>*<code>`?.`</code> stays safe.*</em>*</strong> <code>`p?.n`</code> on an optional scalar field is the null check followed</li>
+</ol>
+<p>
+   by both loads, with a clear flag on the none path.
+</p>
+<ol>
+<li><strong>*<em>*A call boundary is one reference.*</em>*</strong> A parameter or a return of type <code>`int?`</code></li>
+</ol>
+<p>
+   would need two ABI operands or a second return slot, which reaches the calling
+    convention, function values, closures, thunks and interface dispatch. Instead the
+    pair is boxed at the boundary: <code>`[value][flag]`</code>, or <code>`null`</code> for none. The callee
+    decodes the box into its value and flag locals at entry and boxes its pair on the
+    way out, so <code>`??`</code>, <code>`!`</code>, <code>`== none`</code> and narrowing inside the function are the code a
+    local already uses. <code>`pass_vals`</code> and <code>`decode_ret`</code> are the only two places that know
+    this: direct calls, method calls, interface dispatch and calls through a function
+    value all go through them. A box is owned by the caller and released after the
+    call; a parameter's box is borrowed, a returned one is owned and released by the
+    caller after decoding.
+</p>
+<ol>
+<li><strong>*<em>*Still not supported:*</em>*</strong> a list or map of an optional number is E0219. A list item</li>
+</ol>
+<p>
+   is one slot and would need the same box, which changes every list operation.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>A class with one optional scalar field costs 8 bytes more than the field count</li>
+</ul>
+<p>
+  suggests; <code>`nfields`</code> is a slot count, not a field count, and anything that walks
+   fields must use the offsets.
+</p>
+<ul>
+<li>The class id's 8-bit class number and 8-bit field count are unchanged, so this is</li>
+</ul>
+<p>
+  the same object header as before.
+</p>
+<ul>
+<li>A field's slot index is no longer its field index. Every future field walk has to go</li>
+</ul>
+<p>
+  through <code>`field_offsets`</code> (the checker's <code>`FieldInfo`</code> still lists fields, not slots).
+</p>
+<ul>
+<li>Locals keep the one-local-pair representation; the two are identical in meaning, so</li>
+</ul>
+<p>
+  a value moves between them without conversion.
+</p>
+<ul>
+<li>A call that takes or returns an optional number allocates one box per such</li>
+</ul>
+<p>
+  parameter or result. That is the price of not changing the calling convention; a
+   function with none of them is unaffected, which is every function today.
+</p>
+<h2>Alternatives</h2>
+<ul>
+<li><strong>*<em>*Box the pair everywhere.*</em>*</strong> One representation, no conversion at a call, but every</li>
+</ul>
+<p>
+  optional scalar local would allocate, and <code>`int?`</code> is used in hot paths (spans,
+   indices). Rejected: boxing stays at the boundary.
+</p>
+<ul>
+<li><strong>*<em>*Two ABI operands, or a second return slot.*</em>*</strong> No allocation, but every call site,</li>
+</ul>
+<p>
+  function value, closure, thunk and interface dispatch would have to describe the
+   wider signature, and the backend would return a pair. Rejected for now: it is a
+   calling-convention change for a shape the AST does not call hot.
+</p>
+<ul>
+<li><strong>*<em>*Pack value and flag into one word.*</em>*</strong> Works for <code>`bool?`</code> and <code>`float?`</code> bit tricks,</li>
+</ul>
+<p>
+  loses range or precision for <code>`int?`</code>, and needs per-type unwrap code. Rejected.
+</p>
+<ul>
+<li><strong>*<em>*Two parallel fields in the AST.*</em>*</strong> What the port would do today: <code>`line`</code> and</li>
+</ul>
+<p>
+  <code>`has_line`</code>, plus every site remembering both. That is the bug this prevents.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

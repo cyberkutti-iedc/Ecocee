@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0049-int-min-literal | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0049-int-min-literal
+</div>
+<article class="article">
+<h1>49. <code>`int`</code>'s minimum is a literal</h1>
+<ul>
+<li>Status: accepted, and implemented</li>
+<li>Date: 2026-12-08</li>
+</ul>
+<h2>Context</h2>
+<p>
+<code>`int`</code> is a 64-bit signed integer, so its smallest value is
+ <code>`-9223372036854775808`</code> (<code>`i64::MIN`</code>) and its largest is <code>`9223372036854775807`</code>.
+ The lexer read an integer literal as a positive magnitude and the parser put
+ the unary <code>`-`</code> on top, so the minimum had no spelling:
+</p>
+<pre><code>
+x = -9223372036854775808     # E0005: this integer is too large
+</code></pre>
+<p>
+The digits are 2^63, one past <code>`i64::MAX`</code>, so the lexer rejected them before the
+ parser ever saw the minus. The same held for every base (<code>`-0x8000000000000000`</code>,
+ <code>`-0b1`</code> followed by 63 zeros, <code>`-0o1000000000000000000000`</code>). Programs that needed
+ the minimum had to write <code>`-9223372036854775807 - 1`</code>, which is a subtraction, not
+ a constant, and <code>`tests/run-pass/int_arith.out`</code> only produced the value by
+ overflow.
+</p>
+<p>
+The self-hosted port has the mirror problem and one more: its lexer validated
+ the digits of a decimal literal but not a base-prefixed one, so it wrapped
+ <code>`0xFFFFFFFFFFFFFFFF`</code> to <code>`-1`</code> where the oracle reports <code>`E0005`</code>, and `tests/
+ compile-fail/int_base_too_large.kode` diverged there.
+</p>
+<h2>Decision</h2>
+<p>
+An integer whose magnitude is exactly 2^63 lexes as its own token, <code>`IntMin`</code>, in
+ every base. The parser folds a <code>`-`</code> <strong>*<em>*directly before*</em>*</strong> that token into a single
+ <code>`Int(i64::MIN)`</code> node whose span covers both tokens; the token in any other
+ position is <code>`E0005`</code>, with a help that names the one spelling that works.
+</p>
+<p>
+<code>`IntMin`</code> does not become a distinct name in <code>`kode tokens`</code>: it reports <code>`Int`</code>.
+ That dump is the self-hosting oracle, and the port's tokens carry source text
+ rather than values, so 2^63 is an ordinary integer literal there. The port
+ mirrors the rule instead: <code>`numbers.kode`</code> keeps the magnitude as a literal and
+ validates base-prefixed digits against 2^63, <code>`literals.kode`</code> knows the minimum's
+ magnitude and gives <code>`parse_int`</code> a sign, and <code>`expr.kode`</code> folds the same pair.
+</p>
+<h2>Alternatives</h2>
+<ul>
+<li><strong>*<em>*Let the lexer swallow the <code>`-`</code> into the literal.*</em>*</strong> Rejected: the lexer cannot</li>
+</ul>
+<p>
+  tell unary minus from subtraction, so <code>`a - 9223372036854775808`</code> would quietly
+   become <code>`a`</code> followed by a literal, and the tokens for <code>`--9223372036854775808`</code>
+   would depend on how many minuses the lexer chose to consume.
+</p>
+<ul>
+<li><strong>*<em>*Store integer literals as <code>`u64`</code>.*</em>*</strong> Rejected: one value would change the AST,</li>
+</ul>
+<p>
+  MIR operand and const types for every consumer of a literal.
+</p>
+<ul>
+<li><strong>*<em>*Saturate the literal to <code>`i64::MAX`</code>.*</em>*</strong> Rejected: a program that wrote the</li>
+</ul>
+<p>
+  minimum would get a different number with no error, which is the failure mode
+   the checked builtins exist to avoid.
+</p>
+<ul>
+<li><strong>*<em>*Accept 2^63 anywhere and wrap.*</em>*</strong> Rejected: a bare <code>`9223372036854775808`</code> would</li>
+</ul>
+<p>
+  become <code>`-9223372036854775808`</code>, which is not what its digits say.
+</p>
+<ul>
+<li><strong>*<em>*Arbitrary-precision literals.*</em>*</strong> A type feature, not a spelling fix.</li>
+</ul>
+<h2>Consequences</h2>
+<ul>
+<li><code>`-9223372036854775808`</code> is one <code>`Int`</code> node, so <code>`kode ast`</code> shows one literal and</li>
+</ul>
+<p>
+  <code>`kode fmt`</code> prints it back unchanged. Whitespace is not token-level, so
+   <code>`- 9223372036854775808`</code> folds the same way.
+</p>
+<ul>
+<li><code>`--9223372036854775808`</code> stays a negation of the minimum and wraps to the</li>
+</ul>
+<p>
+  minimum, like every other <code>`int`</code> negation (ADR 0009's wrapping rule); constant
+   folding already used <code>`wrapping_neg`</code>.
+</p>
+<ul>
+<li>The base spellings work too: <code>`-0x8000000000000000`</code>, the 2^63 binary form, and</li>
+</ul>
+<p>
+  the octal form. A bare 2^63 in any base is <code>`E0005`</code>, and its help now names the
+   negated spelling.
+</p>
+<ul>
+<li>The minimum is a literal, not a new type: <code>`int`</code> still cannot hold 2^63, and</li>
+</ul>
+<p>
+  <code>`u64`</code> still does not exist.
+</p>
+<ul>
+<li>The port's base-literal check is now the oracle's: an oversized <code>`0x`</code> / <code>`0b`</code> /</li>
+</ul>
+<p>
+  <code>`0o`</code> literal is <code>`E0005`</code> instead of a wrapped value, so <code>`tests/compile-fail`</code>
+   agrees again.
+</p>
+<ul>
+<li>The token stream for <code>`-9223372036854775808`</code> is <code>`Minus`</code>, <code>`Int`</code>, exactly what a</li>
+</ul>
+<p>
+  text-based lexer produces, so <code>`kode tokens`</code> and the port's dump stay equal.
+</p>
+<h2>Evidence</h2>
+<ul>
+<li><code>`tests/run-pass/int_min.kode`</code> (+ <code>`.out`</code>) writes the minimum, adds one, halves</li>
+</ul>
+<p>
+  it, multiplies by <code>`-1`</code>, and compares <code>`-0x8000000000000000`</code> with it.
+</p>
+<ul>
+<li><code>`tests/compile-fail/int_min_bare.kode`</code> (+ <code>`.err`</code>) pins <code>`E0005`</code> for a bare</li>
+</ul>
+<p>
+  2^63.
+</p>
+<ul>
+<li><code>`docs/reference/spec/01-lexical.md`</code> states the rule; <code>`CHANGELOG.md`</code> &quot;Unreleased&quot; records</li>
+</ul>
+<p>
+  it and refers to this ADR.
+</p>
+<ul>
+<li><code>`cargo test --workspace`</code> (including <code>`llvm_conformance`</code>), `cargo clippy</li>
+</ul>
+<p>
+  --workspace --all-targets -- -D warnings<code>` and `</code>kode fmt --check` pass, and
+   <code>`./scripts/selfhost.sh all`</code> is green, including the corpus gate over the new
+   program (7/7 in scope, 54 programs recorded out of scope).
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

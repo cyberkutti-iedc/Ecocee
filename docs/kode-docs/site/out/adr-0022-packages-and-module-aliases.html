@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0022-packages-and-module-aliases | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0022-packages-and-module-aliases
+</div>
+<article class="article">
+<h1>ADR 0022: Packages use <code>`kode.toml`</code> and qualified module aliases</h1>
+<p>
+Status: accepted for v0.6
+</p>
+<h2>Context</h2>
+<p>
+Imports already load files and merge every declaration into one namespace. That is easy to
+ understand but gives packages neither a root nor a boundary: <code>`import &quot;models/user&quot;`</code> is only a
+ relative path, and there is no way to say which names a module exposes.
+</p>
+<p>
+A full package manager (dependencies, versions, a registry, lockfiles) is a larger project and
+ needs network and supply-chain decisions. v0.6 takes the part that a compiler can own: a
+ package is a folder with a manifest, and modules can be reached by a qualified name.
+</p>
+<h2>Decision</h2>
+<ol>
+<li><strong>*<em>*A package is a folder with <code>`kode.toml`</code>.*</em>*</strong> The compiler walks up from the entry file and</li>
+</ol>
+<p>
+   uses the nearest manifest:
+</p>
+<p>
+   ```toml
+    [package]
+    name = &quot;shop&quot;
+    version = &quot;0.1.0&quot;
+    root = &quot;src&quot;
+    ```
+</p>
+<p>
+   <code>`name`</code> and <code>`version`</code> are metadata; <code>`root`</code> (default <code>`src`</code>) is the source folder.
+</p>
+<ol>
+<li><strong>*<em>*Bare imports are package-relative; <code>`./`</code> and <code>`../`</code> are file-relative.*</em>*</strong> The syntax already</li>
+</ol>
+<p>
+   distinguishes the two, so no existing program changes meaning. A missing root is E0407.
+</p>
+<ol>
+<li><strong>*<em>*<code>`import &quot;x&quot; as name`</code> is a qualifier, not a value.*</em>*</strong> <code>`name.fn(...)`</code>, <code>`name.CONST`</code> and</li>
+</ol>
+<p>
+   <code>`name.Class(...)`</code> resolve to declarations in that module. Because modules share one namespace,
+    aliases do too: they are program-wide names that may not hide a declaration (E0409) or repeat
+    (E0408). A local variable with the same name shadows the alias.
+</p>
+<ol>
+<li><strong>*<em>*<code>`pub`</code> gates module access.*</em>*</strong> The loader records which declarations are public. Qualified</li>
+</ol>
+<p>
+   access and <code>`from ... import`</code> only see public names (E0411); a name the file never defines is
+    E0405 or E0410. <code>`pub`</code> is tracked on functions, constants, classes, interfaces and enums.
+</p>
+<ol>
+<li><strong>*<em>*The shared namespace stays.*</em>*</strong> <code>`import &quot;./x&quot;`</code> still merges every declaration, as ADR 0011</li>
+</ol>
+<p>
+   describes. Making non-public items file-private needs module-local name resolution and is
+    deliberately left for a later milestone; enforcing it now would silently break existing code.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>A package works with no registry, no lockfile and no network access.</li>
+<li>Qualified access reads like the standard-library namespaces (<code>`json.parse`</code>), so the language has</li>
+</ul>
+<p>
+  one spelling for both.
+</p>
+<ul>
+<li>A module's private helpers remain reachable by an unqualified name today. The documented rule</li>
+</ul>
+<p>
+  is that <code>`pub`</code> controls import surfaces, not the shared namespace; the next step is to give each
+   file its own scope.
+</p>
+<ul>
+<li>Dependencies, versions that affect resolution, and publishing are still out of scope.</li>
+</ul>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

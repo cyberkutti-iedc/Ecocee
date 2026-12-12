@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0037-http-io-model | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0037-http-io-model
+</div>
+<article class="article">
+<h1>ADR 0037: The HTTP server I/O model</h1>
+<p>
+Status: <strong>*<em>*proposed*</em>*</strong> — the measurements are done and recorded below; the decisions
+ in §4 need the maintainer's approval before any of them is treated as settled.
+ Date: 2026-11-11.
+ Plan item: <code>`docs/planning/plan-fix-http-concurrency.md`</code>, Stage 2.
+ Evidence: <code>`benchmarks/http/report.md`</code> (&quot;Stage 2 — I/O model&quot;) and
+ <code>`benchmarks/http/stage2.sh`</code>.
+</p>
+<h2>1. Context</h2>
+<p>
+<code>`serve(port, handler)`</code> and <code>`serve_tls(port, cert, key, handler)`</code> are the only
+ long-running server paths in the runtime. Everything a service does at scale
+ depends on how those two loops accept, read, write and shed connections.
+</p>
+<p>
+When Stage 2 was written, the plan assumed one model existed
+ (thread-per-connection) and asked for an ADR plus measurements to choose among
+ three options. Since then the epoll loop landed on Linux without an ADR, so this
+ record has to do two jobs: document what actually ships, and decide what is
+ still open. <code>`crates/kode-rt/src/http_wire.rs`</code> contains:
+</p>
+<p>
+| Path | Lines | Where | Model |
+ |---|---:|---|---|
+ | <code>`mod epoll`</code> | 435 | <code>`cfg(target_os = &quot;linux&quot;)`</code> | readiness loop, non-blocking sockets, one epoll instance per worker thread, <code>`EPOLLEXCLUSIVE`</code> accept, <code>`write`</code> per response |
+ | <code>`threaded_loop`</code> | 35 | macOS, Windows | blocking, one thread per accepted connection |
+ | <code>`tls_event_loop`</code> | 48 | every OS | blocking, one thread per connection, 5 s handshake timeout (ADR 0034) |
+</p>
+<p>
+Shared by all three: HTTP/1.1 parsing with limits (<code>`8 KiB`</code> request line,
+ <code>`32 KiB`</code> headers, <code>`100`</code> headers, <code>`8 MiB`</code> body), keep-alive up to 10,000 requests
+ per connection, <code>`MAX_ACTIVE_CONNECTIONS = 1024`</code>, and workers from
+ <code>`KODE_HTTP_WORKERS`</code> (default <code>`max(4, available_parallelism)`</code>).
+</p>
+<p>
+Constraints that shaped this decision:
+</p>
+<ul>
+<li>One self-contained binary per program. A new runtime crate is added to <em>*every*</em></li>
+</ul>
+<p>
+  compiled program, so it needs approval and a binary-size number.
+</p>
+<ul>
+<li>No platform TLS, no async runtime, no <code>`tokio`</code>. The runtime is blocking code</li>
+</ul>
+<p>
+  with hand-written readiness where it matters.
+</p>
+<ul>
+<li>Windows has no <code>`epoll`</code>/<code>`kqueue`</code>; the equivalent is IOCP, which shares no code</li>
+</ul>
+<p>
+  with either loop.
+</p>
+<ul>
+<li>A TLS session is a state machine, so it cannot join the fd-level epoll loop</li>
+</ul>
+<p>
+  without making the parser transport-agnostic (ADR 0034 decided against it).
+</p>
+<h2>2. What Stage 2 asked for</h2>
+<blockquote><strong>*<em>*Stage 2 (ADR + measurements, no commitment)*</em>*</strong></blockquote>
+<blockquote>Compare on 1 vCPU / 1 GB server container, load gen in separate container:</blockquote>
+<blockquote>thread-per-connection (bounded), event loop (epoll/kqueue) + worker pool,</blockquote>
+<blockquote>event loop with <code>`mio`</code>. Measure RSS and peak RSS at 100/1000/10000 live idle</blockquote>
+<blockquote>keep-alive connections, RPS and p50/p99/p99.9 at c=100 and c=1000, CPU time</blockquote>
+<blockquote>per request, binary size delta, LOC, Windows story. Recommend one with</blockquote>
+<blockquote>rationale. ADR required.</blockquote>
+<h2>3. Measurements</h2>
+<p>
+Protocol: server in its own container, <code>`--cpus=1 --memory=1g`</code>, load generator in
+ a second container on the same network, <code>`oha`</code> 1.16.0 and <code>`wrk`</code> 4.2.0 as the two
+ independent generators. Full tables, machine details and the exact command are
+ in <code>`benchmarks/http/report.md`</code>; the numbers that drive this decision are:
+</p>
+<p>
+<strong>*<em>*Linux, epoll loop, 1 vCPU, 1 GiB, <code>`KODE_HTTP_WORKERS=1`</code>, <code>`/hello`</code>:*</em>*</strong>
+</p>
+<p>
+| generator | connections | requests/s | p50 | p99 | p99.9 | CPU µs/request |
+ |---|---:|---:|---:|---:|---:|---:|
+ | oha | 100 | 60,374 | 1.53 ms | 4.16 ms | 20.25 ms | 16.6 |
+ | wrk | 100 | 91,417 | 0.96 ms | 7.18 ms | — | — |
+ | oha | 1000 | 43,304 | 21.67 ms | 41.18 ms | 53.39 ms | 23.1 |
+ | wrk | 1000 | 61,247 | 15.62 ms | 31.69 ms | — | — |
+</p>
+<p>
+<strong>*<em>*Idle keep-alive connections (same server):*</em>*</strong>
+</p>
+<p>
+| attempted | served | closed before a response | peak container memory |
+ |---:|---:|---:|---:|
+ | 100 | 100 | 0 | 18.4 MB |
+ | 1,000 | 1,000 | 0 | 22.0 MB |
+ | 10,000 | 1,024 | 8,976 | 20.2 MB |
+</p>
+<p>
+<strong>*<em>*macOS, thread-per-connection fallback*</em>*</strong> (host machine, no CPU limit, so the
+ request rates are <em>*not*</em> comparable to the container above; the shape is):
+</p>
+<p>
+| measurement | value |
+ |---|---|
+ | <code>`oha`</code> c=100 | 123,145 req/s, p50 0.61 ms, p99 6.10 ms |
+ | <code>`oha`</code> c=1000 | 121,151 req/s, p50 6.63 ms, p99 41.05 ms |
+ | 500 simultaneous idle connections | 395 served (rest closed before a response), <strong>*<em>*396 threads*</em>*</strong>, RSS 1.9 MB → 11.9 MB |
+ | 10,000 simultaneous connections | 1,024 served, 178 dial failures |
+ | threads after all clients close | back to 1 |
+</p>
+<p>
+<strong>*<em>*Binary size.*</em>*</strong> The epoll loop costs nothing: it is in the runtime archive the
+ program already links. <code>`mio`</code> 1.x with <code>`os-poll`</code> and <code>`net`</code>, linked into a
+ <code>`staticlib`</code> that keeps every dependency object, adds <strong>*<em>*122,952 bytes*</em>*</strong> to the
+ archive; a real program would strip some of that at final link, so ~120 KB is an
+ upper bound.
+</p>
+<h2>4. Decision</h2>
+<ol>
+<li><strong>*<em>*Linux keeps the hand-written epoll loop.*</em>*</strong> It is measured, it needs no</li>
+</ol>
+<p>
+   crate, and it is the only model that holds 1,024 idle connections at ~20 MB
+    of container memory. <code>`mio`</code> would add ~120 KB to every program that touches
+    HTTP for an abstraction the runtime does not otherwise need, and the loop is
+    435 lines that already exist and are tested.
+</p>
+<ol>
+<li>**macOS and Windows keep the capped thread-per-connection fallback for</li>
+</ol>
+<p>
+   v1.0.** A second readiness backend (<code>`kqueue`</code>, IOCP) is a new 400-line module
+    per platform with its own tests, and the measured fallback already serves
+    ~120k req/s on one host and 1,024 connections. Deferring it is a scope
+    decision, not a claim that threads scale.
+</p>
+<ol>
+<li><strong>*<em>*The capacity contract is 1,024 concurrent connections per process*</em>*</strong>, for</li>
+</ol>
+<p>
+   plaintext and TLS alike, because <code>`MAX_ACTIVE_CONNECTIONS`</code> is shared and the
+    TLS path is thread-per-connection everywhere. This becomes documented
+    behaviour rather than a constant nobody knows.
+</p>
+<ol>
+<li><strong>*<em>*Shedding must be honest.*</em>*</strong> Today a connection above the cap is accepted and</li>
+</ol>
+<p>
+   then closed with no response: the 10,000-connection run served 1,024 and gave
+    the other 8,976 a bare close. Stage 1 of the plan promised <code>`503`</code> with
+    <code>`Connection: close`</code>. That is the next code change (with a test that opens
+    <code>`cap + 1`</code> connections), and it is deliberately <strong>*<em>*not*</em>*</strong> part of this ADR.
+</p>
+<ol>
+<li><strong>*<em>*No <code>`mio`</code>.*</em>*</strong> Rejected on size and on the fact that option 2a already exists.</li>
+<li><strong>*<em>*Revisit only on a measured requirement*</em>*</strong>: more than 1,024 concurrent</li>
+</ol>
+<p>
+   connections, or more than ~60k req/s per vCPU, or a workload where TLS
+    connections must exceed the cap. The TLS event loop is the first candidate,
+    because HTTPS is currently the weakest path.
+</p>
+<p>
+<code>`MAX_ACTIVE_CONNECTIONS`</code> stays a constant in this change. Making it
+ configurable (<code>`KODE_HTTP_MAX_CONNECTIONS`</code>) needs its own test that the cap is
+ enforced and that exceeding it answers 503, not a silent close.
+</p>
+<h2>5. Alternatives considered</h2>
+<ul>
+<li><strong>*<em>*Blocking thread-per-connection everywhere.*</em>*</strong> Simplest code, and fine on</li>
+</ul>
+<p>
+  macOS at 1,024 connections, but on the 1 vCPU container it would put a
+   blocked thread on every idle connection: the measured fallback used ~25 KB
+   RSS per idle connection on macOS, and thread stacks reserve far more virtual
+   address space on Windows (1 MB each by default), so 10,000 connections is not
+   reachable. It is also the model that cannot be measured above 1,024 without
+   changing the cap.
+</p>
+<ul>
+<li><strong>*<em>*<code>`mio`</code> with a worker pool (option 2b).*</em>*</strong> Cross-platform, would give Windows</li>
+</ul>
+<p>
+  IOCP for free. Rejected for v1.0: ~120 KB per binary, one more crate in the
+   runtime, and it duplicates a loop that is already working on the platform
+   where services run.
+</p>
+<ul>
+<li><strong>*<em>*<code>`kqueue`</code> + IOCP written by hand.*</em>*</strong> Best long-term shape on macOS/Windows,</li>
+</ul>
+<p>
+  but two new modules with platform-specific unsafe FFI, and no measured
+   workload currently justifies it. This is what decision 6 reopens.
+</p>
+<ul>
+<li><strong>*<em>*Event loop for TLS.*</em>*</strong> Would raise HTTPS capacity, but makes the parser</li>
+</ul>
+<p>
+  transport-agnostic (ADR 0034 §4 explains why it was not done), so it is a
+   larger change than the plaintext loop it would replace.
+</p>
+<h2>6. Consequences</h2>
+<ul>
+<li>The ROADMAP go/no-go checkpoint (&quot;Kode must clearly beat Python and Node on</li>
+</ul>
+<p>
+  requests per second and RAM, and be close to Go&quot;) can now be evaluated with
+   numbers instead of the in-repo Go client, whose source
+   (<code>`benchmarks/http/load.go`</code>) is missing from the tree and cannot be rebuilt.
+</p>
+<ul>
+<li>A service can state its capacity: ~60k req/s for a small plaintext handler on</li>
+</ul>
+<p>
+  one vCPU at c=100, degrading to ~43k at c=1,000 as queueing, not throughput,
+   becomes the limit; 1,024 connections; ~10–20 MB of container memory.
+</p>
+<ul>
+<li>Above the cap, clients currently see a closed socket. Until decision 4 lands,</li>
+</ul>
+<p>
+  that is documented behaviour and a load balancer health check will read it as
+   a failed request, not as backpressure.
+</p>
+<ul>
+<li>Windows inherits both the thread-per-connection model and the <code>`1 MB`</code> default</li>
+</ul>
+<p>
+  thread stack, so its practical ceiling is lower than macOS at the same cap.
+   This is the strongest argument for IOCP, and it is why decision 6 exists.
+</p>
+<ul>
+<li>No new dependency, no new unsafe code, no change to the binary model.</li>
+</ul>
+<h2>7. Open questions for the maintainer</h2>
+<ol>
+<li>Approve decision 4 (<code>`503`</code> + <code>`Connection: close`</code> above the cap) as the next</li>
+</ol>
+<p>
+   code change, with the <code>`cap + 1`</code> test?
+</p>
+<ol>
+<li>Is more than 1,024 concurrent connections a v1.0 requirement? If yes, that is</li>
+</ol>
+<p>
+   a <code>`kqueue`</code>/IOCP branch before release, not a constant change.
+</p>
+<ol>
+<li>Should <code>`MAX_ACTIVE_CONNECTIONS`</code> become configurable before v1.0, or is a fixed</li>
+</ol>
+<p>
+   documented cap acceptable?
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

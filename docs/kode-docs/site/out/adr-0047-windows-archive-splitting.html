@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0047-windows-archive-splitting | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0047-windows-archive-splitting
+</div>
+<article class="article">
+<h1>ADR 0047 — Runtime archive splitting on COFF and static linking on Windows</h1>
+<h2>Status</h2>
+<p>
+Accepted (2026-12-07).
+</p>
+<h2>Context</h2>
+<p>
+A hello world on macOS links to ~302 KB stripped, while the same program on
+ Windows measured ~6.86 MB. Two causes:
+</p>
+<ol>
+<li>Windows builds link fully statically (<code>`-static`</code> in <code>`platform_args`</code>), baking</li>
+</ol>
+<p>
+   the MinGW C runtime and libgcc into every binary.
+</p>
+<ol>
+<li><code>`build.rs`</code> did not split the runtime archive on Windows: <code>`core`</code> held the</li>
+</ol>
+<p>
+   whole <code>`kode-rt`</code> archive, so network objects could be pulled into programs
+    that never use the network. On macOS/Linux the split keeps them in <code>`net`</code>,
+    which is only linked when a smaller core-only link fails.
+</p>
+<h2>Decision</h2>
+<ul>
+<li>Attempt the same <code>`core`</code>/<code>`net`</code> split on COFF in <code>`build.rs`</code>, using the LLVM</li>
+</ul>
+<p>
+  tools (<code>`llvm-ar`</code>/<code>`llvm-nm`</code>) that ship with the Clang install Kode already
+   requires on Windows, with MinGW's <code>`ar`</code>/<code>`nm`</code> as a fallback. If no tool is
+   available or the split fails, fall back to embedding the whole archive (correct,
+   only larger), exactly as before.
+</p>
+<ul>
+<li>Keep fully static linking on Windows. The single <code>`.exe`</code> with no runtime DLL</li>
+</ul>
+<p>
+  dependency is the documented distribution promise; dynamic linking is not
+   supported and <code>`KODE_CC`</code> only changes the linker driver.
+</p>
+<ul>
+<li>Document expected sizes in <code>`docs/reference/windows.md`</code>.</li>
+</ul>
+<h2>Consequences</h2>
+<ul>
+<li>No Windows host is available in this repository's CI to measure the effect;</li>
+</ul>
+<p>
+  the split's success and any size reduction must be confirmed on a Windows
+   machine. The fallback guarantees builds never break because of a bad split.
+</p>
+<ul>
+<li>If the split succeeds, hello world on Windows should drop toward the macOS</li>
+</ul>
+<p>
+  floor; network programs keep paying for TLS/HTTP/PostgreSQL as before.
+</p>
+<ul>
+<li><code>`docs/audits/repository-audit.md`</code> A8 (runtime coupling) remains accurate until the</li>
+</ul>
+<p>
+  runtime itself is split into separate crates.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

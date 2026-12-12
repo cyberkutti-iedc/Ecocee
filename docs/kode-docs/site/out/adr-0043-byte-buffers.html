@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0043-byte-buffers | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0043-byte-buffers
+</div>
+<article class="article">
+<h1>43. Byte buffers, and integers in bases 2, 8 and 16</h1>
+<ul>
+<li>Status: accepted</li>
+<li>Date: 2026-11-13</li>
+<li>Work packet: WP-08</li>
+</ul>
+<h2>Context</h2>
+<p>
+The port reads bytes: a UTF-8 string is a sequence of bytes with character
+ boundaries to respect, an object file is bytes, and the IR text a compiler writes
+ is built byte by byte. On Stage 0 that work is done with <code>`s.byte_at(i)`</code> returning an
+ <code>`int`</code>, and with no way to hold a mutable run of bytes at all.
+</p>
+<p>
+Two gaps showed up at once when the WP-08 probe was written:
+</p>
+<pre><code>
+b = bytes(4)        # E0303: unknown type/function
+b.set(0, 0x6b)      # E0006: `0x6b` is not a valid number
+</code></pre>
+<p>
+The lexer accepts only decimal integers (<code>`42`</code>, <code>`1_000`</code>), so even the byte value in
+ the probe could not be written. <code>`docs/STATUS.md`</code> §1.4 has recorded fixed-width
+ numbers as missing since the language was written; the error message for <code>`u8`</code> and
+ <code>`i32`</code> already says they are a planned feature, and <code>`int`</code> is 64-bit everywhere:
+ sema types, MIR <code>`Ty::Int`</code>, and an LLVM <code>`i64`</code>.
+</p>
+<h2>Decision</h2>
+<h3>1. Integer literals in base 2, 8 and 16</h3>
+<p>
+<code>`0b1010`</code>, <code>`0o755`</code> and <code>`0x6b`</code> are integers. The prefix letter is accepted in either
+ case (<code>`0X`</code>), <code>`_`</code> may separate digits, and the value must fit in an <code>`int`</code>
+ (E0006 when the digits are not valid for the base, or the value is too large). A
+ base-prefixed literal is still an <code>`int`</code>: there is no new token kind, so every
+ existing consumer of integer literals (constant folding, <code>`match`</code> arms, array
+ sizes, codegen) works unchanged.
+</p>
+<p>
+Decimal floats are unchanged: <code>`0x`</code> is never part of a float, so <code>`0x1.5`</code> is
+ <code>`0x1`</code> followed by <code>`.5`</code>.
+</p>
+<h3>2. <code>`bytes(n)`</code> is a buffer of <code>`n`</code> bytes</h3>
+<pre><code>
+b = bytes(4)          # four zero bytes
+b.set(0, 0x6b)        # one byte, 0..=255
+b.size()              # 4
+b.get(0)              # 107
+</code></pre>
+<ul>
+<li><code>`bytes(n)`</code> allocates <code>`n`</code> zero bytes; a negative <code>`n`</code> is a runtime error.</li>
+<li><code>`size()`</code> and <code>`get(i)`</code> return <code>`int`</code>; <code>`get`</code> is bounds-checked and reports the line.</li>
+<li><code>`set(i, v)`</code> checks the index and that <code>`v`</code> is in <code>`0..=255`</code>. Out-of-range values are</li>
+</ul>
+<p>
+  a runtime error rather than a truncation, because a silent <code>`300 → 44`</code> is exactly
+   the class of bug the packet exists to remove.
+</p>
+<ul>
+<li>The type is <code>`bytes`</code>: it can be annotated, passed, returned, stored in a local and</li>
+</ul>
+<p>
+  compared for identity, but it is not printable, not a <code>`[int]`</code>, not iterable and
+   has no arithmetic. <code>`bytes`</code> is not a class, so it cannot be constructed with
+   <code>`bytes(...)`</code> syntax other than the builtin.
+</p>
+<h3>3. Representation: the packed-list object</h3>
+<p>
+A <code>`bytes`</code> value is a packed-list object (<code>`LIST | PACKED1`</code>): one header, a
+ <code>`Vec&lt;u8&gt;`</code>. Retain, release, drop, <code>`kode_list_len`</code>, <code>`kode_list_get8`</code> and
+ <code>`kode_list_set8`</code> are the ones lists already use; only <code>`kode_bytes_new`</code> and
+ <code>`kode_bytes_set`</code> (the <code>`0..=255`</code> check) are new. This keeps the object graph the
+ reference counter sees unchanged, so a <code>`bytes`</code> value is freed exactly like a list
+ and the leak checks keep their meaning.
+</p>
+<p>
+The consequence, and the reason it is written down: a <code>`bytes`</code> value and a <code>`[bool]`</code>
+ share a representation but not a type, so the type checker is the only thing that
+ distinguishes them. MIR therefore maps <code>`bytes`</code> to <code>`Ty::Ref`</code>, and <code>`set`</code>/<code>`get`</code> lower
+ to the packed accessors.
+</p>
+<h3>4. Fixed-width numbers stay out</h3>
+<p>
+<code>`u8`</code> and <code>`i32`</code> as <em>*numeric types*</em> would need new variants in <code>`Type`</code> and <code>`Ty`</code>,
+ promotion and mixing rules, LLVM <code>`i8`</code>/<code>`i32`</code> widths, overflow semantics and
+ printing. That is a language change large enough for its own ADR, and none of it is
+ needed to read bytes: <code>`get`</code> returns an <code>`int`</code> in <code>`0..=255`</code> and <code>`set`</code> accepts one.
+ The remaining half of the packet is tracked as <strong>*<em>*WP-08b*</em>*</strong> in
+ <code>`docs/planning/PLAN-self-hosting.md`</code> and stays <code>`E0303`</code> on purpose.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>The WP-08 probe (<code>`selfhost/spec/gates/wp08-bytes.kode`</code>) is <code>`met`</code>, and</li>
+</ul>
+<p>
+  <code>`tests/run-pass/bytes_buffers.kode`</code> covers zero-length buffers, a 100,000-byte
+   buffer, and passing and returning a buffer, with 0 leaks.
+</p>
+<ul>
+<li><code>`0x`</code>/<code>`0b`</code>/<code>`0o`</code> literals are covered by <code>`tests/run-pass/hex_literals.kode`</code>.</li>
+<li>Strings and byte buffers do not convert implicitly; a UTF-8 encoder will add</li>
+</ul>
+<p>
+  <code>`string → bytes`</code> when a stage needs it.
+</p>
+<ul>
+<li><code>`bytes`</code> is not printable: <code>`print(b)`</code> is E0203, the same as a class. Debugging</li>
+</ul>
+<p>
+  prints bytes with a loop over <code>`size()`</code>/<code>`get(i)`</code> for now.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

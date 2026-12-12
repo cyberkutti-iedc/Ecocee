@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>11-modules-tests-tools | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    11-modules-tests-tools
+</div>
+<article class="article">
+<h1>11. Modules, tests and tools</h1>
+<h2>Imports</h2>
+<p>
+An import names a file in quotes:
+</p>
+<pre><code>
+import &quot;./util&quot;
+import &quot;../lib/text&quot; as text
+from &quot;./models&quot; import User, Account
+</code></pre>
+<ul>
+<li>The path is relative to the file that writes it unless it starts without <code>`./`</code></li>
+</ul>
+<p>
+  or <code>`../`</code> and the file belongs to a package (see below).
+</p>
+<ul>
+<li><code>`.kode`</code> is added when the path has no extension.</li>
+<li>A file is read once, however many modules import it. A cycle is <code>`E0402`</code>.</li>
+<li>A module may not contain top-level statements (<code>`E0403`</code>).</li>
+<li>Imported files join one program-wide namespace (ADR 0011). <code>`import &quot;x&quot; as y`</code></li>
+</ul>
+<p>
+  adds the qualifier <code>`y`</code>; <code>`from &quot;x&quot; import a`</code> makes <code>`a`</code> reachable if it is
+   <code>`pub`</code> (<code>`E0405`</code>, <code>`E0411`</code>). Aliases may not repeat (<code>`E0408`</code>) or hide another
+   declaration (<code>`E0409`</code>).
+</p>
+<ul>
+<li><code>`pub`</code> gates qualified access and <code>`from`</code> imports. It does not yet hide a name</li>
+</ul>
+<p>
+  from the shared namespace; that needs module-local scopes and is a later
+   milestone (ADR 0022).
+</p>
+<h2>Packages</h2>
+<p>
+A package is a folder with a <code>`kode.toml`</code>. The compiler uses the nearest manifest
+ above the entry file:
+</p>
+<pre><code>
+[package]
+name = &quot;shop&quot;
+version = &quot;0.1.0&quot;
+root = &quot;src&quot;
+kode = &quot;0.3&quot;
+
+[dependencies]
+utils = { path = &quot;../utils&quot; }
+</code></pre>
+<ul>
+<li>A bare import is relative to <code>`root`</code>: <code>`import &quot;models/user&quot;`</code> reads</li>
+</ul>
+<p>
+  <code>`&lt;root&gt;/models/user.kode`</code>.
+</p>
+<ul>
+<li>A <code>`./`</code> or <code>`../`</code> import stays relative to the file.</li>
+<li><code>`import &quot;utils/util&quot;`</code> resolves inside the dependency named <code>`utils`</code> when the</li>
+</ul>
+<p>
+  package has that dependency.
+</p>
+<ul>
+<li><code>`kode.lock`</code> records the resolved paths and should be committed. <code>`kode install`</code></li>
+</ul>
+<p>
+  rewrites it; <code>`kode install --check`</code> reports a stale lock.
+</p>
+<p>
+The full package rules and limits are in [packages.md](../../guides/packages.md).
+</p>
+<h2>Standard-library namespaces</h2>
+<p>
+The library is reached through names that the compiler resolves statically:
+ <code>`json.parse`</code>, <code>`http.get`</code>, <code>`fs.read`</code>, <code>`time.now_ms`</code>, <code>`math.sqrt`</code> and <code>`pg.query`</code>.
+ These names are not imported and have no runtime module object (ADR 0020). A
+ local variable with the same name shadows the namespace.
+</p>
+<p>
+The native functions behind these names are listed in chapter 13.
+</p>
+<h2>Tests</h2>
+<p>
+A test is a declaration:
+</p>
+<pre><code>
+test &quot;addition&quot; {
+    assert(1 + 1 == 2)
+}
+</code></pre>
+<p>
+<code>`kode test file.kode`</code> runs every test in the file. A failing <code>`assert`</code> reports the
+ test name and exits non-zero. A test may use the same code as a normal program.
+</p>
+<h2>Tools</h2>
+<p>
+| Command | Does |
+ | --- | --- |
+ | <code>`kode run file.kode`</code> | compile and run |
+ | <code>`kode build file.kode`</code> | write an executable |
+ | <code>`kode check file.kode`</code> | type-check; <code>`--format=json`</code> for editors |
+ | <code>`kode fmt path`</code> | format; <code>`--check`</code> reports without writing |
+ | <code>`kode test file.kode`</code> | run <code>`test`</code> blocks |
+ | <code>`kode explain E0301`</code> | explain an error code |
+ | <code>`kode doctor`</code> | report the toolchain, packages and runtime state |
+ | <code>`kode doc path -o dir`</code> | generate an HTML reference for <code>`pub`</code> items |
+ | <code>`kode mir file.kode`</code> | print the MIR the compiler produced |
+ | <code>`kode tokens`</code>, <code>`kode ast`</code> | print lexer and parser dumps |
+ | <code>`kode target list`</code> | show build targets |
+ | <code>`kode lsp`</code> | start the language server |
+</p>
+<p>
+Formatting changes whitespace only (ADR 0016). Diagnostics have stable codes;
+ chapter 13 and <code>`docs/reference/errors/index.md`</code> list them.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

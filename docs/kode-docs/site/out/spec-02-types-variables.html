@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>02-types-variables | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    02-types-variables
+</div>
+<article class="article">
+<h1>2. Types, variables, constants</h1>
+<p>
+| Type | Meaning |
+ |---|---|
+ | <code>`int`</code> | 64-bit signed integer. <code>`+ - *`</code> wrap on overflow for now. |
+ | <code>`float`</code> | 64-bit IEEE decimal. Prints like <code>`3.0`</code>, <code>`0.5`</code>. |
+ | <code>`bool`</code> | <code>`true`</code> or <code>`false`</code> |
+ | <code>`string`</code> | immutable UTF-8 text, reference counted |
+ | <code>`bytes`</code> | a buffer of <code>`n`</code> bytes from <code>`bytes(n)`</code>; <code>`size()`</code>, <code>`get(i)`</code>, <code>`set(i, v)`</code> (ADR 0043) |
+ | <code>`StringBuilder`</code> | a growable text buffer from <code>`StringBuilder()`</code>; <code>`push(s)`</code>, <code>`build()`</code> (ADR 0044) |
+</p>
+<p>
+Numbers never convert automatically. Use <code>`int(x)`</code> and <code>`float(x)`</code>; mixing them is E0210.
+</p>
+<p>
+A <code>`bytes`</code> value is reference counted, is not printable, and is not a <code>`[int]`</code>: <code>`get(i)`</code>
+ returns an <code>`int`</code> in <code>`0..=255`</code> and <code>`set(i, v)`</code> rejects anything else. <code>`bytes`</code> is not a
+ class, so only the builtin creates one.
+</p>
+<p>
+A <code>`StringBuilder`</code> is reference counted and not printable either: <code>`push(s)`</code> appends a
+ string and <code>`build()`</code> returns everything pushed so far as a new string, leaving the
+ builder usable for more pushes. It exists because <code>`text = text + line`</code> copies the whole
+ text on every line.
+</p>
+<h2>Variables</h2>
+<pre><code>
+name = &quot;Asha&quot;          # the first assignment declares it; the type is fixed
+age: int = 30          # with an explicit type
+age = age + 1          # assigning again changes it
+age += 1               # also -=  *=  /=  %=
+</code></pre>
+<ul>
+<li><strong>*<em>*Block scope.*</em>*</strong> A variable lives until the end of the block (<code>`{ }`</code>) where it was first assigned.</li>
+</ul>
+<p>
+  Assigning to a name from an outer block changes that variable; it does not create a new one.
+</p>
+<ul>
+<li>A variable keeps the type of its first value (E0202).</li>
+<li>Unused variables give warning W0001. Names starting with <code>`_`</code> are exempt.</li>
+<li>A <code>`for`</code> loop variable belongs to the loop.</li>
+</ul>
+<h2>Constants</h2>
+<pre><code>
+const LIMIT = 100
+const PI = 3.14159
+</code></pre>
+<p>
+A constant is a plain literal value, can be used anywhere, and cannot be changed (E0312).
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

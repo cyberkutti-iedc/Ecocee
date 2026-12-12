@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0024-int-optionals-and-narrowing | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0024-int-optionals-and-narrowing
+</div>
+<article class="article">
+<h1>0024 — <code>`int?`</code>, <code>`float?`</code>, <code>`bool?`</code> and narrowing</h1>
+<p>
+Status: accepted, implemented for locals (branch <code>`feat/optional-numbers`</code>).
+</p>
+<h2>Context</h2>
+<p>
+<code>`T?`</code> is a nullable pointer today, which is free for strings, lists, maps and
+ classes (E0219 rejects <code>`int?`</code>, <code>`float?`</code> and <code>`bool?`</code>). Numbers and bools are
+ unboxed, so there is no spare bit pattern for <code>`none`</code> and boxing them would cost
+ an allocation per value -- against the memory budget in <code>`PLAN-v1.md`</code>.
+</p>
+<h2>Decision</h2>
+<ul>
+<li><strong>*<em>*Representation.*</em>*</strong> An optional number or bool is a pair: the value and a</li>
+</ul>
+<p>
+  <code>`present`</code> flag. In MIR that is two locals (or two object fields) of the same
+   lifetime, one byte of extra storage per value, no allocation, no indirection.
+   There is no <code>`Option&lt;i64&gt;`</code>-shaped heap object.
+</p>
+<ul>
+<li><strong>*<em>*Operations.*</em>*</strong> <code>`??`</code>, <code>`!`</code>, <code>`== none`</code> / <code>`!= none`</code> work as they do for heap</li>
+</ul>
+<p>
+  types; <code>`!`</code> raises the existing runtime error. <code>`?.`</code> stays a heap-type feature.
+</p>
+<ul>
+<li><strong>*<em>*Narrowing.*</em><em>*</strong> The checker narrows a <strong>*</em><em>*local variable*</em>*</strong> after</li>
+</ul>
+<p>
+  <code>`if x != none { ... }`</code>, <code>`while x != none { ... }`</code>, and in the code after
+   <code>`if x == none { return }`</code> / <code>`throw`</code>. Inside the narrowed region the variable's
+   type is <code>`T`</code>, so plain use is allowed. Narrowing ends at the end of the block,
+   or at any assignment to the variable. Fields, parameters and elements are not
+   narrowed in this version, and there is no aliasing narrowing (<code>`a? = b`</code>, then
+   using <code>`a!`</code>) -- those need an effect analysis and are out of scope.
+</p>
+<ul>
+<li><strong>*<em>*Diagnostics.*</em>*</strong> E0219 disappears for these three types once this ships; hover</li>
+</ul>
+<p>
+  and <code>`kode check`</code> still show the declared type (<code>`int?`</code>), never the narrowed one.
+</p>
+<ul>
+<li><strong>*<em>*Strings and interpolation.*</em>*</strong> <code>`&quot;${x}&quot;`</code> on an optional number prints <code>`none`</code> or</li>
+</ul>
+<p>
+  the number; the branch lives in the runtime formatter, not at the call site.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>Lists and maps of optionals (<code>`[int?]`</code>) need the pair representation in their</li>
+</ul>
+<p>
+  element layout too; that is a follow-up ADR, so <code>`[int?]`</code> stays an error
+   (E0219) for now.
+</p>
+<ul>
+<li>MIR gains a <code>`Ty::Opt(Ty)`</code> shape for scalars only; codegen sees the pair and a</li>
+</ul>
+<p>
+  select, not a new value class.
+</p>
+<ul>
+<li><code>`tests/run-pass/optional_numbers.kode`</code> (narrowing, <code>`??`</code>, <code>`!`</code>) and a</li>
+</ul>
+<p>
+  <code>`tests/compile-fail`</code> case for a non-narrowed use land with the implementation.
+</p>
+<ul>
+<li><strong>*<em>*Limit in this version.*</em><em>*</strong> An optional number or bool is a *</em>local*. Parameters,</li>
+</ul>
+<p>
+  return types, class fields, and list or map elements still report E0219,
+   because the pair lives in two locals while every other storage slot (an
+   argument block, a field, a list item) is one word. Lifting that means changing
+   argument blocks and field layout, so it is a follow-up.
+</p>
+<h2>Schedule</h2>
+<p>
+Branch <code>`feat/optional-numbers`</code>, after <code>`feat/channels`</code>: checker narrowing first,
+ then MIR pairs, then the formatter. Until then this ADR is the reference, and
+ <code>`int?`</code> reports E0219 with a pointer to it.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>README | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    README
+</div>
+<article class="article">
+<h1>Architecture decisions</h1>
+<p>
+One file per decision. The number is permanent: a decision is never renumbered,
+ and a withdrawn decision keeps its file with a new status line.
+</p>
+<h2>Numbering gaps</h2>
+<ul>
+<li><strong>*<em>*0021*</em>*</strong> is not present. It was never published. The gap is left open so that</li>
+</ul>
+<p>
+  later references and links do not silently point at a different decision.
+</p>
+<ul>
+<li><strong>*<em>*0052*</em>*</strong> is reserved by the open database-architecture change (PR #38,</li>
+</ul>
+<p>
+  <code>`docs/adr/0052-database-support-architecture.md`</code>). It is not part of this
+   tree yet. This repository uses 0053 and above until that change merges.
+</p>
+<ul>
+<li><strong>*<em>*0051*</em>*</strong> is the MIR ownership verifier, merged in PR #37.</li>
+</ul>
+<h2>Format</h2>
+<p>
+Each record has a title, a status, a context, a decision, consequences, and the
+ alternatives that were rejected. Keep the context short: link to the code and
+ the tests instead of repeating them.
+</p>
+<h2>Index</h2>
+<p>
+| ADR | Decision |
+ | --- | --- |
+ | 0001 | The compiler is written in Rust |
+ | 0002 | Ahead-of-time native compiler |
+ | 0003 | Cranelift first (historical) |
+ | 0004 | Syntax style |
+ | 0005 | Reference counting |
+ | 0006 | No inheritance |
+ | 0007 | Explicit return types |
+ | 0008 | Block-scoped variables |
+ | 0009 | Strict numbers |
+ | 0010 | MIR is the only backend input |
+ | 0011 | Imported files share one namespace |
+ | 0012 | Errors without unwinding |
+ | 0013 | Optionals for heap types |
+ | 0014 | Maps have string keys |
+ | 0015 | Named arguments |
+ | 0016 | <code>`fmt`</code> only changes whitespace |
+ | 0017 | A dynamic <code>`Json`</code> value and a plain-HTTP client |
+ | 0018 | Router, request and response |
+ | 0019 | Integer bit operators |
+ | 0020 | Standard-library namespaces |
+ | 0022 | Packages and module aliases |
+ | 0023 | <code>`finally`</code> blocks |
+ | 0024 | Int optionals and narrowing |
+ | 0025 | Git dependencies |
+ | 0026 | Channel typing |
+ | 0027 | Enum printing and slices |
+ | 0028 | Function values and closures |
+ | 0029 | Process execution |
+ | 0030 | Generic functions |
+ | 0031 | Printing collections |
+ | 0032 | Nesting limit |
+ | 0033 | PostgreSQL client |
+ | 0034 | TLS in the runtime |
+ | 0035 | LLVM backend |
+ | 0036 | Compiler version requirement |
+ | 0037 | HTTP I/O model |
+ | 0038 | Weak references |
+ | 0039 | Enum payloads |
+ | 0040 | Generic classes |
+ | 0041 | Optional scalar fields |
+ | 0042 | AST arena |
+ | 0043 | Byte buffers |
+ | 0044 | String builder |
+ | 0045 | <code>`stderr`</code> stream |
+ | 0046 | Target spec |
+ | 0047 | Windows archive splitting |
+ | 0048 | <code>`chr`</code> raises |
+ | 0049 | <code>`int`</code> min literal |
+ | 0050 | Object layout v2 |
+ | 0051 | MIR ownership verifier |
+ | 0053 | Documentation hierarchy |
+ | 0054 | Runtime subsystem organization |
+ | 0055 | Test organization |
+ | 0056 | Kode-source standard library |
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

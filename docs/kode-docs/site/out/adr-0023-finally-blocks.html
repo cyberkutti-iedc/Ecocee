@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0023-finally-blocks | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0023-finally-blocks
+</div>
+<article class="article">
+<h1>0023 — <code>`finally`</code> blocks</h1>
+<p>
+Status: accepted
+</p>
+<h2>Context</h2>
+<p>
+<code>`try`</code>/<code>`catch`</code> handles an error, but the language had no way to say &quot;run this
+ whatever happens&quot;. File handles, locks and counters that must be released on
+ every path had to be repeated in the block, in the handler and before every
+ <code>`return`</code>.
+</p>
+<h2>Decision</h2>
+<ul>
+<li><code>`try { } catch e { } finally { }`</code>; the <code>`finally`</code> block is optional, and a</li>
+</ul>
+<p>
+  <code>`try`</code> still always needs a <code>`catch`</code>.
+</p>
+<ul>
+<li><code>`finally`</code> runs when the block finishes normally, when it throws (after the</li>
+</ul>
+<p>
+  handler), when the handler throws again, and before a <code>`return`</code>, <code>`break`</code> or
+   <code>`continue`</code> that leaves the block.
+</p>
+<ul>
+<li>It cannot swallow an error: an error that is already travelling keeps</li>
+</ul>
+<p>
+  travelling after <code>`finally`</code> runs.
+</p>
+<ul>
+<li>No new error code: <code>`finally`</code> uses the existing error model.</li>
+</ul>
+<h2>Consequences</h2>
+<ul>
+<li>The lowerer keeps a stack of pending <code>`finally`</code> blocks together with the loop</li>
+</ul>
+<p>
+  depth at which they were entered (<code>`cleanups`</code> in <code>`kode-mir/src/lower/mod.rs`</code>).
+   <code>`return`</code> lowers every entry; <code>`break`</code> and <code>`continue`</code> lower only the entries
+   inside the loop being left.
+</p>
+<ul>
+<li>A handler is lowered with its own error target, so an error raised in the</li>
+</ul>
+<p>
+  handler still runs <code>`finally`</code> before it leaves the statement.
+</p>
+<ul>
+<li><code>`finally`</code> is lowered twice (once at the join point, once on the rethrow</li>
+</ul>
+<p>
+  path), which grows the code a little, the same way other duplicated
+   constructs do.
+</p>
+<ul>
+<li>Covered by <code>`tests/run-pass/finally.kode`</code>.</li>
+</ul>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0050-object-layout-v2-scalable-reference-mask | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0050-object-layout-v2-scalable-reference-mask
+</div>
+<article class="article">
+<h1>ADR 0050: object layout v2 — scalable reference mask</h1>
+<p>
+Status: <strong>*<em>*accepted*</em>*</strong> — classes and enum payloads with more than 64 slots are now
+ supported; E0237 is retired for both.
+</p>
+<h2>Context</h2>
+<p>
+Object layout v1 stored the reference mask and weak mask as single <code>`i64`</code> words,
+ which capped classes and enum payload variants at 63 fields (E0237). The cap was
+ a latent correctness issue: optional scalar fields take two slots, so a class with
+ 32 optional scalars already reached 64 slots. The WEAK flag (<code>`1 &lt;&lt; 22`</code>) also
+ overlapped the <code>`nfields`</code> field extracted from <code>`kind &gt;&gt; 16`</code>, which masked the
+ overflow in the old <code>`min(63)`</code> loops.
+</p>
+<h2>Decision</h2>
+<ol>
+<li><strong>*<em>*Extra mask words.*</em>*</strong> For objects with more than 64 slots, additional 64-bit</li>
+</ol>
+<p>
+   reference and weak mask words are stored immediately after the weak count
+    (offset 40), reference words first. The field data starts at
+    <code>`40 + 16 * (words - 1)`</code>, where <code>`words = ceil(slots / 64)`</code>. Objects with up to
+    64 slots keep the 40-byte base layout byte-for-byte.
+</p>
+<ol>
+<li><strong>*<em>*Slot-indexed masks.*</em>*</strong> Masks are bitsets indexed by slot, not field. Lowering</li>
+</ol>
+<p>
+   computes <code>`ref_words`</code>/<code>`weak_words`</code> arrays and stores word 0 inline (offsets 16/24)
+    and words 1.. as extra stores after allocation. The runtime reads them via
+    <code>`mask_word(p, first_offset, extra_offset, w)`</code>.
+</p>
+<ol>
+<li><strong>*<em>*Retire E0237.*</em>*</strong> The semantic check no longer rejects classes or enum payloads</li>
+</ol>
+<p>
+   above 63 fields; <code>`MAX_OBJECT_FIELDS`</code> is removed.
+</p>
+<ol>
+<li><strong>*<em>*Fix WEAK overlap.*</em>*</strong> <code>`WEAK`</code> moves from <code>`1 &lt;&lt; 22`</code> to <code>`1 &lt;&lt; 32`</code>, and <code>`nfields`</code></li>
+</ol>
+<p>
+   extraction masks with <code>`0xFFFF`</code>, so the two no longer overlap.
+</p>
+<ol>
+<li><strong>*<em>*Runtime sizes.*</em>*</strong> <code>`alloc_object`</code>/<code>`free_object`</code> use <code>`class_base(nfields)`</code>,</li>
+</ol>
+<p>
+   matching the compiler's <code>`payload_base(slots)`</code>. <code>`kode_weak_drop`</code> uses the same.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>Classes and enum payloads may have up to 65535 slots.</li>
+<li>Old archives (layout tag &lt; 3) are refused by the ABI check.</li>
+<li>Layout tag becomes <code>`layout=3`</code> with <code>`mask=bitset64/ext=16`</code>.</li>
+</ul>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0017-json-values-and-http-client | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0017-json-values-and-http-client
+</div>
+<article class="article">
+<h1>ADR 0017: A dynamic <code>`Json`</code> value and a plain-HTTP client</h1>
+<p>
+Status: accepted for v0.4
+</p>
+<h2>Context</h2>
+<p>
+Kode maps and lists are homogeneous and statically typed, so JSON — which mixes
+ strings, numbers, booleans, null, arrays and objects — cannot be represented by
+ them directly. The language has no generics, no <code>`Any`</code>, and enums carry no payload.
+ The HTTP server (<code>`serve`</code>) already exists, but callers need to parse request bodies
+ and call other services.
+</p>
+<h2>Decision</h2>
+<ol>
+<li>Add one built-in class, <code>`Json`</code>, with a <code>`kind: JsonKind`</code> field and payload fields</li>
+</ol>
+<p>
+   (<code>`int_value`</code>, <code>`float_value`</code>, <code>`string_value`</code>, <code>`list_value`</code>, <code>`map_value`</code>).
+    <code>`JsonKind`</code> is a built-in enum: <code>`Null`</code>, <code>`Bool`</code>, <code>`Int`</code>, <code>`Float`</code>, <code>`Str`</code>, <code>`List`</code>, <code>`Map`</code>.
+    The layout is defined in <code>`kode-sema/src/check/mod.rs`</code> and mirrored in
+    <code>`kode-rt/src/json.rs`</code>; the two must change together.
+</p>
+<ol>
+<li>Expose the value through functions and methods, not through its fields:</li>
+</ol>
+<p>
+   <code>`json_parse`</code>, the <code>`json_<em>*`</code> builders, <code>`is_null`</code>, <code>`as_*</em>`</code>, <code>`len`</code>, <code>`has`</code>, <code>`encode`</code>.
+    Accessors raise a normal Kode error when the kind is wrong, so they are catchable.
+</p>
+<ol>
+<li>Allow <code>`j[&quot;key&quot;]`</code> and <code>`j[i]`</code> as read-only indexing. A missing key or index raises an</li>
+</ol>
+<p>
+   error; assigning into a <code>`Json`</code> value is a compile error (E0211), because the value
+    is immutable.
+</p>
+<ol>
+<li>Implement the parser in the runtime with strict RFC 8259 syntax, a 256-level depth</li>
+</ol>
+<p>
+   limit, and cleanup of half-built containers on error so a caught parse error does
+    not leak.
+</p>
+<ol>
+<li>Add an HTTP client (<code>`http_get`</code>, <code>`http_post`</code>, <code>`http_request`</code>) in the runtime. It</li>
+</ol>
+<p>
+   supports plain <code>`http://`</code> only: <code>`kode-rt`</code> has no dependencies (it is built with
+    plain <code>`rustc`</code>), so there is no TLS stack. <code>`https://`</code> fails with a clear message.
+    Responses support <code>`Content-Length`</code> and chunked transfer encoding, use a 30-second
+    timeout and a 64 MiB body limit, and do not follow redirects.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>JSON is ergonomic for agents and services without adding generics or weakening the</li>
+</ul>
+<p>
+  strict type rules: every dynamic step is an explicit accessor call.
+</p>
+<ul>
+<li><code>`Json`</code> and <code>`HttpResponse`</code> are reserved names, like <code>`Error`</code>; user definitions are</li>
+</ul>
+<p>
+  duplicate-name errors.
+</p>
+<ul>
+<li>The runtime layout and the type checker's field list are a single contract. Both</li>
+</ul>
+<p>
+  sides document the field order, and any change needs a runtime ABI bump.
+</p>
+<ul>
+<li>TLS, redirects and a database client remain future work; the client API is shaped</li>
+</ul>
+<p>
+  so TLS can be added underneath it without changing Kode source.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

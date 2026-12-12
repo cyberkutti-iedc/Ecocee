@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0054-runtime-subsystem-organization | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0054-runtime-subsystem-organization
+</div>
+<article class="article">
+<h1>ADR 0054: Runtime subsystem organization</h1>
+<p>
+Status: <strong>*<em>*accepted*</em>*</strong> for the repository restructure.
+</p>
+<h2>Context</h2>
+<p>
+<code>`crates/kode-rt/src/`</code> has 29 files in one folder. Allocation and reference
+ counting, strings, lists, maps, JSON, HTTP, TLS, PostgreSQL, channels, processes
+ and time all sit side by side. The C ABI is correct, but the internal layout
+ gives no boundary for ownership, tests or review.
+</p>
+<h2>Decision</h2>
+<ol>
+<li>Split <code>`crates/kode-rt/src/`</code> into internal subsystems:</li>
+</ol>
+<p>
+   - <code>`core/`</code> — object header, reference counting, allocation, weak references,
+      leak counter.
+    - <code>`text/`</code> — strings, buffers, formatting.
+    - <code>`collections/`</code> — lists, maps.
+    - <code>`json/`</code> — value, builder, parser, encoder.
+    - <code>`net/`</code> — channels, tasks, HTTP wire, TLS, client, router.
+    - <code>`pg/`</code> — PostgreSQL protocol, SCRAM, URL, wire, pool.
+    - <code>`system/`</code> — files, processes, clock, math.
+</p>
+<ol>
+<li>These are Rust modules, not crates. A module may use <code>`core/`</code>; <code>`core/`</code> may not</li>
+</ol>
+<p>
+   use any other subsystem.
+</p>
+<ol>
+<li>Every exported <code>`extern &quot;C&quot;`</code> symbol keeps its name and signature. File moves</li>
+</ol>
+<p>
+   do not change the ABI.
+</p>
+<ol>
+<li><code>`crates/kode-rt/README.md`</code> lists each subsystem, its responsibility, its</li>
+</ol>
+<p>
+   dependencies and its ABI surface.
+</p>
+<ol>
+<li>Cross-subsystem calls go through the public Rust functions, not through</li>
+</ol>
+<p>
+   <code>`extern &quot;C&quot;`</code> symbols, when both sides are inside the runtime.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>The ABI is unchanged; only <code>`mod`</code> declarations and <code>`use`</code> paths move.</li>
+<li>A subsystem can be tested in isolation, which is a prerequisite for the</li>
+</ul>
+<p>
+  Kode-source standard library.
+</p>
+<ul>
+<li>Splitting a file that is already cohesive (for example <code>`http_wire.rs`</code>) is not</li>
+</ul>
+<p>
+  required by this ADR; do it only when a clear boundary exists.
+</p>
+<h2>Alternatives considered</h2>
+<ul>
+<li>One crate per subsystem: rejected for now; it multiplies manifests and</li>
+</ul>
+<p>
+  complicates the single runtime archive.
+</p>
+<ul>
+<li>Leave the flat layout: rejected; it blocks discoverability and test isolation.</li>
+</ul>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

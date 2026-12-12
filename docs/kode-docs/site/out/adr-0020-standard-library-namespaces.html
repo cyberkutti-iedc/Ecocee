@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0020-standard-library-namespaces | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0020-standard-library-namespaces
+</div>
+<article class="article">
+<h1>ADR 0020: Standard-library namespaces</h1>
+<p>
+Status: accepted for v0.4
+</p>
+<h2>Context</h2>
+<p>
+Every library function was a global name (<code>`json_parse`</code>, <code>`http_get`</code>, <code>`read_file`</code>). That
+ does not scale: adding <code>`parse`</code>, <code>`get`</code> or <code>`read`</code> to more than one area collides, and it
+ does not read like the Python the language is meant to feel like. Real modules and
+ packages are a larger project (qualified names, visibility, a manifest and a registry).
+</p>
+<h2>Decision</h2>
+<ol>
+<li>Recognise a small set of namespace names in method position: <code>`json`</code>, <code>`http`</code>, <code>`fs`</code>,</li>
+</ol>
+<p>
+   <code>`time`</code> and <code>`math`</code>. <code>`json.parse(text)`</code> is resolved before the receiver is evaluated,
+    so no module object exists at runtime.
+</p>
+<ol>
+<li>Each namespace entry is an alias for a row in <code>`std_fns`</code>. A table in</li>
+</ol>
+<p>
+   <code>`kode-sema/src/modules.rs`</code> maps <code>`(module, name)`</code> to the existing function, so there is
+    no new runtime code and no second implementation.
+</p>
+<ol>
+<li><code>`math`</code> also exposes the constants <code>`pi`</code> and <code>`e`</code>; a member expression <code>`math.pi`</code> has</li>
+</ol>
+<p>
+   type <code>`float`</code> and is folded to a float constant in MIR.
+</p>
+<ol>
+<li>A user variable with the same name shadows the namespace; the compiler checks the</li>
+</ol>
+<p>
+   scope before treating an identifier as a module. Modules are not reserved words, so
+    this does not break existing programs.
+</p>
+<ol>
+<li>Math functions are floats only: <code>`sqrt`</code>, <code>`abs`</code>, <code>`floor`</code>, <code>`ceil`</code>, <code>`round`</code>, <code>`pow`</code>,</li>
+</ol>
+<p>
+   <code>`min`</code>, <code>`max`</code>, <code>`sin`</code>, <code>`cos`</code>, <code>`tan`</code>, <code>`log`</code>, <code>`exp`</code>. <code>`log`</code> is the natural logarithm.
+    <code>`floor`</code>, <code>`ceil`</code> and <code>`round`</code> return floats, matching Python.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>Library calls read like Python without a runtime module or a new value type, and the</li>
+</ul>
+<p>
+  old global names keep working for existing code and tests.
+</p>
+<ul>
+<li>Real packages still need a module system. This table is deliberately a bridge, not a</li>
+</ul>
+<p>
+  replacement: when <code>`import`</code> gains qualified names, the aliases can become the
+   standard library's module definitions.
+</p>
+<ul>
+<li>Names are resolved statically, so a namespace call has no lookup cost.</li>
+</ul>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>Platform support | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    Platform support
+</div>
+<article class="article">
+<h1>Platforms</h1>
+<p>
+What Kode runs on, what each platform needs, and how each claim was checked.
+ <code>`docs/reference/windows.md`</code> has the Windows-specific setup; this page is the summary.
+</p>
+<h2>Supported targets</h2>
+<p>
+| OS | Architecture | Status | How it was validated |
+ |---|---|---|---|
+ | macOS 14+ | arm64 | <strong>*<em>*supported*</em>*</strong> | native, macOS 27.2 arm64 (M-series), Apple clang 21.0.0 |
+ | Linux (glibc) | arm64 | <strong>*<em>*supported*</em>*</strong> | native, Docker on the same arm64 host, Debian clang 19.1.7 |
+ | Linux (glibc) | x86-64 | <strong>*<em>*supported*</em><em>*</strong> | <strong>*</em><em>*emulated*</em>*</strong> only (Docker Desktop + Rosetta on arm64), Debian clang 19.1.7 |
+ | Windows | x86-64 | <strong>*<em>*preview*</em>*</strong> | CI builds, tests and publishes an archive; it has never been run by hand on a Windows machine |
+</p>
+<p>
+&quot;Emulated&quot; means the compiler and every test ran inside a Linux x86-64 container
+ whose instructions are translated by Rosetta. It is not the same as a native
+ x86-64 machine: timing numbers from it are meaningless, and a green run there
+ does not prove a native run is green. Native x86-64 validation is the main gap,
+ tracked in <code>`docs/STATUS.md`</code> (5.1, 5.2).
+</p>
+<h2>Cross-compilation</h2>
+<p>
+<code>`kode target list`</code> knows seven targets: <code>`macos-aarch64`</code> (native),
+ <code>`macos-x86_64`</code>, <code>`linux-x86_64`</code>, <code>`linux-aarch64`</code>, <code>`linux-x86_64-musl`</code>,
+ <code>`linux-aarch64-musl`</code> and <code>`windows-x86_64`</code>. A foreign one builds once its runtime
+ pack is installed, either shipped in the SDK or added with
+ <code>`kode target add &lt;name&gt; --path &lt;dir&gt;`</code>.
+</p>
+<p>
+| Target | Pack | Link and run |
+ |---|---|---|
+ | <code>`linux-aarch64-musl`</code> | shipped, <code>`status = verified`</code> | <strong>*<em>*yes*</em>*</strong> — static ELF built on macOS, executed in <code>`alpine:3.20`</code> (aarch64), <code>`hello world`</code>, exit 0, <code>`GNU_STACK`</code> RW |
+ | <code>`linux-x86_64-musl`</code> | shipped, <code>`status = verified`</code> | <strong>*<em>*yes*</em>*</strong> — static ELF, executed in <code>`alpine:3.20`</code> under <code>`--platform linux/amd64`</code>, exit 0 |
+ | <code>`linux-x86_64`</code>, <code>`linux-aarch64`</code> | built, <code>`status = unverified`</code> | no — glibc startup objects and <code>`libc.a`</code> are not redistributed here, so a pack has no sysroot to link against and the installer refuses it |
+ | <code>`windows-x86_64`</code> | built, <code>`status = unverified`</code> | no — see <code>`docs/reference/windows.md`</code> |
+ | <code>`macos-x86_64`</code> | none | no — not a released target |
+</p>
+<p>
+A pack is a directory with <code>`pack.toml`</code>, <code>`libkode_rt.a`</code>, <code>`sha256.archives`</code> and,
+ for ELF targets, a <code>`sysroot/`</code> holding <code>`crt1.o`</code>, <code>`crti.o`</code>, <code>`crtn.o`</code>, <code>`libc.a`</code> and
+ <code>`libunwind.a`</code>. <code>`status`</code> is not a label anyone writes by hand: <code>`tools/packs/build-packs.sh`</code>
+ links the pack's whole archive against its own sysroot and only then writes
+ <code>`verified`</code>. <code>`kode target add`</code> and <code>`tools/sdk/verify.sh`</code> both refuse anything else,
+ so a target that has never linked cannot be installed or shipped.
+</p>
+<p>
+For musl the sysroot is self-contained: rustc ships musl's <code>`libc.a`</code>, its startup
+ objects and <code>`libunwind.a`</code> in the target's <code>`self-contained`</code> directory, and the pack
+ build copies them in. Nothing is downloaded and no container is needed to link.
+</p>
+<h2>Required tools</h2>
+<p>
+| Tool | Requirement | Override |
+ |---|---|---|
+ | Rust | 1.91 or newer (workspace <code>`rust-version`</code>), stable | — |
+ | clang | <strong>*<em>*15 or newer*</em>*</strong>, see <code>`clang --version`</code>; on Windows it must be able to emit <code>`x86_64-w64-mingw32`</code> objects (the official LLVM build can) | <code>`KODE_CLANG`</code>, then <code>`CLANG`</code>, then <code>`clang`</code> on <code>`PATH`</code> |
+ | C compiler / linker driver | <code>`cc`</code> (macOS Command Line Tools, gcc on Linux), MinGW-w64 <code>`gcc`</code> on Windows | <code>`KODE_CC`</code>, then <code>`CC`</code> |
+ | <code>`strip`</code> | optional; only <code>`kode build --release`</code> uses it on Unix | — |
+</p>
+<p>
+Those are the requirements of a <strong>*<em>*source checkout*</em>*</strong>, where <code>`kode`</code> shells out to
+ <code>`clang`</code> to lower IR and to the C compiler to link. A <strong>*<em>*managed installation*</em>*</strong>
+ (<code>`docs/guides/toolchain.md`</code>) bundles <code>`kode-codegen`</code> and <code>`ld64.lld`</code> and needs none of the
+ three; on macOS it still needs the machine's own SDK or command line tools, because
+ the <code>`.tbd`</code> stubs it links against are derived from that SDK on that machine.
+</p>
+<h2>Runtime environment variables</h2>
+<p>
+| Variable | Effect | Default |
+ |---|---|---|
+ | <code>`KODE_LEAK_CHECK`</code> | count live objects and exit 3 if any are left at the end | off |
+ | <code>`KODE_TASK_STACK_MB`</code> | stack reserved for each <code>`spawn`</code> task, 1–1024 MiB; a task may recurse, so the default is generous | 64 |
+ | <code>`KODE_HTTP_WORKERS`</code> | server worker threads | <code>`max(4, cores)`</code> |
+ <code>`kode doctor`</code> prints the resolved clang and linker driver with their versions.
+</p>
+<h3>macOS</h3>
+<pre><code>
+xcode-select --install          # clang, cc, strip
+rustup toolchain install stable
+cargo build --release -p kode-cli
+</code></pre>
+<p>
+Apple clang 15+ is supported; 21.0.0 is what the current numbers were measured
+ with. Homebrew's LLVM also works: <code>`KODE_CLANG=&quot;$(brew --prefix llvm)/bin/clang&quot;`</code>.
+</p>
+<h3>Linux</h3>
+<pre><code>
+sudo apt-get install -y clang gcc libc6-dev    # Debian/Ubuntu
+rustup toolchain install stable
+cargo build --release -p kode-cli
+</code></pre>
+<p>
+Any distribution clang 15 or newer works; Debian's clang 19.1.7 is what CI
+ installs. <code>`gcc`</code> (or another <code>`cc`</code>) is needed for linking only.
+</p>
+<h3>Windows</h3>
+<p>
+Windows is a preview target: the compiler builds and links through MinGW-w64, but
+ no released artifact exists. It has built, linked and run programs on GitHub's
+ <code>`windows-latest`</code> runner; it has never been run by hand on a user's machine, and the
+ standalone Windows SDK does not link with TLS yet (see <code>`docs/guides/toolchain.md`</code>).
+ Follow <code>`docs/reference/windows.md`</code>:
+</p>
+<pre><code>
+winget install BrechtSanders.WinLibs.POSIX.UCRT   # gcc + linker
+winget install LLVM.LLVM                          # clang 15+
+rustup toolchain install stable-x86_64-pc-windows-gnu
+rustup default stable-x86_64-pc-windows-gnu
+cargo build --release -p kode-cli
+</code></pre>
+<p>
+The GNU Rust toolchain is required: the runtime archive is linked by gcc, and an
+ MSVC-built archive references symbols MinGW cannot resolve (<code>`__chkstk`</code>,
+ <code>`__CxxFrameHandler3`</code>).
+</p>
+<h2>Continuous integration</h2>
+<p>
+<code>`.github/workflows/ci.yml`</code> runs on every push to <code>`main`</code> and every pull request.
+ A pull request builds the two x86-64 platforms; <code>`main`</code>, a manual run
+ (<code>`workflow_dispatch`</code>) and a pull request carrying the <code>`full-ci`</code> label add the
+ arm64 pair.
+</p>
+<p>
+| Job | Runner | Actual architecture |
+ |---|---|---|
+ | <code>`test (linux-x86_64)`</code> | <code>`ubuntu-24.04`</code> | x86-64, native |
+ | <code>`test (linux-aarch64)`</code> | <code>`ubuntu-24.04-arm`</code> | arm64, native (<code>`main`</code> or <code>`full-ci`</code>) |
+ | <code>`test (macos-aarch64)`</code> | <code>`macos-15`</code> | arm64, native (<code>`main`</code> or <code>`full-ci`</code>) |
+ | <code>`test (windows-x86_64)`</code> | <code>`windows-latest`</code> | x86-64, native |
+</p>
+<p>
+Each test job asserts <code>`uname -m`</code> matches the architecture it claims before
+ building, installs clang explicitly (apt on Linux, Chocolatey LLVM on Windows,
+ the system Command Line Tools on macOS after verifying they exist), reuses the
+ dependency build with <code>`Swatinem/rust-cache`</code>, and then runs the same gates in the
+ same order:
+</p>
+<ol>
+<li><code>`cargo build -p kode-cli --bin kode`</code> (clippy compiles every target anyway)</li>
+<li><code>`cargo clippy --workspace --all-targets -- -D warnings`</code> (the two x86-64 jobs;</li>
+</ol>
+<p>
+   <code>`cfg(windows)`</code> code is the only platform-specific source)
+</p>
+<ol>
+<li><code>`cargo test --workspace`</code> with <code>`KODE_LEAK_CHECK=1`</code>, which already includes the</li>
+</ol>
+<p>
+   conformance and <code>`memory_safety`</code> test targets
+</p>
+<ol>
+<li><code>`kode fmt tests/run-pass tests/std std examples --check`</code> (Linux x86-64 only)</li>
+</ol>
+<p>
+The release binary and the ELF link checks are their own job on Linux x86-64 —
+ <code>`cargo build --release -p kode-cli`</code>, the third-party notices, a hello world built
+ and run with it, the archive split (<code>`ar`</code>, <code>`nm`</code>, <code>`strip`</code>), the TLS selection and a
+ request against a plaintext HTTP server. They used to run inside every platform
+ of the matrix, where three of them rebuilt the whole workspace to test a linker
+ that only differs on Linux.
+</p>
+<p>
+The file-only checks share one job: the measured block in <code>`docs/STATUS.md`</code>, the
+ site status snapshot, the benchmark report header, the relative links and
+ <code>`cargo fmt --all --check`</code>.
+</p>
+<p>
+There is no skip list and no <code>`continue-on-error`</code>: a failing platform is a red
+ build. The one environmental constraint is <code>`ubuntu-24.04-arm`</code>, which GitHub only
+ offers to public repositories; in a private fork that job will not start, and the
+ arm64 Linux gate has to run on a self-hosted arm64 runner instead.
+</p>
+<h2>Known limitations</h2>
+<ul>
+<li><strong>*<em>*Windows*</em>*</strong> failed its first CI runs (November 2026) on four issues, all fixed:</li>
+</ul>
+<p>
+  <code>`-fPIC`</code> was passed to MSVC-target clang, the compiler used the 1 MB Windows
+   main-thread stack and crashed on deeply nested source instead of reporting
+   E0118, objects were emitted for the MSVC ABI while MinGW links them, and the
+   LSP end-to-end test interpolated a <code>`C:\...`</code> path into hand-built JSON, so the
+   <code>`didOpen`</code> request was unparseable and the server (correctly) published no
+   diagnostics. Clang now targets <code>`x86_64-w64-mingw32`</code>, every command runs on a
+   64 MB thread, and the harness sends a <code>`/`</code>-separated URI. The job has to turn
+   green before Windows leaves preview.
+</p>
+<ul>
+<li><strong>*<em>*Linux x86-64*</em>*</strong> was validated under Rosetta emulation only; see above.</li>
+<li><code>`exec`</code> and the compiler's own clang/linker calls force the fork/exec path so a</li>
+</ul>
+<p>
+  failed <code>`exec`</code> is reported as an error. On Windows there is no fork; <code>`std`</code>'s
+   normal error reporting applies.
+</p>
+<ul>
+<li>Signals: a program killed by a signal reports <code>`code = -1`</code> from <code>`exec`</code>.</li>
+<li><code>`kode build`</code> writes the <code>`.ll`</code> and object files next to the output, so the</li>
+</ul>
+<p>
+  output directory must be writable even for <code>`kode run`</code> (which uses a temporary
+   directory).
+</p>
+<ul>
+<li>Old clang versions (14 and older) are untested and may reject the generated IR.</li>
+</ul>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>10-optionals-errors | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    10-optionals-errors
+</div>
+<article class="article">
+<h1>10. Optionals and errors</h1>
+<h2>Optionals</h2>
+<pre><code>
+class User {
+    name: string
+    nickname: string? = none
+}
+
+u: User? = none
+print(u == none)
+name = u?.name ?? &quot;guest&quot;       # ?. stops at none, ?? gives a default
+first = u!                       # stop with an error if it is none
+</code></pre>
+<ul>
+<li><code>`T?`</code> can hold a value of type <code>`T`</code> or <code>`none`</code>. It works for <code>`string`</code>, lists, maps, classes,</li>
+</ul>
+<p>
+  and for <code>`int`</code>, <code>`float`</code> and <code>`bool`</code>.
+</p>
+<ul>
+<li><code>`int?`</code>, <code>`float?`</code> and <code>`bool?`</code> are stored as a pair (the value and a <code>`present`</code> flag): no boxing</li>
+</ul>
+<p>
+  and no allocation. They work as a <strong>*<em>*local variable*</em><em>*</strong> and as a <strong>*</em><em>*class field*</em>*</strong> (ADR 0041): a
+   field takes two slots, the value and the flag, and every read hands back the pair, so <code>`??`</code>,
+   <code>`!`</code>, <code>`== none`</code> and narrowing behave as they do for a local. They also work as a parameter
+   and as a return type: the pair travels across the call boxed (one reference, <code>`null`</code> for
+   none), and the callee decodes it into the same two locals (ADR 0041). A list or map of them
+   is still E0219.
+</p>
+<ul>
+<li>A value that may be none cannot be used with <code>`.`</code> or passed where <code>`T`</code> is needed (E0220).</li>
+</ul>
+<p>
+  Use <code>`?.`</code>, <code>`??`</code> or <code>`!`</code>.
+</p>
+<ul>
+<li>Narrowing: after <code>`if x != none { ... }`</code>, inside <code>`while x != none { ... }`</code>, and in the code</li>
+</ul>
+<p>
+  after <code>`if x == none { return }`</code> (or <code>`throw`</code>), <code>`x`</code> has type <code>`T`</code> again. Narrowing ends at the
+   end of the block, or at any assignment to <code>`x`</code>.
+</p>
+<ul>
+<li><code>`?.`</code> works on fields whose type is a heap type (string, list, map, class), and on an</li>
+</ul>
+<p>
+  optional-number field when the object itself may be none.
+</p>
+<ul>
+<li><code>`&quot;${x}&quot;`</code> and <code>`print(x)`</code> on an optional number write the number or <code>`none`</code>.</li>
+</ul>
+<pre><code>
+n: int? = none
+n = 5
+print(n ?? 0, n == none, n! + 1)
+if n != none {
+    print(n * 2)          # narrowed to int inside the branch
+}
+</code></pre>
+<h2>Errors</h2>
+<pre><code>
+fn parse(s: string) -&gt; int {
+    if s == &quot;bad&quot; {
+        throw &quot;not a number: ${s}&quot;                # short for Error(message: ...)
+    }
+    if s == &quot;neg&quot; {
+        throw Error(message: &quot;negative&quot;, code: 7)
+    }
+    return 42
+}
+
+v = parse(&quot;bad&quot;) catch e {          # handle one expression
+    print(e.message)
+    -1                              # the value of the catch block
+}
+
+try {                               # handle a block
+    parse(&quot;bad&quot;)
+} catch err {
+    print(err.message, err.code)
+} finally {
+    print(&quot;done&quot;)                  # runs on both paths
+}
+</code></pre>
+<ul>
+<li>An error that is not caught leaves the function and goes to its caller.</li>
+</ul>
+<p>
+  At the top of the program it prints <code>`kode: error: message`</code> and exits with code 1.
+</p>
+<ul>
+<li>The block after <code>`catch`</code> must end with a value (when the call has one), or with <code>`return`</code>,</li>
+</ul>
+<p>
+  <code>`break`</code>, <code>`continue`</code> or <code>`throw`</code> (E0227).
+</p>
+<ul>
+<li><code>`assert(cond)`</code> throws an <code>`Error(&quot;assertion failed at line N&quot;)`</code>.</li>
+<li>Index and key errors, division by zero and <code>`!`</code> on none stop the program; they are not catchable yet.</li>
+<li><code>`catch`</code> can be left out when you only need cleanup: <code>`try { use(f) } finally { close(f) }`</code></li>
+</ul>
+<p>
+  lets the error travel on after <code>`finally`</code> runs.
+</p>
+<ul>
+<li><code>`finally`</code> runs when the block finishes, when it throws, when its handler throws again,</li>
+</ul>
+<p>
+  and before a <code>`return`</code>, <code>`break`</code> or <code>`continue`</code> that leaves the block. It cannot swallow an
+   error: a caught error still leaves the function.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

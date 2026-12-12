@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0035-llvm-backend | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0035-llvm-backend
+</div>
+<article class="article">
+<h1>ADR 0035: LLVM as the production backend</h1>
+<p>
+Status: implemented (2026-11-09). LLVM became the default in B7 and the only
+ backend in B8; Cranelift, its crates and the backend-selection flag are gone.
+ <code>`--backend=llvm`</code> is still accepted as a no-op. Supersedes the &quot;Cranelift only&quot;
+ assumption in ADR 0002.
+</p>
+<h2>Context</h2>
+<p>
+Cranelift is fast to compile and has carried the language through M7, but the
+ benchmark report has shown a stable gap against C <code>`-O2`</code> that is code quality,
+ not runtime work: <code>`fib`</code> 1.62x, the hot loop 2.40x, <code>`mandel`</code> 1.4x on the same
+ machine, with the same runtime functions. Instruction selection, register
+ allocation and the absence of a loop optimizer live in the backend, and
+ Cranelift's optimizer is deliberately minimal.
+</p>
+<p>
+Two paths were possible: keep improving the Cranelift lowering, or emit LLVM IR
+ and let <code>`clang`</code>/LLVM own optimization. The maintainer chose LLVM as the final
+ production backend and as the only backend once it passes conformance.
+</p>
+<h2>Decision</h2>
+<ol>
+<li><strong>*<em>*A new crate, <code>`crates/kode-llvm`</code>, emits textual LLVM IR*</em>*</strong> from <code>`MirProgram`</code></li>
+</ol>
+<p>
+   and nothing else. Rule 4 still holds: the backend (<code>`kode-llvm`</code>, the linker is <code>`kode-link`</code>) may not read the AST,
+    and the LLVM crate must not either.
+</p>
+<ol>
+<li><strong>*<em>*No <code>`llvm-sys`</code>, no <code>`inkwell`</code>, no embedded LLVM.*</em>*</strong> The compiler writes <code>`.ll`</code></li>
+</ol>
+<p>
+   text to a temporary directory and invokes <code>`clang -O2 -c`</code> to produce the
+    object, then links with the same runtime archive the Cranelift path links.
+    The compiler stays buildable with <code>`cargo build`</code> alone; LLVM is a build-time
+    tool, never a Rust dependency.
+</p>
+<ol>
+<li><strong>*<em>*A missing <code>`clang`</code> is a clear error*</em>*</strong>, not a fallback: <code>`E0900`</code> (toolchain)</li>
+</ol>
+<p>
+   &quot;the LLVM backend needs <code>`clang`</code> on PATH&quot;, with the exact command that failed.
+    There is no fallback in either direction; after B8 <code>`--backend=cranelift`</code>
+    reports that the backend was removed.
+</p>
+<ol>
+<li><strong>*<em>*LLVM becomes the default*</em>*</strong> when and only when all of these pass on LLVM:</li>
+</ol>
+<p>
+   the full <code>`tests/run-pass`</code> suite with <code>`KODE_LEAK_CHECK=1`</code>, the full
+    <code>`tests/compile-fail`</code> suite, <code>`examples/*.kode`</code> under <code>`kode check`</code>, the fmt
+    round-trip, the HTTP/TLS runtime tests, and the benchmark report showing no
+    correctness or memory regression. While any of them fails, <code>`main`</code> keeps
+    Cranelift as default and the LLVM work stays on its branch.
+</p>
+<ol>
+<li><strong>*<em>*Cranelift is removed*</em>*</strong> after LLVM has been the default for the full gate,</li>
+</ol>
+<p>
+   together with its dependencies, the backend-selection machinery and the
+    <code>`cranelift`</code> module names (done in B8). The runtime archive and <code>`RtFn`</code> table
+    stay the contract between MIR and the runtime.
+</p>
+<h2>Staged migration</h2>
+<p>
+Each stage is a separate branch, and each one ends with the full gate
+ (<code>`cargo build`</code>, leak-checked tests, clippy, fmt check, <code>`kode check`</code>, hello size)
+ plus a diff of the produced binary's behaviour against Cranelift on the same
+ program:
+</p>
+<p>
+| Stage | Branch | Scope |
+ |---|---|---|
+ | B1 | <code>`feat/llvm-primitives`</code> | crate, <code>`--backend=llvm`</code>, module/function/global emission, ints, floats, bools, arithmetic, comparisons, branches, direct calls, <code>`println`</code> of primitives |
+ | B2 | <code>`feat/llvm-runtime`</code> | the <code>`kode_rt_*`</code> ABI: strings, retain/release placement from MIR, string concat and comparison |
+ | B3 | <code>`feat/llvm-collections`</code> | lists, maps, indexing, iteration, bounds panics |
+ | B4 | <code>`feat/llvm-objects`</code> | classes, generics (monomorphized by sema already), closures and their environments |
+ | B5 | <code>`feat/llvm-async`</code> | errors/optional returns, channels, tasks, <code>`await`</code> |
+ | B6 | <code>`feat/llvm-default`</code> | flip the default after full conformance; benchmark report |
+ | B7 | <code>`feat/llvm-remove-cranelift`</code> | delete the Cranelift backend and its dependencies |
+ | B8 | <code>`docs/llvm`</code> | README, PLAN, STATUS, spec chapter 12, benchmark notes |
+</p>
+<h2>Alternatives</h2>
+<ul>
+<li><strong>*<em>*<code>`inkwell`</code>/<code>`llvm-sys`</code> bindings.*</em>*</strong> Idiomatic Rust API, but pins the compiler</li>
+</ul>
+<p>
+  to one LLVM major version, makes <code>`cargo build`</code> depend on <code>`llvm-config`</code>, and
+   adds a large C++ dependency to a project whose selling point is a small,
+   simple build. Rejected.
+</p>
+<ul>
+<li><strong>*<em>*Keep Cranelift and improve it.*</em>*</strong> No loop-level optimizer to build on; the</li>
+</ul>
+<p>
+  measured gaps would need hand-written passes in this repository. Rejected by
+   the maintainer's decision.
+</p>
+<ul>
+<li><strong>*<em>*Emit object files directly through LLVM's C API.*</em>*</strong> Same coupling problem as</li>
+</ul>
+<p>
+  <code>`llvm-sys`</code>, without the Rust ergonomics.
+</p>
+<ul>
+<li><strong>*<em>*A third backend later (e.g. wasm).*</em>*</strong> Textual IR behind a <code>`Backend`</code> trait</li>
+</ul>
+<p>
+  leaves that door open without promising it.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>Building a Kode program now needs a C toolchain with LLVM: <code>`clang`</code> is already</li>
+</ul>
+<p>
+  required for linking, so on the supported platforms this adds no new
+   dependency, but LLVM 15+ is a documented requirement and <code>`kode doctor`</code> will
+   report the detected version.
+</p>
+<ul>
+<li>Compile time will grow (clang invocation per program, roughly 50-150 ms on the</li>
+</ul>
+<p>
+  benchmark machine). This is a build-time cost, not a runtime one, and it is
+   measured in the benchmark report rather than assumed.
+</p>
+<ul>
+<li>The IR is text: readable in <code>`kode mir --backend=llvm`</code> output and debuggable</li>
+</ul>
+<p>
+  with <code>`clang -S`</code>, but larger than a bitcode path would be. Temporary files go
+   under the existing build directory and are cleaned up.
+</p>
+<ul>
+<li>During the migration two backends had to stay behaviourally identical and</li>
+</ul>
+<p>
+  every conformance test ran on both. Since B8 there is one backend, so the
+   suite now compares against the checked-in expectations and the runtime
+   contract instead of a second implementation.
+</p>
+<ul>
+<li>Binary size may change; the 1 MB budget is already missed (STATUS), so the B7</li>
+</ul>
+<p>
+  gate compared against the Cranelift build and recorded the delta rather than
+   pretending the budget was met.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

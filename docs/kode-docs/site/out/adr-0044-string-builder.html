@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0044-string-builder | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0044-string-builder
+</div>
+<article class="article">
+<h1>44. <code>`StringBuilder`</code>: a growable buffer for building text</h1>
+<ul>
+<li>Status: accepted, and implemented</li>
+<li>Date: 2026-11-18</li>
+<li>Work packet: WP-09</li>
+</ul>
+<h2>Context</h2>
+<p>
+S5 emits LLVM IR as text. Written the only way the language allows today, every
+ line of output copies everything written before it:
+</p>
+<pre><code>
+text = text + line      # copies the whole text once per line
+</code></pre>
+<p>
+For <em>*n*</em> bytes of output that is about <em>*n*</em>²/2 bytes copied, so a 1 MB module moves
+ half a terabyte. The WP-09 probe was one line of the shape the backend needs, and
+ it failed at the first token:
+</p>
+<pre><code>
+sb = StringBuilder()    # E0206: unknown function `StringBuilder`
+</code></pre>
+<p>
+<code>`docs/architecture/self-hosting.md`</code> listed &quot;no growable string builder&quot; as a gap from the
+ first version of the plan; it is the last language feature S2–S5 need that is not
+ about diagnostics (WP-10, <code>`stderr`</code>) or process output (WP-12, streaming <code>`exec`</code>).
+</p>
+<h2>Decision</h2>
+<p>
+<code>`StringBuilder()`</code> is a <strong>*<em>*builtin*</em>*</strong>, not a class: <code>`Builtin::StringBuilder`</code> in
+ <code>`crates/kode-sema/src/builtins.rs`</code>, typed <code>`Type::Builder`</code>. A prelude class would
+ have to be shipped with every program and would make constructor dispatch depend
+ on a library; a builtin is one enum arm, one type, and no user-visible name
+ resolution changes.
+</p>
+<p>
+The value is one reference-counted runtime object
+ (<code>`crates/kode-rt/src/buffer.rs`</code>), laid out like a list — `[rc][kind = BUFFER]
+ [length][capacity][data pointer]<code>` around a `</code>Vec&lt;u8&gt;` — with three symbols:
+</p>
+<p>
+| method | runtime | meaning |
+ |---|---|---|
+ | <code>`StringBuilder()`</code> | <code>`kode_buffer_new`</code> | an empty buffer |
+ | <code>`sb.push(s)`</code> | <code>`kode_buffer_push`</code> | copy the bytes of a string, linear amortised |
+ | <code>`sb.build()`</code> | <code>`kode_buffer_build`</code> | the text so far as one new string |
+</p>
+<p>
+<code>`push`</code> <strong>*<em>*copies*</em>*</strong> the argument's bytes instead of retaining the string. That keeps
+ the builder independent of what it was given (no dangling pieces, no release loop
+ on drop), and it is what makes a builder a different object from the text it
+ builds. <code>`build`</code> copies out and leaves the builder usable, so it can be called
+ twice or in a loop; it does not hand out a view into the mutable buffer.
+</p>
+<p>
+No new error code is needed: <code>`sb.push(1)`</code> is <code>`E0208`</code>, <code>`sb.push()`</code> is <code>`E0207`</code>,
+ <code>`sb.pull()`</code> is <code>`E0217`</code>, and <code>`print(sb)`</code> is <code>`E0203`</code> like any other non-printable
+ value. The methods are checked next to <code>`bytes`</code>' <code>`size`</code>/<code>`get`</code>/<code>`set`</code> in
+ <code>`crates/kode-sema/src/check/expr.rs`</code> rather than added to <code>`std_fns.rs`</code>, because
+ <code>`std_fns`</code> rows are typed by <code>`StdTy`</code> and cannot name a builder receiver; the MIR
+ side is a two-arm <code>`match`</code> in <code>`crates/kode-mir/src/lower/data.rs`</code>.
+</p>
+<p>
+The runtime ABI marker moves to <code>`kode_rt_abi_0005`</code> (and <code>`RT_ABI`</code> in
+ <code>`kode-cli/src/doctor.rs`</code>), because the object kinds and the symbol list changed.
+</p>
+<h2>Alternatives</h2>
+<ul>
+<li><strong>*<em>*A list of strings, joined at the end.*</em>*</strong> Zero new runtime code, and it does get</li>
+</ul>
+<p>
+  the complexity right. Rejected because it retains every piece for as long as the
+   builder lives and pays 8 bytes of pointer per push, which is exactly the cost
+   the port is trying to lose; a byte buffer is the shape the output wants.
+</p>
+<ul>
+<li><strong>*<em>*A class in a prelude.*</em>*</strong> Rejected above: constructor dispatch through a shipped</li>
+</ul>
+<p>
+  library, for a type that is a language primitive.
+</p>
+<ul>
+<li><strong>*<em>*<code>`sb.add(s)`</code> returning the builder for chaining.*</em>*</strong> Rejected as scope: chaining</li>
+</ul>
+<p>
+  needs <code>`push`</code> to return <code>`this`</code> and changes ownership rules for no measured gain.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>Building text is linear. The port can write IR, dumps and diagnostics through a</li>
+</ul>
+<p>
+  builder instead of <code>`+=`</code>.
+</p>
+<ul>
+<li>A builder is opaque: no <code>`len()`</code>, no indexing, no printing. That is deliberate —</li>
+</ul>
+<p>
+  <code>`build()`</code> is the only way to read it, so there is one representation to keep
+   true.
+</p>
+<ul>
+<li>The buffers it holds are freed through the ordinary <code>`kode_release`</code> path</li>
+</ul>
+<p>
+  (<code>`BUFFER`</code> joins the drop dispatch in <code>`object.rs`</code>), so the leak check covers it.
+</p>
+<h2>Evidence</h2>
+<p>
+<code>`benchmarks/string_build/`</code> builds the same 8,000-line IR-shaped text two ways and
+ prints its byte length. Recorded in <code>`benchmarks/report.md`</code>:
+</p>
+<p>
+| build | median | peak RSS |
+ |---|---:|---:|
+ | <code>`text = text + ...`</code> | 185.2 ms | 4304 KB |
+ | <code>`sb.push(...)`</code> + <code>`build()`</code> | 5.2 ms | 2472 KB |
+</p>
+<p>
+That is 36× faster at this size, and the gap grows with the text (the <code>`+`</code> shape is
+ quadratic, the builder linear). <code>`tests/run-pass/string_builder.kode`</code> covers an
+ empty builder, a loop of pushes and a string built from a variable, with no leaks;
+ <code>`tests/compile-fail/e0208_builder_push.kode`</code> pins <code>`sb.push(1)`</code>.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

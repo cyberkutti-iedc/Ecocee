@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>Editor setup | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    Editor setup
+</div>
+<article class="article">
+<h1>Editors</h1>
+<p>
+Kode ships a language server. It is the compiler's own front end, so an editor shows
+ exactly what <code>`kode check`</code> reports: the same codes, the same hints, the same line numbers.
+</p>
+<pre><code>
+kode lsp        # JSON-RPC on stdin/stdout
+</code></pre>
+<p>
+What it does today:
+</p>
+<p>
+| Feature | Notes |
+ |---|---|
+ | Diagnostics | for the open buffer (unsaved changes included), pushed once the typing pauses — about 120 ms — and immediately before any request |
+ | Hover | type of the expression under the cursor |
+ | Completion | keywords, top-level items, stdlib functions, namespaces, local variables; stdlib methods after <code>`.`</code> |
+ | Document symbols | functions, classes, methods, fields, enums, interfaces, constants, tests |
+ | Formatting | the same re-indenter as <code>`kode fmt`</code> |
+ | Go to definition | declaration of a call or name under the cursor |
+ | References | every use of a name in the document |
+ | Rename | renames a name through the whole document, refusing keywords |
+ | Signature help | parameter types and the active parameter inside a call |
+</p>
+<p>
+A change is not checked per keystroke: the buffer is checked once it has been
+ quiet for about 120 ms, and a request (hover, completion, formatting) flushes any
+ pending change first, so an answer never comes from text that has been replaced.
+</p>
+<p>
+Not yet: code actions, inlay hints, workspace-wide rename across files, and a
+ completion that knows every standard-library method's parameters.
+</p>
+<h2>Visual Studio Code</h2>
+<p>
+The extension is its own repository (<code>`ecocee/kode-lsp`</code>, checked out here as the
+ untracked <code>`kode-lsp/`</code> folder) at version 0.1.7. It contributes the grammar,
+ snippets, theme and file icons, starts <code>`kode lsp`</code> for hover, completion,
+ navigation, signature help and formatting, and adds the <code>`Kode`</code> icon theme.
+</p>
+<p>
+The Marketplace listing (<code>`ECOCEE.kode`</code>) is older than that folder and its
+ description advertises constructs this language does not have — macros, async
+ syntax and <code>`::`</code> paths among them. Until it is republished, install the VSIX built
+ from this repository rather than the listing:
+</p>
+<pre><code>
+git clone https://github.com/ecocee/kode-lsp.git
+cd kode-lsp
+npm ci
+npx @vscode/vsce package --out kode.vsix
+code --install-extension kode.vsix
+</code></pre>
+<p>
+If <code>`kode`</code> is not on <code>`PATH`</code>, point the extension at the binary in <code>`settings.json`</code>:
+</p>
+<pre><code>
+{
+  &quot;kode.server.path&quot;: &quot;/Users/you/Projects/Kode/target/release/kode&quot;,
+  &quot;kode.trace.server&quot;: &quot;off&quot;
+}
+</code></pre>
+<p>
+The extension reports a missing server once, with buttons for the install guide
+ and for that setting, instead of failing silently; everything except the compiler
+ features (grammar, snippets, theme) still works without it. <code>`kode.trace.server`</code>
+ shows the JSON-RPC traffic in the <code>`Kode Language Server`</code> output channel when set
+ to <code>`messages`</code> or <code>`verbose`</code>.
+</p>
+<h2>Neovim</h2>
+<p>
+Built-in LSP client, no plugin needed:
+</p>
+<pre><code>
+vim.filetype.add({ extension = { kode = &quot;kode&quot; } })
+
+vim.api.nvim_create_autocmd(&quot;FileType&quot;, {
+  pattern = &quot;kode&quot;,
+  callback = function(args)
+    vim.lsp.start({
+      name = &quot;kode&quot;,
+      cmd = { &quot;kode&quot;, &quot;lsp&quot; },
+      root_dir = vim.fs.dirname(vim.fs.find({ &quot;kode.toml&quot; }, { upward = true })[1])
+        or vim.fs.dirname(args.file),
+    })
+  end,
+})
+</code></pre>
+<p>
+Useful mappings while the server is attached:
+</p>
+<pre><code>
+vim.keymap.set(&quot;n&quot;, &quot;K&quot;, vim.lsp.buf.hover, { buffer = 0 })
+vim.keymap.set(&quot;n&quot;, &quot;gd&quot;, vim.lsp.buf.definition, { buffer = 0 })
+vim.keymap.set(&quot;n&quot;, &quot;&lt;leader&gt;rn&quot;, vim.lsp.buf.rename, { buffer = 0 })
+</code></pre>
+<h2>Helix</h2>
+<p>
+<code>`languages.toml`</code>:
+</p>
+<pre><code>
+[language-server.kode]
+command = &quot;kode&quot;
+args = [&quot;lsp&quot;]
+
+[[language]]
+name = &quot;kode&quot;
+scope = &quot;source.kode&quot;
+file-types = [&quot;kode&quot;]
+comment-token = &quot;//&quot;
+language-servers = [&quot;kode&quot;]
+indent = { tab-width = 4, unit = &quot;    &quot; }
+</code></pre>
+<h2>Debugging the server</h2>
+<p>
+The server writes only protocol messages on stdout, so it is safe to pipe it. Anything
+ unexpected is reported on stderr:
+</p>
+<pre><code>
+kode lsp 2&gt; /tmp/kode-lsp.log
+</code></pre>
+<p>
+A malformed message is logged and skipped; the server stays up.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

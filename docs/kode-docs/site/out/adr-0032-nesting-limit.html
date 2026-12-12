@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0032-nesting-limit | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0032-nesting-limit
+</div>
+<article class="article">
+<h1>32. A nesting limit of 128 levels</h1>
+<p>
+Status: accepted (M9, production core).
+</p>
+<h2>Context</h2>
+<p>
+<code>`kode check`</code> on a file with 300 nested parentheses, a 2,000-term <code>`a + a + ...`</code>
+ chain, or 500 nested <code>`if`</code> blocks aborted with
+</p>
+<pre><code>
+thread 'main' has overflowed its stack
+fatal runtime error: stack overflow, aborting
+</code></pre>
+<p>
+exit code 134, no diagnostic, no file name, no line. All three were found by the
+ v0.3 audit (<code>`docs/STATUS.md`</code>), which ran them against the debug compiler; a
+ release build has a bigger effective budget per frame but the failure mode is
+ the same, just further away.
+</p>
+<p>
+The cause is that almost every pass is recursive over the syntax tree: the
+ parser's descent, <code>`Drop`</code> for the boxed tree, the type checker, MIR lowering, the
+ code generator and the formatter. Each level costs a few frames, so the depth
+ that is safe is a property of the stack, not of the language. Two different
+ shapes reach it:
+</p>
+<ul>
+<li><strong>*<em>*Recursive shapes*</em>*</strong> (<code>`((((1))))`</code>, nested blocks): the parser's own recursion</li>
+</ul>
+<p>
+  overflows while parsing.
+</p>
+<ul>
+<li><strong>*<em>*Iterative shapes*</em>*</strong> (<code>`1 + 1 + ...`</code>): the parser builds the left-deep tree in a</li>
+</ul>
+<p>
+  loop with constant depth, and the overflow happens later, in the checker or in
+   <code>`Drop`</code>.
+</p>
+<h2>Decision</h2>
+<p>
+A syntax tree may be at most <strong>*<em>*128 levels*</em>*</strong> deep, and both shapes are refused
+ with error <code>`E0118`</code> before any later pass runs.
+</p>
+<ol>
+<li>The parser counts its own recursion in <code>`parse_expr`</code>, <code>`parse_block`</code> and</li>
+</ol>
+<p>
+   <code>`type_ann`</code>, and returns <code>`E0118`</code> at the 129th level. The first such error is
+    fatal: parsing stops instead of reporting the same error for every enclosing
+    <code>`}`</code>.
+</p>
+<ol>
+<li>After parsing succeeds, <code>`crates/kode-syntax/src/depth.rs`</code> walks the finished</li>
+</ol>
+<p>
+   tree with an explicit <code>`Vec`</code> stack and returns the first node deeper than 128.
+    This catches the trees a loop built, which the parser never recursed over.
+</p>
+<p>
+Both use the one constant <code>`MAX_NESTING`</code>, so the limit means the same thing in
+ both places. Depth is counted in nodes a pass actually visits, so a nested <code>`if`</code>
+ costs three levels (block, statement, condition) and one <code>`+`</code> in a chain costs
+ one. <code>`tests/run-pass/nesting_ok.kode`</code> pins what is accepted: 30 nested <code>`if`</code>
+ blocks, a 100-term chain, 100 parentheses.
+</p>
+<p>
+<code>`kode fmt`</code> and <code>`kode lsp`</code> parse through the same entry point, so they inherit the
+ check: a deep file is a diagnostic, never a crash.
+</p>
+<h2>Alternatives</h2>
+<ul>
+<li><strong>*<em>*A larger stack.*</em>*</strong> Run the compiler on a thread with a 64 MB stack. It moves</li>
+</ul>
+<p>
+  the cliff rather than removing it — unbounded input still aborts the compiler
+   — and it hides the problem from a service that compiles user input. Worth
+   doing in addition, not instead.
+</p>
+<ul>
+<li><strong>*<em>*An iterative parser and iterative passes.*</em>*</strong> The correct long-term answer for</li>
+</ul>
+<p>
+  <code>`Drop`</code> and the walkers, but it is a rewrite of every recursive function in the
+   compiler and is not reviewable in one change for a maintainer at 10 hours a
+   week.
+</p>
+<ul>
+<li><strong>*<em>*No limit, catch the abort.*</em>*</strong> A crash handler cannot produce a useful</li>
+</ul>
+<p>
+  diagnostic from a stack overflow, and it converts a clean refusal into a
+   process that has already written partially to stderr.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>Nesting past 128 levels is now a compile error with a hint, on every platform,</li>
+</ul>
+<p>
+  in every front end, instead of a crash. Programs with 129 or more chained
+   binary operators are refused too; split them or use a loop.
+</p>
+<ul>
+<li>The limit is a language rule, so it is documented in</li>
+</ul>
+<p>
+  <code>`docs/reference/spec/03-expressions.md`</code> and <code>`kode explain E0118`</code>.
+</p>
+<ul>
+<li>The constant lives in one place. Raising it is a one-line change once the</li>
+</ul>
+<p>
+  compiler runs on a bigger stack, and the two tests that pin the boundary
+   (<code>`deep_*.kode`</code>, <code>`nesting_ok.kode`</code>) will say whether the new value is safe.
+</p>
+<ul>
+<li>Generated code that concatenates thousands of terms must be rewritten by the</li>
+</ul>
+<p>
+  generator. That is the intended outcome: such a tree cannot be compiled
+   safely today anyway.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

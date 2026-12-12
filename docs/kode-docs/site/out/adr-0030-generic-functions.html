@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0030-generic-functions | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0030-generic-functions
+</div>
+<article class="article">
+<h1>ADR 0030: Generic functions and monomorphization</h1>
+<p>
+Status: accepted (partial language support: free functions only)
+</p>
+<h2>Context</h2>
+<p>
+Kode had no way to write a function once and use it with several types. Lists,
+ maps and closures already carry type parameters internally (<code>`[T]`</code>, <code>`fn(T) -&gt; U`</code>),
+ and the standard library needs helpers such as &quot;first item&quot; and &quot;map with a
+ callback&quot; for every element type. Writing one copy per type is noise, and the
+ self-hosting effort needs the same abstraction.
+</p>
+<p>
+Two designs were possible:
+</p>
+<ol>
+<li><strong>*<em>*Boxed generics.*</em>*</strong> One compiled function taking an untyped pointer, with type</li>
+</ol>
+<p>
+   information erased. Simple to implement, but it costs an indirection on every
+    operation, needs runtime type information, and interacts badly with the
+    reference-counting rules (the callee would not know whether to retain).
+</p>
+<ol>
+<li><strong>*<em>*Monomorphization.*</em>*</strong> Compile one concrete function per set of type arguments.</li>
+</ol>
+<p>
+   The backend keeps seeing only concrete types, which preserves rule 4 of the
+    project (only MIR reaches the backend) and keeps performance equal to
+    hand-written code.
+</p>
+<p>
+Kode chooses monomorphization. The type checker never needs a &quot;type variable&quot;
+ type: inference happens on the declaration's annotations before a body is
+ checked, so <code>`Type`</code> stays entirely concrete.
+</p>
+<h2>Decision</h2>
+<p>
+A free function may declare type parameters after its name:
+</p>
+<pre><code>
+fn first&lt;T&gt;(xs: [T]) -&gt; T {
+    return xs[0]
+}
+</code></pre>
+<p>
+Type arguments are inferred at the call site from the argument types, in
+ declaration order:
+</p>
+<ul>
+<li>each declared parameter type is unified with the argument's type, binding type</li>
+</ul>
+<p>
+  parameters as they are met;
+</p>
+<ul>
+<li>a parameter that appears twice must receive the same type (<code>`pair(1, &quot;a&quot;)`</code> is</li>
+</ul>
+<p>
+  E0208);
+</p>
+<ul>
+<li>every type parameter must be bound by a parameter type, otherwise the call is</li>
+</ul>
+<p>
+  E0250.
+</p>
+<p>
+An instantiation is produced once per <code>`(generic function, concrete types)`</code>:
+</p>
+<ol>
+<li>clone the declaration;</li>
+<li>give every expression in the clone a fresh <code>`ExprId`</code> (the checker's tables are</li>
+</ol>
+<p>
+   indexed by id, and clones outlive <code>`Program::expr_count`</code>);
+</p>
+<ol>
+<li>replace every type parameter in the clone's annotations with the concrete</li>
+</ol>
+<p>
+   type;
+</p>
+<ol>
+<li>resolve the now-concrete parameter and return types into an ordinary <code>`FnSig`</code></li>
+</ol>
+<p>
+   with a mangled name (<code>`first.int`</code>, <code>`apply_all.str_int`</code>);
+</p>
+<ol>
+<li>append the clone to <code>`Checked::bodies`</code>, which is aligned with <code>`Checked::fns`</code></li>
+</ol>
+<p>
+   and is what MIR lowering iterates.
+</p>
+<p>
+Step 5 is how recursion and generic-calls-generic terminate: the instance is
+ recorded <em>*before*</em> its body is checked, so a recursive call resolves to the same
+ index. Body checking is a resumable pass (<code>`Checker::check_bodies`</code>), run after
+ collection, after field defaults, and after the top-level script; a call from any
+ of those places appends an instance that the same pass then checks. Checking a
+ clone mid-body would destroy the caller's scope stack, so instantiation only
+ records work and never re-enters the checker.
+</p>
+<p>
+Because annotations are substituted before checking, no new type rule is needed:
+ an instantiated body is checked exactly like a hand-written concrete function,
+ and MIR lowering never sees a type parameter.
+</p>
+<h2>Limits (deliberately not implemented yet)</h2>
+<ul>
+<li>Only free functions. A method with type parameters is E0252; generic classes</li>
+</ul>
+<p>
+  and generic methods wait for a design that also covers field layout.
+</p>
+<ul>
+<li>No explicit type arguments (<code>`first::&lt;int&gt;`</code>).</li>
+<li>No constraints/traits: a type parameter can only be used where every type is</li>
+</ul>
+<p>
+  allowed. Element access, comparison, <code>`map`</code>/<code>`filter`</code> callbacks and calls to
+   other generic functions work because they are checked per instantiation.
+</p>
+<ul>
+<li>A generic function cannot be used as a value (<code>`f = first`</code>): there is no type to</li>
+</ul>
+<p>
+  give <code>`f`</code> without a call. Wrap a concrete call in a closure instead (E0251).
+</p>
+<ul>
+<li>Inference does not look at the expected result type, so a type parameter that</li>
+</ul>
+<p>
+  only appears in the return type cannot be inferred (E0250).
+</p>
+<ul>
+<li>Instances are unbounded: <code>`many`</code> distinct type arguments produce <code>`many`</code></li>
+</ul>
+<p>
+  functions. Fine for a compiled, statically typed language; a size limit can be
+   added if a program ever needs one.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li><code>`Program::fn_decls()`</code> is no longer the list of compiled functions. Later stages</li>
+</ul>
+<p>
+  read <code>`Checked::bodies`</code>, which starts with the declared functions and methods and
+   appends instantiations. <code>`Checked::generic_calls`</code> records the instantiation each
+   call expression resolved to, so lowering emits a direct call.
+</p>
+<ul>
+<li>Diagnostics for an instantiated body are reported against the generic</li>
+</ul>
+<p>
+  declaration's source spans, which is where the mistake is written.
+</p>
+<ul>
+<li>Tests: <code>`tests/run-pass/generics.kode`</code>, <code>`tests/run-pass/generics_nested.kode`</code>,</li>
+</ul>
+<p>
+  and the compile-fail cases <code>`e0250_generic_cannot_infer`</code>,
+   <code>`e0251_generic_value`</code>, <code>`e0252_generic_method`</code>, <code>`e0208_generic_mismatch`</code>.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

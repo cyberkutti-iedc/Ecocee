@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>07-planned | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    07-planned
+</div>
+<article class="article">
+<h1>7. Planned (not implemented yet)</h1>
+<p>
+This chapter lists what the language deliberately does not do yet. It is kept
+ honest: things that shipped are removed from here, and the chapter that covers
+ them describes the behavior instead. See [PLAN-v1.md](../../planning/PLAN-v1.md) for the
+ current production track (M9).
+</p>
+<p>
+<strong>*<em>*Shipped and documented elsewhere:*</em>*</strong> channels (chapter 12), <code>`finally`</code>, generic
+ functions (chapter 5), generic classes and generic methods (ADR 0040), enum
+ payloads with <code>`match`</code> and <code>`is`</code> (ADR 0039), <code>`bytes(n)`</code> buffers (ADR 0043), printing
+ lists and maps (chapter 8, ADR 0031), the language server with go-to-definition,
+ references and rename, <code>`kode doc`</code>, <code>`kode doctor`</code>, and path dependencies with
+ <code>`kode.lock`</code> (chapter 11).
+</p>
+<p>
+Still missing, in the order the plan takes them:
+</p>
+<ul>
+<li><strong>*<em>*Fixed-width integers and binary data.*</em>*</strong> Only 64-bit <code>`int`</code>; <code>`u8`</code>/<code>`i32`</code> are</li>
+</ul>
+<p>
+  <code>`E0303`</code>, and there is no binary encode/decode. (<code>`bytes(n)`</code> and <code>`StringBuilder`</code>
+   exist — ADR 0043 and ADR 0044.)
+</p>
+<ul>
+<li><strong>*<em>*Cycle collection.*</em>*</strong> <code>`weak`</code> fields work (ADR 0038), so a cycle can be broken</li>
+</ul>
+<p>
+  by hand. There is still no cycle collector; an unbroken strong cycle leaks.
+</p>
+<ul>
+<li><strong>*<em>*Integer map keys.*</em>*</strong> Maps are string-keyed by decision (ADR 0014).</li>
+<li><strong>*<em>*Optional scalars inside a container.*</em>*</strong> <code>`int?`</code>/<code>`float?`</code>/<code>`bool?`</code> work as locals,</li>
+</ul>
+<p>
+  class fields, parameters and returns (ADR 0024, ADR 0041), but a list or map of
+   an optional number is <code>`E0219`</code>.
+</p>
+<ul>
+<li><strong>*<em>*Generic constraints, explicit call type arguments, generic interfaces.*</em>*</strong></li>
+</ul>
+<p>
+  Generic functions, classes and methods work (ADR 0040). A type annotation may
+   use <code>`Box&lt;int&gt;`</code>, and constructor arguments are inferred. <code>`first::&lt;int&gt;(...)`</code> and
+   constraints are still rejected.
+</p>
+<ul>
+<li><strong>*<em>*Checked arithmetic.*</em><em>*</strong> <code>`+ - *</em>`</code> wrap on overflow; checked operators are planned</li>
+</ul>
+<p>
+  (ADR 0009, <code>`E0315`</code>).
+</p>
+<ul>
+<li><strong>*<em>*A package registry.*</em>*</strong> Dependencies are <code>`path`</code> only; <code>`kode.lock`</code> pins them.</li>
+<li><strong>*<em>*A verified Windows release.*</em>*</strong> The build path and CI job exist; a real Windows</li>
+</ul>
+<p>
+  run must pass before a download is offered.
+</p>
+<ul>
+<li><strong>*<em>*Bounded channels*</em>*</strong> (<code>`channel(16)`</code>), <code>`shared`</code> classes, and a task thread pool</li>
+</ul>
+<p>
+  (every task is currently a thread).
+</p>
+<ul>
+<li><strong>*<em>*Native code generation in the Kode port*</em>*</strong>, and the bootstrap automation</li>
+</ul>
+<p>
+  around it. The port already lexes, parses, checks, lowers to MIR and interprets
+   (64 files); it cannot emit a binary yet, which is what keeps self-hosting at R4.
+</p>
+<p>
+<strong>*<em>*Not planned:*</em>*</strong> resource budgets (<code>`memory 64mb`</code>), declared effects (<code>`uses db`</code>) and
+ typed <code>`ask`</code> / <code>`tool`</code> calls. Those were M8; the project skipped M8 to focus on being a
+ general-purpose language first.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

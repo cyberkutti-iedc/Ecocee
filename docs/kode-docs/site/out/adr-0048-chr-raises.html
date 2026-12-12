@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0048-chr-raises | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0048-chr-raises
+</div>
+<article class="article">
+<h1>48. <code>`chr`</code> raises instead of returning U+FFFD</h1>
+<ul>
+<li>Status: accepted, and implemented</li>
+<li>Date: 2026-12-08</li>
+</ul>
+<h2>Context</h2>
+<p>
+<code>`chr(n)`</code> turns a code point into a one-character string. For a value that is
+ not a Unicode scalar value — negative, past <code>`0x10FFFF`</code>, or a surrogate — it
+ returned U+FFFD, the replacement character:
+</p>
+<pre><code>
+print(chr(-1))          # printed the replacement character
+print(chr(1114112))     # printed it again
+</code></pre>
+<p>
+Nothing in that output says the value was rejected, so <code>`chr`</code> disagreed with
+ every other indexing builtin: <code>`s.char_at(i)`</code>, <code>`s.slice(a, b)`</code> and <code>`bytes.set`</code>
+ raise a catchable error for an out-of-range position. The spec table in
+ <code>`docs/reference/spec/13-stdlib.md`</code> already stated that <code>`chr`</code> &quot;raises an error unless
+ <code>`0 &lt;= n &lt;= 1114111`</code> and <code>`n`</code> is not a surrogate&quot;, so the compiler and its own
+ documentation disagreed. The replacement character also silently corrupts text
+ a program goes on to write to a file or send to a server: U+FFFD is a legal
+ character that no later step can tell from a real one.
+</p>
+<p>
+The second half of the defect was structural. The runtime side is <code>`kode_chr`</code> in
+ <code>`crates/kode-rt/src/std_fns.rs`</code>; the type checker learns that a builtin may
+ raise from the <code>`throws`</code> flag of its row in <code>`crates/kode-sema/src/std_fns.rs`</code>.
+ The row for <code>`chr`</code> did not set it, so once <code>`kode_chr`</code> did throw, the call site
+ had no error landing pad and the throw crossed into a freed frame: the probe
+ exited 139 (SIGSEGV) instead of reporting.
+</p>
+<h2>Decision</h2>
+<p>
+<code>`chr(n)`</code> raises a catchable error and the row says so: <code>`throws: true`</code>, which is
+ what <code>`char_at`</code>, <code>`slice`</code>, <code>`to_int`</code> and the rest of the throwing family already
+ carry. The message names the value, <code>`chr(-1) is not a Unicode scalar value`</code>,
+ because the argument is a number the caller computed and a generic &quot;invalid
+ argument&quot; would send them looking at the wrong place.
+</p>
+<p>
+This is recorded as an ADR because it changes what an existing program does,
+ but it is a <strong>*<em>*bug fix, not a language change*</em>*</strong>: the checked behavior is the
+ behavior the specification already described, and it is the behavior every
+ comparable builtin has. No syntax, type or name moves, so the compiler version
+ requirement does not move and no program needs an edit to keep compiling — a
+ program that wanted the replacement character can write <code>`chr(0xFFFD)`</code>.
+</p>
+<h2>Alternatives</h2>
+<ul>
+<li><strong>*<em>*Keep returning U+FFFD.*</em>*</strong> Rejected: indistinguishable from a valid answer,</li>
+</ul>
+<p>
+  and it contradicts the spec and the rest of the slicing family.
+</p>
+<ul>
+<li><strong>*<em>*Return an <code>`Option`</code>: <code>`chr(n)`</code> gives <code>`str?`</code>.*</em>*</strong> Rejected: every call site would</li>
+</ul>
+<p>
+  unwrap a value it already validated, or an invalid call would become a silent
+   <code>`None`</code> — the same hiding with more typing. It also breaks every existing
+   <code>`chr`</code> call, which the bug fix does not.
+</p>
+<ul>
+<li><strong>*<em>*Panic (an uncatchable abort).*</em>*</strong> Rejected: a program validating user input</li>
+</ul>
+<p>
+  (<code>`chr(parse_int(s))`</code>) must be able to recover, as it can from <code>`char_at`</code>.
+</p>
+<ul>
+<li><strong>*<em>*Clamp to U+10FFFF or 0.*</em>*</strong> Rejected: produces text the program never asked</li>
+</ul>
+<p>
+  for, which is what the replacement character already did.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li><code>`chr(-1)`</code>, <code>`chr(1114112)`</code> and <code>`chr(0xD800)`</code> are catchable errors whose message</li>
+</ul>
+<p>
+  contains the argument; the call returns nothing on the error path.
+</p>
+<ul>
+<li>The <code>`throws`</code> flag is part of the builtin table, not of user code, so no</li>
+</ul>
+<p>
+  existing program loses a type check. <code>`selfhost/stdlib.kode`</code>, which mirrors
+   signatures only, needs no change for the flag.
+</p>
+<ul>
+<li>A program that relied on the replacement character is broken by a patch</li>
+</ul>
+<p>
+  release. That is the point of the changelog entry, and the reason this ADR
+   exists even though no grammar moved.
+</p>
+<ul>
+<li>The segfault path is gone, and it is gone only because the runtime function</li>
+</ul>
+<p>
+  and the row moved together: a throwing builtin without <code>`throws: true`</code> is a
+   crash, so any new throwing builtin gets the flag in the same commit.
+</p>
+<h2>Evidence</h2>
+<ul>
+<li><code>`tests/run-pass/chr_invalid.kode`</code> prints <code>`chr(1114112)`</code> and <code>`chr(-1)`</code> inside</li>
+</ul>
+<p>
+  <code>`catch`</code>, then two valid scalars, and its <code>`.out`</code> is:
+</p>
+<p>
+  ```
+   chr(1114112) is not a Unicode scalar value
+   chr(-1) is not a Unicode scalar value
+   A
+   😀
+   ```
+</p>
+<ul>
+<li><code>`crates/kode-rt/src/std_fns.rs`</code> (<code>`kode_chr`</code>) throws</li>
+</ul>
+<p>
+  <code>`chr({n}) is not a Unicode scalar value`</code>; <code>`crates/kode-sema/src/std_fns.rs`</code>
+   carries <code>`throws: true`</code> for the row.
+</p>
+<ul>
+<li><code>`docs/reference/spec/13-stdlib.md`</code> states the rule, and the <code>`CHANGELOG.md`</code> &quot;Unreleased&quot;</li>
+</ul>
+<p>
+  entry records the fix and refers to this ADR.
+</p>
+<ul>
+<li><code>`cargo clippy --workspace --all-targets -- -D warnings`</code>, `cargo test</li>
+</ul>
+<p>
+  --workspace<code>`, `</code>cargo test -p kode-cli --test llvm_conformance` and
+   <code>`kode fmt tests/run-pass examples --check`</code> were green for commit <code>`ecb1113`</code>,
+   which includes this change.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

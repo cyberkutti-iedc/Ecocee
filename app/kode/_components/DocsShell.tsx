@@ -350,6 +350,18 @@ export function DocsShell({
               >
                 Learn
               </Link>
+              <Link
+                href="/kode/examples"
+                className="text-[#52525B] transition-colors hover:text-[#09090B] dark:text-[#A1A7B3] dark:hover:text-[#ECEEF2]"
+              >
+                Examples
+              </Link>
+              <Link
+                href="/kode/showcase"
+                className="text-[#52525B] transition-colors hover:text-[#09090B] dark:text-[#A1A7B3] dark:hover:text-[#ECEEF2]"
+              >
+                Showcase
+              </Link>
               <a
                 href={GITHUB_URL}
                 target="_blank"

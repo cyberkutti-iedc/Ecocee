@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>12-tasks | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    12-tasks
+</div>
+<article class="article">
+<h1>12. Tasks (concurrency)</h1>
+<pre><code>
+fn work(n: int) -&gt; int {
+    total = 0
+    for i in 0..n { total += i }
+    return total
+}
+
+t = spawn work(1000)            # starts a task on its own thread, gives a Task&lt;int&gt;
+print(await t)                  # waits and gives the result
+
+tasks: [Task&lt;int&gt;] = []
+for i in 1..=4 { tasks.add(spawn work(i * 10)) }
+sum = 0
+for t in tasks { sum += await t }
+
+r = await spawn fails() catch e { -1 }     # an error inside a task is raised by `await`
+</code></pre>
+<ul>
+<li><code>`spawn f(args)`</code> needs one of your functions. Its parameters can only be <code>`int`</code>, <code>`float`</code>, <code>`bool`</code>,</li>
+</ul>
+<p>
+  <code>`string`</code> and <code>`Channel&lt;T&gt;`</code> (E0230). The result can be any type.
+</p>
+<ul>
+<li>A list, map or class cannot cross into a task. Those are shared, reference-counted</li>
+</ul>
+<p>
+  objects: two tasks holding the same list would append to it at the same time, and
+   Kode has no lock. Send plain values through a channel, or send text and parse it
+   with <code>`json.parse`</code> in the task.
+</p>
+<ul>
+<li><code>`await`</code> waits for the result (E0231 if the value is not a task). It can raise the task's error,</li>
+</ul>
+<p>
+  so a function that uses <code>`await`</code> can fail like a function that uses <code>`throw`</code>.
+</p>
+<ul>
+<li>A task that is never awaited is waited for and freed when its handle goes away.</li>
+<li>Reference counts become atomic when the first task starts; programs without tasks pay nothing.</li>
+<li><code>`sleep(ms)`</code> pauses, <code>`now_ms()`</code> reads a steady clock in milliseconds (differences only).</li>
+<li>Channels are implemented (see below); not yet: shared classes and a thread pool</li>
+</ul>
+<p>
+  (every task is a thread).
+</p>
+<h2>Channels</h2>
+<pre><code>
+jobs: Channel&lt;int&gt; = channel()
+done: Channel&lt;string&gt; = channel()
+
+fn produce(out: Channel&lt;int&gt;, last: Channel&lt;string&gt;) {
+    for i in 0..5 {
+        send(out, i * 2)
+    }
+    send(last, &quot;finished&quot;)
+}
+
+t = spawn produce(jobs, done)
+
+sum = 0
+for i in 0..5 {
+    sum += recv(jobs)      # waits until a value is there
+}
+print(recv(done))
+await t
+close(jobs)
+</code></pre>
+<ul>
+<li><code>`Channel&lt;T&gt;`</code> is written like <code>`Task&lt;T&gt;`</code>. <code>`channel()`</code> has no payload of its own:</li>
+</ul>
+<p>
+  the declared type gives it one (E0240), the same way <code>`[int]`</code> types an empty list.
+</p>
+<ul>
+<li><code>`send(ch, v)`</code> queues the value (it does not block), <code>`recv(ch)`</code> waits, and</li>
+</ul>
+<p>
+  <code>`close(ch)`</code> is idempotent. Sending on a closed channel, or receiving from one
+   that is closed and empty, raises a catchable error.
+</p>
+<ul>
+<li>Heap payloads are retained when sent and released when received or when the</li>
+</ul>
+<p>
+  channel is dropped, so a channel may outlive its sender.
+</p>
+<ul>
+<li>A task may take channels as parameters; that is how two tasks share state. It</li>
+</ul>
+<p>
+  still may not take a class, list or map.
+</p>
+<ul>
+<li>Not yet: bounded channels (<code>`channel(16)`</code>), shared classes, a thread pool</li>
+</ul>
+<p>
+  (every task is a thread).
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

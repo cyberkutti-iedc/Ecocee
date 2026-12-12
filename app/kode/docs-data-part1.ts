@@ -525,7 +525,7 @@ print(apply(x: 5, transform: add_ten))`,
     fn greet() -> string => "Hi, \${self.name}"
 
     fn add_tag(tag: string) {
-        self.tags.push(tag)
+        self.tags.add(tag)
     }
 }
 
@@ -546,8 +546,8 @@ print(u.tags.len())`,
         ],
         callout: {
           variant: "tip",
-          title: "Choosing class vs. struct",
-          body: "Use class when you need shared mutable state or identity. Use struct when you want lightweight value semantics that copy on assignment.",
+          title: "Classes vs. Enums",
+          body: "Use class for reference-counted objects with methods and interfaces. Use enum with payload variants and match for closed state machines.",
         },
       },
     ],

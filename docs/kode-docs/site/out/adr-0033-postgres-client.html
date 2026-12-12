@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0033-postgres-client | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0033-postgres-client
+</div>
+<article class="article">
+<h1>ADR 0033: A PostgreSQL client in the runtime</h1>
+<h2>Context</h2>
+<p>
+Plan item 9.4 says a language without a data store cannot back a real service.
+ Kode had no way to reach any database: no driver, no <code>`extern fn`</code> to call libpq,
+ no raw sockets in the language, no byte buffers, and no TLS. Every backend in
+ <code>`benchmarks/database/`</code> other language has a driver; Kode was reported
+ UNSUPPORTED.
+</p>
+<p>
+What the runtime already had: TCP (<code>`std::net::TcpStream`</code>) for the HTTP client
+ and server, JSON values with a parser, reference-counted strings/lists/maps, and
+ a single table (<code>`kode-sema/src/std_fns.rs`</code>) that tells the compiler about every
+ runtime function.
+</p>
+<h2>Decision</h2>
+<p>
+Add a PostgreSQL protocol client to the runtime, not to the compiler and not as
+ an external process:
+</p>
+<ul>
+<li><code>`pg_wire.rs`</code> speaks protocol version 3 over plain TCP: startup, cleartext and</li>
+</ul>
+<p>
+  SCRAM-SHA-256 authentication, the simple query protocol, and the extended
+   query protocol with text parameters and text results.
+</p>
+<ul>
+<li><code>`pg.rs`</code> exposes it to Kode as four free functions, plus <code>`pg.*`</code> aliases:</li>
+</ul>
+<p>
+  ```kode
+   db = pg.connect(&quot;postgres://user:pass@host:5432/app?sslmode=disable&quot;)
+   pg.exec(db, &quot;create table t (id int)&quot;)            // simple query
+   rows = pg.query(db, &quot;select * from t where id = $1&quot;, [json.int(1)])
+   pg.close(db)
+   ```
+</p>
+<ul>
+<li>A connection is an <code>`int`</code> handle into a table of open connections. Each call</li>
+</ul>
+<p>
+  locks only its own connection, so two tasks can use two connections and a
+   shared connection is never used by two queries at once.
+</p>
+<ul>
+<li>Results are one JSON object: <code>`command`</code>, <code>`columns`</code>, <code>`rows`</code> (an object per row,</li>
+</ul>
+<p>
+  keyed by column name) and <code>`affected`</code>. <code>`bool`</code>, <code>`int2/4/8`</code>, <code>`oid`</code>, <code>`float4/8`</code>
+   map to JSON bool/int/float; NULL maps to JSON null; everything else stays the
+   text PostgreSQL sent, so <code>`numeric`</code>, <code>`uuid`</code>, <code>`timestamp`</code> and <code>`bytea`</code> round-trip
+   without losing precision. Parameters are JSON values sent in text format,
+   <code>`json.null()`</code> binding SQL NULL.
+</p>
+<ul>
+<li>Server errors become Kode <code>`Error`</code>s whose message starts with the SQLSTATE</li>
+</ul>
+<p>
+  (<code>`42P01: relation &quot;x&quot; does not exist`</code>), so <code>`try`</code>/<code>`catch`</code> can match on it, and
+   the connection stays usable.
+</p>
+<ul>
+<li><strong>*<em>*No third-party crates.*</em>*</strong> SCRAM needs SHA-256, HMAC and PBKDF2, so</li>
+</ul>
+<p>
+  <code>`sha256.rs`</code> implements them from FIPS 180-4, RFC 2104 and RFC 8018, pinned to
+   the published vectors (including the RFC 7677 SCRAM exchange). <code>`base64.rs`</code> is
+   the RFC 4648 codec SCRAM needs. Neither is used for encryption or for
+   verifying untrusted input.
+</p>
+<p>
+The runtime ABI marker moves to <code>`kode_rt_abi_0004`</code> because the runtime gained
+ functions.
+</p>
+<h2>Alternatives</h2>
+<ul>
+<li><strong>*<em>*<code>`extern fn`</code> + libpq (C FFI).*</em>*</strong> The language has no FFI, and adding one is a</li>
+</ul>
+<p>
+  bigger change than the driver (ADR needed, platform headers, linking).
+</p>
+<ul>
+<li><strong>*<em>*A Kode-written driver.*</em>*</strong> Impossible today: no sockets, no byte buffers, no</li>
+</ul>
+<p>
+  fixed-width integers in the language. This is exactly why the driver lives in
+   the runtime.
+</p>
+<ul>
+<li><strong>*<em>*An HTTP gateway in front of PostgreSQL.*</em>*</strong> Adds a hop and measures the</li>
+</ul>
+<p>
+  gateway, not Kode.
+</p>
+<ul>
+<li><strong>*<em>*<code>`exec(&quot;psql&quot;, ...)`</code> per query.*</em>*</strong> Measures process creation; rejected as a</li>
+</ul>
+<p>
+  benchmark strategy (kept in <code>`benchmarks/database/kode/probe.sh`</code> only as a
+   feasibility probe).
+</p>
+<ul>
+<li><strong>*<em>*Adding RustCrypto (<code>`sha2`</code>, <code>`hmac`</code>) as a dependency.*</em>*</strong> Would be the usual</li>
+</ul>
+<p>
+  choice, but the runtime links no third-party crates by design; the request to
+   change that belongs to the maintainer, not to a feature branch.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>Programs that do not use <code>`pg`</code> link no driver code: <code>`examples/basics/hello.kode`</code></li>
+</ul>
+<p>
+  still builds to 373,344 bytes stripped with zero <code>`kode_pg_*`</code> symbols. A
+   program that does use it is 534,448 bytes stripped (+161 KB), which includes
+   the socket, SCRAM and JSON result paths.
+</p>
+<ul>
+<li><strong>*<em>*No TLS.*</em>*</strong> <code>`sslmode=prefer`</code> (the default) sends an SSLRequest and, if the</li>
+</ul>
+<p>
+  server offers TLS, fails with a message telling the user to add
+   <code>`sslmode=disable`</code>. <code>`sslmode=require`</code> is rejected up front. Connecting to a
+   managed database therefore needs a local TLS-terminating proxy until the TLS
+   item (9.3) lands.
+</p>
+<ul>
+<li><strong>*<em>*No md5 authentication*</em>*</strong>: PostgreSQL 14+ defaults to SCRAM, and md5 is</li>
+</ul>
+<p>
+  rejected with an explanation. SASLprep is not applied to the password, so
+   non-ASCII passwords must be avoided for now.
+</p>
+<ul>
+<li>Not supported yet: <code>`COPY`</code>, the binary format, notifications, <code>`LISTEN`</code>/</li>
+</ul>
+<p>
+  <code>`NOTIFY`</code>, cancellation, statement-level timeouts, connection pooling, and
+   arrays/composite types as parameters.
+</p>
+<ul>
+<li>Ownership is explicit: a connection is closed by <code>`pg.close`</code>, not when a value</li>
+</ul>
+<p>
+  goes out of scope (the language has no destructors). An unclosed connection is
+   closed by the OS at exit; the leak checker does not track it.
+</p>
+<ul>
+<li>The benchmark report can now run a Kode database client instead of reporting</li>
+</ul>
+<p>
+  it unsupported.
+</p>
+<h2>Measurement</h2>
+<p>
+<code>`examples/basics/hello.kode`</code> (no <code>`pg`</code>) and <code>`examples/db/postgres.kode`</code> (uses <code>`pg`</code>),
+ built with the same debug compiler and stripped with <code>`strip -x`</code>:
+</p>
+<p>
+| Binary | Bytes |
+ |---|---|
+ | hello, no driver linked | 373,336 |
+ | postgres example | 534,440 |
+ | difference | 161,104 |
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

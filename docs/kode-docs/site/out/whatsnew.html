@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>What's new | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    What's new
+</div>
+<article class="article">
+<h1>Changelog</h1>
+<p>
+Release notes for the <code>`kode`</code> compiler. Versions follow the binary, not the
+ language: a patch release fixes bugs, a minor release may add syntax.
+</p>
+<h2>Unreleased</h2>
+<h3>Added</h3>
+<h3>Changed</h3>
+<h3>Fixed</h3>
+<h2>0.3.12 — 2026-12-12</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>*<em>*Directory traversal: <code>`read_dir`</code>, <code>`is_file`</code>, <code>`is_dir`</code>.*</em>*</strong> Before this a program</li>
+</ul>
+<p>
+  could read and write one file but not list a directory, so a scanner had to run
+   <code>`find`</code> or PowerShell through <code>`exec`</code> and parse text. <code>`read_dir(path)`</code> returns the
+   full path of every entry, sorted, and raises a catchable error when the directory
+   cannot be read; <code>`is_file`</code> and <code>`is_dir`</code> answer for a path without following a
+   symbolic link, so a walk cannot loop on a link. Traversal stays one level at a
+   time, so the program decides where to stop. <code>`examples/apps/scan.kode`</code> is a project
+   scanner built from the three calls (<code>`crates/kode-cli/tests/fs_dir.rs`</code>).
+</p>
+<ul>
+<li><strong>*<em>*<code>`int`</code>'s minimum can be written as a literal.*</em>*</strong> <code>`-9223372036854775808`</code> is one</li>
+</ul>
+<p>
+  integer literal now, not a negation of a number that is too large, and the
+   base spellings work too (<code>`-0x8000000000000000`</code>). A bare
+   <code>`9223372036854775808`</code> is still <code>`E0005`</code> (ADR 0049).
+</p>
+<h3>Changed</h3>
+<ul>
+<li><strong>*<em>*<code>`spawn`</code> refuses a list, map or class with a way forward.*</em>*</strong> The rule is</li>
+</ul>
+<p>
+  unchanged, because tasks share nothing and Kode has no lock: two tasks holding
+   one list would append to it at the same time. The hint now says so and names the
+   two routes, <code>`Channel&lt;T&gt;`</code> and <code>`json.stringify`</code> (E0230,
+   <code>`crates/kode-cli/tests/tasks_args.rs`</code>).
+</p>
+<ul>
+<li><strong>*<em>*Reaching for <code>`&amp;&amp;`</code>, <code>`||`</code> or <code>`!`</code> names the word to write.*</em>*</strong> <code>`true &amp;&amp; false`</code> said</li>
+</ul>
+<p>
+  &quot;expected a value, found <code>`&amp;`</code>&quot;, <code>`true || false`</code> said &quot;expected a parameter name&quot;,
+   and <code>`!true`</code> said &quot;expected a value, found <code>`!`</code>&quot;. Each now adds a hint with <code>`and`</code>,
+   <code>`or`</code> or <code>`not`</code>, and <code>`||`</code> also says that it starts a closure with no parameters.
+   No operator changed; the words remain the only logical operators
+   (<code>`crates/kode-cli/tests/logical_operators.rs`</code>).
+</p>
+<h3>Fixed</h3>
+<ul>
+<li><strong>*<em>*A stale runtime archive is refused before the link.*</em>*</strong> The ABI record now</li>
+</ul>
+<p>
+  covers the class base (fields at 40, after the weak mask and weak count),
+   lists and maps. The compiler compares the whole record in every archive it
+   links: the embedded pair, a <code>`KODE_RT_LIB`</code> archive and a pack. An archive built
+   before <code>`weak`</code> declares the old record and is rejected with a message that says
+   to rebuild it, instead of linking a binary that dies with a bus error
+   (<code>`crates/kode-target/src/lib.rs`</code>).
+</p>
+<ul>
+<li><strong>*<em>*An unclosed <code>`(`</code>, <code>`[`</code> or <code>`{`</code> is reported where it was opened.*</em>*</strong> A call that</li>
+</ul>
+<p>
+  never closes its <code>`(`</code> reported &quot;expected <code>`)`</code> or <code>`,`</code>, found <code>`}`</code>&quot; at the <code>`}`</code> on the
+   next line, or at the end of the file, and gave no hint; the opening delimiter
+   was never named. It now reports E0103 (&quot;this <code>`(`</code> is never closed&quot;) at the <code>`(`</code>
+   and adds a hint naming the missing delimiter. The enclosing block, which is
+   closed, is no longer reported as unclosed as well
+   (<code>`crates/kode-cli/tests/delimiters.rs`</code>).
+</p>
+<ul>
+<li><strong>*<em>*A file that starts with a UTF-8 byte-order mark compiles.*</em>*</strong> The lexer</li>
+</ul>
+<p>
+  reported the mark as <code>`E0007: unexpected character`</code>, so a <code>`.kode`</code> file saved by
+   an editor that writes a BOM failed before its first token. The mark is now
+   skipped; a mark anywhere else is still an error.
+</p>
+<ul>
+<li><strong>*<em>*An oversized <code>`0x`</code> / <code>`0b`</code> / <code>`0o`</code> literal reports <code>`E0005`</code>.*</em>*</strong> It said</li>
+</ul>
+<p>
+  <code>`E0006: this is not a valid number`</code>, while <code>`docs/reference/errors/index.md`</code> defines
+   <code>`E0005`</code> as &quot;integer literal is too large&quot; and a decimal literal already used
+   it; <code>`kode explain E0005`</code> now matches what the compiler prints. A prefix with
+   no digits after it stays <code>`E0006`</code>.
+</p>
+<ul>
+<li><strong>*<em>*The self-host checker accepts statements after a <code>`return`</code>.*</em>*</strong> <code>`always_returns`</code></li>
+</ul>
+<p>
+  in the port looked only at a block's last statement, so a function that returned
+   early and then held unreachable code was rejected with <code>`E0305`</code>, while the Rust
+   compiler accepted it. The port now matches the oracle: any top-level
+   <code>`return`</code>/<code>`throw`</code>, an <code>`if`</code> with both branches returning, or a <code>`match`</code> with every
+   arm returning makes the block diverge; a conditional return still does not
+   (<code>`tests/run-pass/return_analysis.kode`</code>,
+   <code>`tests/compile-fail/e0305_conditional_return.kode`</code>).
+</p>
+<ul>
+<li><strong>*<em>*<code>`chr(n)`</code> raises an error for a value that is not a Unicode scalar value.*</em>*</strong></li>
+</ul>
+<p>
+  It used to return U+FFFD, so <code>`chr(-1)`</code> or <code>`chr(1114112)`</code> printed a replacement
+   character instead of failing, unlike <code>`char_at`</code>, <code>`slice`</code> and <code>`bytes.set`</code>. The
+   value is now a catchable error naming the argument (ADR 0048).
+</p>
+<ul>
+<li><strong>*<em>*<code>`./scripts/selfhost.sh corpus`</code> passes on macOS with a UTF-8 locale.*</em>*</strong> The</li>
+</ul>
+<p>
+  ledger is written by looping over a glob, and glob order follows the locale:
+   under <code>`en_US.UTF-8`</code> <code>`channels.kode`</code> sorts after <code>`channels_threads.kode`</code>, so a
+   clean checkout reported the committed ledger as stale. The script now runs
+   with <code>`LC_ALL=C`</code>, the byte order the ledger was generated in.
+</p>
+<h2>0.3.12 — 2026-12-07</h2>
+<h3>Added</h3>
+<ul>
+<li>Attempt runtime archive splitting on COFF (Windows) via LLVM tools, with fallback.</li>
+<li>Document expected binary sizes for macOS and Windows.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>(in progress)</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li><strong>*<em>*<code>`Kode-Setup.exe`</code> installs the toolchain it needs, and stays open.*</em>*</strong> Option 1</li>
+</ul>
+<p>
+  now offers LLVM (<code>`clang`</code>) and MinGW-w64 (<code>`gcc`</code>) through winget when they are
+   missing, writes <code>`KODE_CLANG`</code> and <code>`KODE_CC`</code>, runs <code>`kode doctor`</code>, and waits for
+   Enter before closing. Before, it installed the compiler, printed a note and
+   exited, so the first <code>`kode build`</code> failed with &quot;the LLVM backend needs
+   <code>`clang`</code>&quot; and the window was already gone.
+</p>
+<h2>0.3.9 — 2026-12-07</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>*<em>*<code>`Kode-Setup.exe`</code> installs today's Windows release.*</em>*</strong> The installer now</li>
+</ul>
+<p>
+  downloads the published <code>`kode-&lt;version&gt;-windows-x86_64.tar.gz`</code>, verifies it
+   against <code>`SHA256SUMS.txt`</code>, installs <code>`kode.exe`</code> into
+   <code>`%LOCALAPPDATA%\Programs\Kode\bin`</code>, and confirms <code>`kode --version`</code>. It still
+   prefers the managed SDK archive when one exists, and falls back to the tarball
+   when it does not.
+</p>
+<h3>Changed</h3>
+<ul>
+<li><strong>*<em>*Deferred the managed Windows SDK build.*</em>*</strong> Removed the unvalidated</li>
+</ul>
+<p>
+  <code>`tools/llvm/build-windows.sh`</code> and <code>`tools/kode-codegen/build-windows.sh`</code>
+   scripts and the gated <code>`windows-sdk`</code> release job; <code>`Kode-Setup.exe`</code> is now
+   published with every release and installs the tarball instead.
+</p>
+<ul>
+<li><strong>*<em>*TLS runtime: <code>`aws-lc-rs`</code> → <code>`ring`</code>.*</em>*</strong> <code>`kode-rt`</code> now builds rustls on <code>`ring`</code></li>
+</ul>
+<p>
+  instead of <code>`aws-lc-rs`</code>, which does not build its C backend for
+   <code>`x86_64-w64-windows-gnu`</code>. This unblocks the Windows managed SDK runtime pack
+   and cuts the compiler from 13.3 MiB to 9.7 MiB and the embedded runtime from
+   12,210 KB to 8,552 KB. TLS 1.2/1.3, HTTP client/server, PostgreSQL SCRAM and
+   all networking tests are unchanged.
+</p>
+<h3>Fixed</h3>
+<ul>
+<li><strong>*<em>*<code>`Kode-Setup.exe`</code> follows the release tag for its download URL.*</em>*</strong> CI passes</li>
+</ul>
+<p>
+  <code>`KODE_VERSION`</code> from the tag, so a tag that does not bump
+   <code>`tools/installer/Cargo.toml`</code> still installs the matching tarball; local builds
+   fall back to <code>`CARGO_PKG_VERSION`</code>.
+</p>
+<h2>0.3.7 — 2026-12-02</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>*<em>*Release engineering hardening.*</em>*</strong> The Unix installers now run end-to-end in CI on</li>
+</ul>
+<p>
+  Linux and macOS against the real compiled <code>`kode`</code> binary (install, dry run, offline
+   <code>`--from`</code>/<code>`--sums`</code>, checksum failure, uninstall). The Windows installer gained
+   <code>`-DryRun`</code>, <code>`-From`</code> and <code>`-Sums`</code> parity. Release artifacts get SLSA build-provenance
+   attestations, optional cosign signing, and an optional signing job. <code>`kode`</code> gains
+   <code>`self-update`</code> (check + <code>`--apply`</code>) and <code>`completions &lt;shell&gt;`</code> (bash/zsh/fish/
+   powershell); <code>`kode doctor`</code> now reports install root, PATH and a non-intrusive
+   update notice. Version-pinned installer URLs, channels, shell completions and
+   install/PATH diagnostics are documented.
+</p>
+<ul>
+<li><strong>*<em>*Kode installs with one line.*</em>*</strong> <code>`install.sh`</code> (macOS/Linux) and <code>`install.ps1`</code></li>
+</ul>
+<p>
+  (Windows) fetch the archive for the machine from GitHub Releases, verify it
+   against the release's <code>`SHA256SUMS.txt`</code>, confirm that the extracted compiler
+   reports the requested version, and only then install it and put <code>`kode`</code> on
+   <code>`PATH`</code>. <code>`--version`</code>/<code>`-Version`</code> pins a tag, <code>`--update`</code>/<code>`-Update`</code> upgrades, and
+   <code>`--uninstall`</code>/<code>`-Uninstall`</code> removes the binary, the version directory and the
+   marked PATH block. No compiler, runtime or system package is installed
+   beside it: the released <code>`kode`</code> embeds the runtime archive.
+</p>
+<p>
+  An offline path installs a release archive that is already on disk:
+   <code>`install.sh --from &lt;archive.tar.gz&gt;`</code> verifies it against the
+   <code>`SHA256SUMS.txt`</code> beside it (or <code>`--sums &lt;file&gt;`</code>), needs no <code>`curl`</code>, and never
+   contacts GitHub. An archive built for another platform, or one whose
+   checksum does not match, is refused before anything is unpacked. <code>`--dry-run`</code>
+   prints the version, source, installation path, link and PATH edits and
+   changes nothing, including for <code>`--uninstall`</code>.
+</p>
+<p>
+  The release layout is now a documented contract rather than a convention:
+   <code>`kode-v&lt;tag&gt;-&lt;os&gt;-&lt;arch&gt;.tar.gz`</code> plus <code>`SHA256SUMS.txt`</code>, with the binary at
+   the archive root. <code>`docs/guides/install.md`</code> documents it from the user's side and
+   <code>`docs/operations/releasing.md`</code> from the publisher's. The installers accept the
+   <code>`hash  name`</code> and <code>`hash *name`</code> forms the three build machines produce.
+</p>
+<p>
+  Verified on macOS 27.2 arm64 against the published <code>`v0.3.6`</code> release:
+   install, <code>`kode --version`</code>, and <code>`kode run hello.kode`</code> on a fresh <code>`HOME`</code>; a
+   second install (PATH block not duplicated), <code>`--update`</code>, <code>`--print-platform`</code>,
+   custom <code>`--prefix`</code>/<code>`--bin-dir`</code>, <code>`--uninstall`</code>, and a clean second uninstall.
+   Checksum mismatch, a 404 tag, and an unreachable host each exit 1 without
+   installing anything, and report which of the three happened. The Windows
+   script was parsed and executed under PowerShell 7 on macOS against a
+   synthetic served release (install, checksum mismatch, missing tag, <code>`-Update`</code>,
+   <code>`-Uninstall`</code>); its user-<code>`PATH`</code> write, which PowerShell only implements on
+   Windows, and its behaviour on a real Windows machine are <strong>*<em>*not*</em>*</strong> verified.
+</p>
+<ul>
+<li><strong>*<em>*The conformance suite can run against a packaged SDK.*</em>*</strong> <code>`KODE_TEST_BIN`</code></li>
+</ul>
+<p>
+  overrides the compiler both harnesses drive, so the shipped pipeline (bundled
+   code generator, LLVM, bundled LLD, embedded runtime) is what gets tested, not
+   the workspace build. Measured on macOS 27.2 arm64 with <code>`PATH`</code> holding no
+   <code>`clang`</code>, <code>`cc`</code> or <code>`xcrun`</code>: <code>`conformance`</code> 5/5 in 38.9 s, <code>`llvm_conformance`</code> 11/11
+   in 12.8 s. The system-toolchain baseline on the same tree is 5/5 in 30.8 s and
+   11/11 in 9.9 s, so results match and the bundle is ~25% slower to build.
+</p>
+<ul>
+<li><strong>*<em>*<code>`llvm_conformance`</code> no longer reports a vacuous pass.*</em>*</strong> Its batches skip when</li>
+</ul>
+<p>
+  <code>`have_clang()`</code> is false, which meant an SDK run on a machine without clang
+   passed in 1.2 s having built nothing. Under <code>`KODE_TEST_BIN`</code> the gate now asks
+   the compiler under test, so the run does the work it claims to do.
+</p>
+<ul>
+<li><strong>*<em>*A CI job runs that suite.*</em>*</strong> <code>`.github/workflows/packs.yml`</code> gains</li>
+</ul>
+<p>
+  <code>`bundled-conformance`</code>, which assembles the SDK and runs both harnesses with the
+   stripped PATH. It is prepared, not yet executed: it needs a push.
+</p>
+<ul>
+<li><strong>*<em>*The Linux musl targets exist and are executable.*</em>*</strong> <code>`linux-x86_64-musl`</code> and</li>
+</ul>
+<p>
+  <code>`linux-aarch64-musl`</code> were missing from <code>`kode-target`</code> entirely. Both are listed
+   now, with musl's own library list (<code>`-lunwind -lm -lpthread -lc`</code>: no <code>`libutil`</code>,
+   no <code>`libgcc_s`</code>), and both produce static ELF binaries that run: measured on
+   macOS 27.2 arm64 as <code>`hello world`</code> in <code>`alpine:3.20`</code>, aarch64 natively and
+   x86-64 through emulation, <code>`GNU_STACK`</code> non-executable, no <code>`INTERP`</code> segment.
+</p>
+<ul>
+<li><strong>*<em>*<code>`kode target add &lt;name&gt;`</code> succeeds when the SDK already ships that pack,*</em>*</strong></li>
+</ul>
+<p>
+  which is the documented workflow, instead of telling the user to build one.
+</p>
+<ul>
+<li><strong>*<em>*A link probe decides <code>`status`</code>.*</em>*</strong> Before writing a manifest, the pack build</li>
+</ul>
+<p>
+  links a probe object plus <code>`--whole-archive libkode_rt.a`</code> against the pack's own
+   sysroot. Every object, every import. <code>`verified`</code> now means proven linkable.
+</p>
+<ul>
+<li><strong>*<em>*The Darwin interface is generated, and LLD 21 accepts it.*</em>*</strong> The reason the</li>
+</ul>
+<p>
+  hand-written stubs failed was found in <code>`llvm/lib/TextAPI/TextStub.cpp`</code>:
+   <code>`TextAPIReader::canRead`</code> rejects any buffer whose trimmed text does not *end
+   with* <code>`...`</code>, and LLD additionally requires <code>`dyld_stub_binder`</code>. With both,
+   <code>`tools/darwin/interface.sh`</code> harvests the interface by fixpoint and a Kode
+   program compiles, links and runs against a 179-symbol stub generated from
+   Kode's own imports — with no Apple SDK. Resolution stays strict: an import the
+   stub does not list still fails the link.
+</p>
+<ul>
+<li><strong>*<em>*A runtime record the compiler can check, not a number it prints.*</em>*</strong></li>
+</ul>
+<p>
+  <code>`kode-target::LAYOUT_TAG`</code> is one string — ABI version, list layout revision and
+   the four list offsets — that <code>`kode-rt`</code> also embeds as a NUL-terminated
+   <code>`KODE_RT_LAYOUT`</code> static, with <code>`size_of`</code>/<code>`offset_of`</code> assertions against the real
+   <code>`List`</code> in the same crate. The emitter reads <code>`LIST_LEN/CAP/DATA_OFFSET`</code> from
+   <code>`kode-target`</code> instead of repeating 16, 24 and 32 in four places, and
+   <code>`kode doctor`</code> now scans the archive it is about to link for that record and
+   reports <code>`ABI 0006 and layout list-v1 verified`</code> only when the bytes it found
+   are the bytes it will emit. An archive built before the record existed reports
+   that instead of a green row.
+</p>
+<ul>
+<li>**<code>`RuntimeSource`</code>, so &quot;where the archive comes from&quot; is not &quot;which targets</li>
+</ul>
+<p>
+  exist&quot;.** A <code>`TargetSpec`</code> row no longer carries the archive it needs; it says
+   whether the host's embedded runtime serves it (<code>`Embedded`</code>), or which optional
+   pack does (<code>`Pack`</code>), or that nothing does (<code>`Missing`</code>). Cross targets are refused
+   at their own step with the pack they want, and every listed host builds for
+   itself without asking.
+</p>
+<ul>
+<li><strong>*<em>*<code>`kode build --target &lt;name&gt;`</code> and a target description the backend reads.*</em>*</strong></li>
+</ul>
+<p>
+  <code>`crates/kode-target`</code> holds every fact that used to be split between a fixed
+   data layout in the emitter and <code>`cfg!(target_os)`</code> branches in <code>`clang.rs`</code> and
+   <code>`link.rs`</code>: triple, data layout, pointer width, endianness, executable format,
+   libc, minimum OS version, linker libraries and runtime archive. A target with
+   no runtime archive — every target but the host, today — is refused before any
+   IR is written, with the name of the one that exists, instead of producing a
+   binary for the wrong platform. See ADR 0046.
+</p>
+<ul>
+<li><strong>*<em>*A native LLVM toolchain that compiles and links with nothing else installed.*</em>*</strong></li>
+</ul>
+<p>
+  <code>`crates/kode-toolchain`</code> resolves the code generator and the linker at run time:
+   in a managed installation it uses <code>`kode-codegen`</code> (a 52 KB C program against the
+   LLVM C API) and <code>`ld64.lld`</code> (LLD 21.1.0) with a shared <code>`libLLVM.dylib`</code> built
+   from source, and in a source checkout it still uses <code>`clang`</code> and <code>`cc`</code>. LLVM 21.1.0
+   and LLD were built from <code>`llvm-project-21.1.0.src.tar.xz`</code> (sha256 pinned in
+   <code>`tools/llvm/pins.env`</code>), with no Clang, LLDB, MLIR or tools, two backends
+   (X86, AArch64) and LLD as the only other project; the stripped library is
+   62,324,264 B and LLD 5,495,552 B. The full conformance suite passes through the
+   new code generator the same way it does through Clang: 248 tests, 37 suites,
+   0 failures, the leak checker on, and the same hello binary by size and exit
+   code. <code>`kode doctor`</code> now separates the backend from the linker, reads the major
+   version each tool reports, requires clang 15 or newer, and finishes by compiling
+   and linking a three-line program through the real pipeline — the only check that
+   covers the code generator, the linker and the runtime together.
+</p>
+<ul>
+<li><strong>*<em>*All-four-packs SDK, verified end to end.*</em>*</strong> The four runtime packs</li>
+</ul>
+<p>
+  (aarch64-unknown-linux-gnu, x86_64-pc-windows-gnu, x86_64-unknown-linux-gnu,
+   x86_64-unknown-linux-musl) were built cross with Zig, validated for ABI/layout
+   and per-file digest on install, and packaged with the host tools into a verified
+   installed SDK. That SDK is 127,406,748 B on disk and 25,932,840 B compressed
+   (<code>`tar.xz`</code>); its <code>`VERSION`</code> file records <code>`llvm 21.1.0`</code>, <code>`lld 21.1.0`</code> and the pinned
+   LLVM sha256, and its <code>`SHA256SUMS`</code> lists per-file checksums. <code>`kode doctor`</code> on that
+   SDK with an empty environment reports bundled <code>`kode-codegen`</code> 21.1.0 and
+   <code>`ld64.lld`</code> 21.1.0 and exits 0. A native-only install (no packs) is 82,151,694 B
+   installed and 19,815,016 B compressed.
+</p>
+<ul>
+<li><strong>*<em>*<code>`KODE_LINK_MAP`</code> for tests that need to know what the linker pulled.*</em>*</strong> Setting it</li>
+</ul>
+<p>
+  to a path passes a linker map to <code>`cc`</code> (<code>`-Wl,-map,&lt;path&gt;`</code> on macOS,
+   <code>`-Wl,-Map=&lt;path&gt;`</code> elsewhere); unset, linking is unchanged. The runtime-split CI
+   step uses it to assert hello world selects <strong>*<em>*no*</em>*</strong> members of <code>`libkode_rt_net.a`</code>
+   and a TLS server does select them, which <code>`nm`</code> on a stripped binary could not show
+   and generic Rust glue made unreliable.
+</p>
+<ul>
+<li><strong>*<em>*The runtime is linked in two halves.*</em>*</strong> At build time the embedded archive is</li>
+</ul>
+<p>
+  split into a core archive and a network archive (rustls, aws-lc, TLS, PostgreSQL,
+   <code>`sha256`</code>, <code>`base64`</code>). <code>`kode build`</code> links core alone and retries with both only if
+   the linker asks for a symbol core does not define, so nothing can go missing:
+   programs that never reach the network stop paying for it. hello world drops from
+   983,464 to <strong>*<em>*302,024 bytes*</em>*</strong> stripped, the <code>`tasks`</code> example from 1,101,736 to
+   420,312, and a plaintext HTTP server from 1,135,768 to 454,328. TLS servers
+   (2,786,472) and PostgreSQL programs (2,967,752) link the network half and are
+   unchanged. The split needs <code>`ar`</code> and <code>`nm`</code>; without them the build copies the whole
+   archive into core and every program links exactly as before. <code>`KODE_RT_LIB`</code> still
+   overrides the runtime with a single archive.
+</p>
+<ul>
+<li><strong>*<em>*MIR removes provably redundant retain/release pairs.*</em>*</strong> <code>`rc_elim`</code> in</li>
+</ul>
+<p>
+  <code>`crates/kode-mir/src/opt.rs`</code> drops <code>`release x`</code> when the block has only set <code>`x`</code> to
+   <code>`null`</code> (releasing null is a no-op), and drops <code>`retain x`</code> … <code>`release x`</code> when nothing
+   between them can outlive or reassign <code>`x`</code> — only calls whose callee borrows
+   (user/std/closure functions, and the read-only print/format/length runtime
+   functions), loads and stores of other values, and releases of other locals. A call
+   that <em>*consumes*</em> an argument keeps its pair: <code>`ChanSend`</code> transfers the reference and
+   <code>`ListPush`</code>/<code>`MapSet`</code> take ownership of a heap item, which is why the runtime side is
+   a whitelist rather than an assumption. <code>`KODE_RC_ELIM=0`</code> turns the pass off and
+   <code>`KODE_RC_STATS=1`</code> prints what it removed. Measured: 0 operations removed in hello
+   and collatz, 1 in <code>`plus`</code> and <code>`sieve`</code>, 2 in <code>`string_builder`</code>, 13 in <code>`classes`</code>; no
+   change in time (plus 186.0 vs 185.3 ms, within noise), allocations (72,056 both)
+   or RSS. It is a correctness-neutral cleanup today, not a speedup — the pass cannot
+   touch the retain/release around the calls that dominate the string benchmark
+   without proving those calls borrow.
+</p>
+<ul>
+<li><strong>*<em>*<code>`KODE_TASK_STACK_MB`</code>, and an out-of-memory message.*</em>*</strong> A <code>`spawn`</code> task reserved a</li>
+</ul>
+<p>
+  fixed 64 MiB stack: enough for deep recursion, but 1,000 tasks reserve 64 GiB of
+   address space. <code>`KODE_TASK_STACK_MB`</code> (1–1024, default 64) sets it. Allocation
+   failure used to abort inside Rust's <code>`handle_alloc_error`</code>; it now prints
+   <code>`kode: runtime error: out of memory (allocating N bytes)`</code> instead.
+</p>
+<ul>
+<li><strong>*<em>*<code>`kode build --opt=none`</code>.*</em><em>*</strong> Skips MIR optimization *</em>and* passes <code>`-O0`</code> to clang, so</li>
+</ul>
+<p>
+  a benchmark can compare two compilers that are both unoptimized. <code>`--debug`</code> keeps
+   its behaviour — MIR optimizer off, clang still <code>`-O2`</code> — and its help text now says
+   so instead of &quot;do not optimize the generated code&quot;. <code>`fib(38)`</code>: <code>`--opt=none`</code>
+   277.9 ms against <code>`cc -O0`</code> 105.8 ms, <code>`--debug`</code> 58.2 ms against <code>`cc -O2`</code> 57.7 ms, and
+   3.8 ms for the default build, which measures <code>`inline_calls`</code> rather than a language
+   difference. The report shows all four rows and says which pair is like for like.
+</p>
+<ul>
+<li><strong>*<em>*Lists: literals, <code>`Index`</code>, <code>`len`</code>, <code>`for … in`</code> — with element ownership.*</em>*</strong> Four shapes</li>
+</ul>
+<p>
+  pinned from <code>`kode mir`</code> first, and one of them was not what it looked like:
+   <code>`rt::ListGet(xs, i, line)`</code>'s third operand is the <strong>*<em>*source line*</em>*</strong>, not a version or an
+   element kind (the oracle builds it as <code>`vec![list, index, self.line_of(e.span.start)]`</code>),
+   which is why probing two programs gave 2 and then 4. A literal is
+   <code>`rt::ListNew(kind)`</code> plus a <code>`ListPush`</code> per element (a borrowed element retained first,
+   since the list holds a count); <code>`for x in xs`</code> is four blocks — cond, body, step, exit —
+   over a copy of the list, with the copy released in <code>`bb1`</code> beside the named references
+   and the loop variable retaining the element it borrowed. <code>`len`</code> is <code>`rt::ListLen`</code> for a
+   list and <code>`rt::StrLen`</code> for a string. The interpreter keeps each list's elements in
+   <code>`Owned.items`</code> and drops them with the list, so the shadow counts prove the ownership
+   (the string for-in fixture would leak or double-free otherwise). Fixtures <code>`list_int`</code>,
+   <code>`list_string`</code>, <code>`for_in_list`</code>, <code>`for_in_string`</code>: mir and run <strong>*<em>*67/67*</em>*</strong>; the mutation gate
+   now catches <strong>*<em>*4*</em>*</strong> of its mutants rather than 2. The <code>`report`</code> fixtures had used a list
+   literal as their blocker and now use a map literal. Honest number: the ledger <strong>*<em>*rose*</em>*</strong>
+   from 293 to <strong>*<em>*305*</em>*</strong> constructs in the same 52 programs — 56 retired, 68 newly reachable,
+   because a list no longer stops the walk before what comes after it. <code>`eval.kode`</code> split
+   into <code>`eval.kode`</code> (468) and <code>`own.kode`</code> (130) to stay under the line budget, and
+   <code>`readiness`</code>'s fallback line finally names the real next step instead of S3.
+</p>
+<ul>
+<li><strong>*<em>*Bool locals, short-circuit <code>`and`</code>/<code>`or`</code>, the bitwise operators and <code>`const`</code>.*</em>*</strong> Four</li>
+</ul>
+<p>
+  shapes, all pinned from <code>`kode mir`</code> first. A bool is a local like an int (<code>`let _0: bool`</code>,
+   <code>`_0 = false`</code>, then the value); <code>`a and b`</code> / <code>`a or b`</code> allocate the result temporary
+   <em>*before*</em> the left side, assign it, branch, and give the right side a block
+   (<code>`branch _2, bb2, bb3`</code> for <code>`and`</code>, <code>`branch _3, bb5, bb4`</code> for <code>`or`</code>) — genuinely
+   short-circuiting; <code>`&amp;`</code>, <code>`|`</code>, <code>`^`</code>, <code>`&lt;&lt;`</code>, <code>`&gt;&gt;`</code> are <code>`bitand`</code>/<code>`bitor`</code>/<code>`bitxor`</code>/<code>`shl`</code>/<code>`shr`</code>
+   and <code>`~x`</code> is <code>`bitnot`</code>; a <code>`const`</code> is never lowered, its literal is written where the name
+   was used (<code>`_0 = add 5, 1`</code>). Fixtures <code>`bool_local`</code>, <code>`bool_logic`</code>, <code>`bitops`</code>,
+   <code>`const_inline`</code>: mir and run are <strong>*<em>*63/63*</em><em>*</strong>, and the ledger drops <strong>*</em><em>*25*</em>*</strong> constructs
+   (318 → 293). <code>`lower_expr.kode`</code> also crossed 500 lines, so its leaf pieces
+   (interpolation, hole, literal, call arguments, integer operands) moved to
+   <code>`selfhost/pieces.kode`</code>, which walks no expression and so keeps the import graph acyclic.
+</p>
+<ul>
+<li><strong>*<em>*A program is every file it imports.*</em>*</strong> <code>`mir`</code>, <code>`run`</code> and <code>`report`</code> now load the module</li>
+</ul>
+<p>
+  graph (the loader the checker already had) and lower the whole program in the oracle's
+   order: post-order, so a file's own items come after everything it imports and <code>`&lt;main&gt;`</code>
+   closes the dump — <code>`b`</code>, <code>`a`</code>, <code>`&lt;main&gt;`</code> for a chain, <code>`y`</code>, <code>`x`</code>, <code>`local`</code>, <code>`&lt;main&gt;`</code> for two
+   imports. Names stay flat, exactly as the oracle prints them (<code>`fn shout`</code>, not
+   <code>`words.shout`</code>), so one function/class table serves the program and an imported class's
+   methods are lowered in the file that wrote them. A field's default is now read from the
+   file that declared it (a node id is only meaningful in its own tree, which is how the
+   first cut turned a module's <code>`v: int = 4`</code> into <code>`&quot;&quot;`</code>). New <code>`./scripts/selfhost.sh modules`</code>
+   gate over <code>`selfhost/spec/modules/{chain,two,class_import}`</code>: oracle dump and port dump
+   byte-identical, output and exit code equal — <strong>*<em>*3/3*</em><em>*</strong>; mir/run stay <strong>*</em><em>*59/59*</em>*</strong>, and the
+   corpus retires <code>`statement Import`</code> (320 → 318 constructs). Alias-qualified calls
+   (<code>`words.shout(&quot;hi&quot;)`</code>) are still refused; bare <code>`import`</code> and <code>`from … import`</code> are what the
+   port's own sources use.
+</p>
+<ul>
+<li><strong>*<em>*Classes: objects, fields and methods.*</em>*</strong> <code>`class P { name: string = &quot;a&quot; ... }`</code> now</li>
+</ul>
+<p>
+  lowers end to end. The oracle's layout is pinned in <code>`selfhost/classes.kode`</code>: a 24-byte
+   header, field <code>`i`</code> at <code>`24 + 8 * i`</code>, <code>`_0 = call rt::ObjNewClass(count, ref_mask, 7)`</code> with
+   a bit per reference field, one <code>`store`</code> per default, <code>`p.name`</code> as <code>`_N = load _p+24`</code>, a
+   field write as <code>`retain`</code> (a borrowed value) → <code>`load`</code> the old field → <code>`store`</code> → <code>`release`</code>
+   the old one, and a method as a MIR function <code>`Class.method(_0 = this, …)`</code> called with
+   <code>`this`</code> first. A field read is a <em>*borrow*</em>, so <code>`print(p.name)`</code> releases nothing, while a
+   method that returns <code>`this.name`</code> retains it. <code>`selfhost/eval.kode`</code> runs all of it: objects
+   with real field slots, <code>`load`</code>/<code>`store`</code> by offset, and an object's reference fields
+   dropped with it when its last count goes. Five fixtures
+   (<code>`class_field_read`</code>, <code>`class_field_write`</code>, <code>`class_field_owned`</code>, <code>`class_method_call`</code>,
+   <code>`class_method_param`</code>) and an ownership stress case (<code>`own_field`</code>): mir and run are
+   <strong>*<em>*59/59*</em><em>*</strong>, <code>`own`</code> <strong>*</em><em>*5/5*</em>*</strong> with the mutation now caught on two fixtures. Classes are
+   shallow so far — a field access needs a name bound straight from <code>`P()`</code> in the same
+   function, and a class-typed parameter or return is still refused, which is the next
+   slice.
+</p>
+<ul>
+<li><strong>*<em>*Unary operators lower.*</em>*</strong> <code>`-x`</code> and <code>`not x`</code> become one temporary and one instruction</li>
+</ul>
+<p>
+  (<code>`_1 = neg _0`</code>, <code>`_0 = not true`</code>), named as the oracle names them. <code>`mir.kode`</code> learned the
+   one-operand dump line and <code>`eval.kode`</code> the two instructions. Cheap and measurable: the
+   corpus went from <strong>*<em>*4/58*</em><em>*</strong> to <strong>*</em><em>*6/58*</em>*</strong> programs (<code>`int_arith`</code> and <code>`bools_logic`</code> now lower,
+   run and match), 6 constructs retired (311 left in 52 programs), and mir/run are <strong>*<em>*54/54*</em>*</strong>
+   with <code>`unary_neg`</code> and <code>`unary_not`</code> as the new fixtures. <code>`not`</code> outside a <code>`print`</code> still
+   needs bool locals.
+</p>
+<ul>
+<li><strong>*<em>*An interpolated string is a value, not just a <code>`print`</code> argument.*</em>*</strong> <code>`x = &quot;a${y}b&quot;`</code>,</li>
+</ul>
+<p>
+  <code>`f(&quot;${y}&quot;)`</code> and <code>`return &quot;a${y}&quot;`</code> all lower now. The accumulator is the caller's
+   ownership: a lone hole is the variable retained for the slot (so the store moves
+   instead of retaining a second time), two pieces are an intermediate, and a call site
+   releases what it made. Five fixtures in <code>`selfhost/spec/run/`</code> (<code>`interp_assign`</code>,
+   <code>`interp_assign_sole`</code>, <code>`interp_assign_int`</code>, <code>`interp_arg`</code>, <code>`interp_return`</code>) are
+   byte-identical to <code>`kode mir`</code>; the mir and run gates are now 52/52, and the corpus
+   drops one blocker (318 → 317 constructs).
+</p>
+<ul>
+<li><strong>*<em>*The interpreter owns what it borrows.*</em>*</strong> <code>`selfhost/eval.kode`</code> used to ignore</li>
+</ul>
+<p>
+  <code>`retain`</code>/<code>`release`</code>; it now keeps shadow reference counts, so a run fails when a
+   <code>`release`</code> takes a count that was never there, when a reference is used after its last
+   release, or when <code>`&lt;main&gt;`</code> returns with a count still standing — the three bugs the MIR
+   ownership lines exist to prevent, which the byte-identical dumps could not see. New
+   <code>`./scripts/selfhost.sh own`</code> gate: four stress cases in <code>`selfhost/spec/own/`</code> (overwrite,
+   branch reassignment, a string across two frames, a loop that reassigns and
+   interpolates) must stay silent, and a mutant port whose every <code>`retain`</code> became a
+   <code>`release`</code> must be caught — otherwise &quot;no violation&quot; would only mean the check never
+   ran. <code>`run`</code> also gained its exit status: 1 on an ownership violation, 0 otherwise.
+</p>
+<ul>
+<li><strong>*<em>*The lowering is split by idea, not by size.*</em>*</strong> <code>`selfhost/lower.kode`</code> had grown to 1,124</li>
+</ul>
+<p>
+  lines in one class. It is now five files: <code>`lower_core.kode`</code> (the <code>`Builder`</code> every step
+   shares: the tree, the function being filled, blocks, names, and the refusal channels),
+   <code>`lower_stmt.kode`</code> (statements, <code>`if`</code>/<code>`while`</code>, <code>`return`</code>, <code>`print`</code>, interpolation),
+   <code>`lower_expr.kode`</code> (literals, operators, calls, the divisibility mask), <code>`ops.kode`</code> (the
+   operator tables) and <code>`lower.kode`</code> (the program: functions, <code>`main`</code>, assembly). A pure
+   move — the same 47/47 dumps, 47/47 runs, 5/5 reports and 4/4 corpus cases, and every
+   file is now under 400 lines.
+</p>
+<ul>
+<li><strong>*<em>*The port lowers calls, so user functions run.*</em>*</strong> <code>`name(args)`</code> lowers to</li>
+</ul>
+<p>
+  <code>`_N = call name(a, b)`</code> (or a bare <code>`call`</code> for a unit callee), arguments in order, the
+   destination sized from the callee's declared return kind — known before any body is
+   walked, because recursion and forward calls both need it. <code>`selfhost/eval.kode`</code> gives a
+   call a frame of its own: parameters receive the arguments, the body runs to its
+   <code>`return`</code>, and the returned value is written where the caller asked. The corpus moves
+   from 2/58 to <strong>*<em>*4/58*</em>*</strong> (<code>`functions`</code>, <code>`early_return_strings`</code> now match dumps, output and
+   exit codes); <code>`mir`</code> and <code>`run`</code> are <strong>*<em>*47/47*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*Two divergences the new fixtures and corpus programs exposed.*</em>*</strong> A parameter is a</li>
+</ul>
+<p>
+  named variable even though its <code>`Temp.name`</code> stays empty, so <code>`print(msg)`</code> inside a
+   function released the parameter and <code>`return s`</code> did not retain it; <code>`is_variable()`</code>
+   covers both now. And <code>`(x % 2^k) == 0`</code> is a divisibility test the oracle lowers as
+   <code>`bitand x, 2^k - 1`</code> (exact for two's complement, unlike <code>`x % 2^k`</code> itself, which is why
+   only the test is fused) — the port divided, so <code>`is_even`</code> differed.
+</p>
+<ul>
+<li><strong>*<em>*The port lowers <code>`fn`</code> declarations and <code>`return`</code>.*</em>*</strong> Each declaration becomes its own</li>
+</ul>
+<p>
+  <code>`fn`</code> in the dump — parameters as <code>`_0`</code>, <code>`_1`</code> in the header (no <code>`let`</code>, no zero init), the
+   return temporary allocated at the first <code>`return`</code>, a <code>`bb1`</code> return block that releases the
+   named references before it returns, and <code>`unreachable`</code> closing a block-body function that
+   returns something (not the <code>`=&gt; expr`</code> sugar, which ends at <code>`bb1`</code>). Calls are still out:
+   this lands the declarations half of the slice. Six run fixtures (<code>`fn_void_param`</code>,
+   <code>`fn_return_int`</code>, <code>`fn_return_string`</code>, <code>`fn_sugar`</code>, <code>`fn_early_return`</code>, <code>`retain_on_assign`</code>)
+   and two report fixtures (<code>`fn_body_blocker`</code>, <code>`call_arg_blocker`</code>) came first; <code>`mir`</code> is
+   <strong>*<em>*39/39*</em><em>*</strong> and <code>`run`</code> <strong>*</em><em>*39/39*</em><em>*</strong>, <code>`report`</code> <strong>*</em><em>*5/5*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*A reference store now retains a borrowed value, as the oracle does.*</em>*</strong> <code>`b = a`</code> on a</li>
+</ul>
+<p>
+  string emitted <code>`release _1; _1 = _0`</code> where the oracle emits `retain _0; release _1;
+   _1 = _0`. The 33 existing fixtures never assigned one string variable to another, so
+   the dump gate passed over a real divergence; <code>`retain_on_assign`</code> pins it now, and the
+   same rule is what a <code>`return`</code> of a borrowed reference needs.
+</p>
+<ul>
+<li><strong>*<em>*The port's walk reports every unsupported construct, not just the first.*</em>*</strong></li>
+</ul>
+<p>
+  <code>`kode-stage1 report &lt;file&gt;`</code> keeps walking past a refusal and lists each construct it
+   cannot lower, once, in order; <code>`mir`</code>/<code>`run`</code> still stop at the first and exit 2, so the
+   byte-identical gates are untouched. Refusals now hand back a poison operand so the same
+   failure is not reported again as a wrong type, and a refused declaration registers its
+   name so later reads are not either. <code>`selfhost/spec/report/`</code> pins it with three fixtures,
+   and the corpus numbers change shape with it: 2 of 58 programs lower, and the other 56
+   need <strong>*<em>*296 constructs*</em>*</strong> (78 distinct) instead of 56 first-blocker lines. The
+   out-of-scope ledger is now generated by <code>`./scripts/selfhost.sh ledger`</code> and <code>`corpus`</code> fails
+   when the committed file differs from a fresh run.
+</p>
+<ul>
+<li><strong>*<em>*CI runs every self-hosting gate, not three of them.*</em>*</strong> The <code>`selfhost`</code> job stopped at</li>
+</ul>
+<p>
+  <code>`parse`</code>; it now runs <code>`check`</code> (codes, reports and the self-check), <code>`mir`</code>, <code>`run`</code> and
+   <code>`corpus`</code> as well, records the work packets and readiness level informationally, and has
+   a 30-minute ceiling because the port can hang on a program it mis-lowers. Nothing else
+   in the job changed.
+</p>
+<ul>
+<li><strong>*<em>*A corpus gate, with the out-of-scope programs recorded rather than skipped.*</em>*</strong></li>
+</ul>
+<p>
+  <code>`./scripts/selfhost.sh corpus`</code> runs the <code>`mir`</code> and <code>`run`</code> comparisons over
+   <code>`tests/run-pass`</code> instead of the hand-written fixtures, and it fails in both directions
+   against <code>`selfhost/spec/corpus-out-of-scope.txt`</code>: a stale line when a listed program
+   starts lowering, a missing line when an unlisted one starts refusing. Today <strong>*<em>*2 of 58*</em>*</strong>
+   programs are in scope (<code>`hello`</code>, <code>`nesting_ok`</code>, both byte-identical and running) and 56
+   are recorded with the reason the port gives; the plan now carries that table, which
+   ranks the remaining S4 work (functions and calls first, 22 programs). Both failure
+   directions were exercised on a scratch copy of the list before committing.
+</p>
+<ul>
+<li><strong>*<em>*Split <code>`selfhost/mir.kode`</code> by idea.*</em>*</strong> The MIR model and its dump stay in</li>
+</ul>
+<p>
+  <code>`selfhost/mir.kode`</code> (198 lines); the walk that builds them moves to
+   <code>`selfhost/lower.kode`</code> (645), and <code>`main.kode`</code> imports <code>`build`</code> from there. Behaviour is
+   unchanged — 33/33 dumps, 33/33 runs, check text 170/170, self-parse and self-check
+   55/55 — which is the point of a pure move. <code>`lower.kode`</code> is one class, so it is over
+   AGENTS' ~500-line guideline; getting under it means breaking <code>`Builder`</code> up, which is a
+   separate item and not worth bundling with a move.
+</p>
+<ul>
+<li><strong>*<em>*Pins for the cases slice 7 introduced.*</em>*</strong> <code>`selfhost/spec/run/while_in_if.kode`</code> runs a</li>
+</ul>
+<p>
+  loop inside an <code>`if`</code> arm (dump identical to the oracle; prints <code>`0 1 2 3`</code>), and
+   <code>`tests/compile-fail/e0314_continue_outside`</code> covers the one missing rejection —
+   <code>`continue`</code> outside a loop was only covered for <code>`break`</code>. Probing showed the other two
+   cases cannot be run fixtures: <code>`break`</code>/<code>`continue`</code> outside a loop and <code>`while`</code> on a
+   non-bool are checker errors (<code>`E0314`</code>, <code>`E0209`</code>) that never reach MIR. Gates: parse
+   <strong>*<em>*173/173*</em><em>*</strong>, check <strong>*</em><em>*170/170*</em><em>*</strong> with <strong>*</em><em>*170/170*</em><em>*</strong> reports, mir <strong>*</em><em>*33/33*</em><em>*</strong>, run <strong>*</em><em>*33/33*</em>*</strong>,
+   and <code>`cargo test -p kode-cli --test conformance`</code> still passes.
+</p>
+<ul>
+<li><strong>*<em>*S4 slice 7: <code>`while`</code>, <code>`break`</code> and <code>`continue`</code>.*</em>*</strong> A loop creates its condition, body</li>
+</ul>
+<p>
+  and exit blocks in that order, ends the code before it with <code>`goto &lt;cond&gt;`</code>, and sends
+   <code>`continue`</code> to the condition and <code>`break`</code> to the exit through a stack of loop targets;
+   a nested loop is created inside the outer body. Every instruction now goes through a
+   single <code>`emit`</code>, which starts a fresh block when the current one already ends in a
+   terminator — the oracle's extra <code>`goto`</code>-only blocks after an arm that leaves the loop.
+   The interpreter needed no change, since it already followed <code>`goto`</code> and <code>`branch`</code>
+   (<code>`selfhost/mir.kode`</code>). Five fixtures came first in <code>`selfhost/spec/run/`</code>, so the gates
+   report <strong>*<em>*32/32*</em><em>*</strong> dumps byte-identical and <strong>*</em><em>*32/32*</em>*</strong> runs with the oracle's output and
+   exit code. <code>`for`</code>, <code>`else`</code> on a loop and <code>`break`</code> inside a <code>`match`</code> arm are not in.
+</p>
+<ul>
+<li><strong>*<em>*S4 slice 6: comparisons and <code>`if`</code>, and real control flow in the interpreter.*</em>*</strong> MIR</li>
+</ul>
+<p>
+  now has more than one block: <code>`bb0`</code>, the exit <code>`bb1`</code>, then the blocks in creation order;
+   an <code>`if`</code> makes its then-block, its join and its else-block, splits with <code>`branch _1, bb2, bb4`</code>
+   and joins with <code>`goto`</code>. Comparisons lower to
+   <code>`lt`</code>/<code>`le`</code>/<code>`gt`</code>/<code>`ge`</code>/<code>`eq`</code>/<code>`ne`</code> into a <code>`bool`</code> temporary (<code>`false`</code> to start, printed by
+   <code>`rt::PrintBool`</code>). The interpreter holds a <code>`State`</code> and a program counter, following
+   <code>`goto`</code>, <code>`branch`</code> and <code>`return`</code> instead of the old one-block walk
+   (<code>`selfhost/mir.kode`</code>, <code>`selfhost/eval.kode`</code>). Five fixtures came first in
+   <code>`selfhost/spec/run/`</code>, so the gates report <strong>*<em>*27/27*</em>*</strong> dumps byte-identical and
+   <strong>*<em>*27/27*</em>*</strong> runs with the oracle's output and exit code. <code>`while`</code>, <code>`and`</code>/<code>`or`</code>/<code>`not`</code>,
+   bool variables and string equality are not in.
+</p>
+<ul>
+<li><strong>*<em>*S4 slice 5: string interpolation, including its literal-head release.*</em>*</strong> A <code>`print`</code></li>
+</ul>
+<p>
+  argument that is an interpolation lowers to a <code>`StrConcat`</code> chain: the head becomes the
+   accumulator (a literal head is released after its first concat — the <code>`release &quot;hi &quot;`</code>
+   line — and a variable head is retained), each further piece releases the old
+   accumulator, an int hole is an owned <code>`rt::IntToStr`</code> temporary released right after its
+   concat, and a lone hole is only a <code>`retain`</code>. The print releases the value it read
+   (<code>`selfhost/mir.kode`</code>); the interpreter renders ints and treats <code>`retain`</code> as a no-op
+   (<code>`selfhost/eval.kode`</code>). Five fixtures came first in <code>`selfhost/spec/run/`</code>, so the gates
+   report <strong>*<em>*22/22*</em><em>*</strong> dumps byte-identical and <strong>*</em><em>*22/22*</em>*</strong> runs with the oracle's output and
+   exit code. Interpolation as a value, non-name holes and float/bool holes are not in.
+</p>
+<ul>
+<li><strong>*<em>*S4 slice 4: strings built at run time, with the oracle's retain/release lines.*</em>*</strong></li>
+</ul>
+<p>
+  MIR temporaries now have a type, so a string is a <code>`ref`</code>: <code>`let _0: ref`</code>, zeroed to
+   <code>`null`</code>, released before every store (including the first one) and once more in <code>`bb1`</code>;
+   an intermediate is released right after its last use; <code>`+`</code> on strings lowers to
+   <code>`_N = call rt::StrConcat(a, b)`</code> with borrowed literals and a moved result
+   (<code>`selfhost/mir.kode`</code>). The interpreter keeps a string per reference temporary and
+   treats <code>`release`</code> as a no-op, since it has no counts to drop (<code>`selfhost/eval.kode`</code>).
+   Five fixtures came first in <code>`selfhost/spec/run/`</code>, so the gates report <strong>*<em>*17/17*</em>*</strong> dumps
+   byte-identical and <strong>*<em>*17/17*</em>*</strong> runs with the oracle's output and exit code.
+   Interpolation is not in yet: it also releases its literal head, a rule of its own.
+</p>
+<ul>
+<li><strong>*<em>*S4 slice 3: reassignment and the rest of the integer operators.*</em>*</strong> A declaration</li>
+</ul>
+<p>
+  now lowers its value before it allocates the variable (<code>`x = 1 + 2`</code> is
+   <code>`_0 = add 1, 2`</code> then <code>`_1 = _0`</code>, which slice 2 only got right by accident), a
+   reassignment writes the existing temporary (<code>`x = x + 1`</code> is <code>`_1 = add _0, 1`</code> then
+   <code>`_0 = _1`</code>), and <code>`- * / %`</code> lower to the oracle's <code>`sub`</code>/<code>`mul`</code>/<code>`div`</code>/<code>`rem`</code> alongside
+   <code>`add`</code> (<code>`selfhost/mir.kode`</code>, <code>`selfhost/eval.kode`</code>). <code>`div`</code> and <code>`rem`</code> truncate toward
+   zero, as the language does: <code>`0 - 7 / 2`</code> is <code>`-3`</code>. Five fixtures came first in
+   <code>`selfhost/spec/run/`</code>, so the gates report <strong>*<em>*12/12*</em>*</strong> dumps byte-identical and
+   <strong>*<em>*12/12*</em>*</strong> runs with the oracle's output and exit code.
+</p>
+<ul>
+<li><strong>*<em>*S4 slice 2: a local, a name read and <code>`+`</code>, with the oracle's temporaries.*</em>*</strong> The</li>
+</ul>
+<p>
+  self-hosted MIR now lowers <code>`x = &lt;int expression&gt;`</code> and <code>`print(&lt;int expression&gt;)`</code>
+   (<code>`selfhost/mir.kode`</code>, learning the oracle's rules: one temporary per variable and per
+   <code>`add`</code>, numbered in walk order; the <code>`let`</code> block before <code>`bb0`</code>, with the variable's name
+   as a comment; one <code>`_N = 0`</code> per temporary at the top of <code>`bb0`</code>; <code>`_N = add a, b`</code> for a
+   sum). <code>`selfhost/eval.kode`</code> keeps one <code>`int`</code> per temporary and resolves assignment,
+   <code>`add`</code> and <code>`rt::PrintInt`</code> against it. Four fixtures came first in
+   <code>`selfhost/spec/run/`</code> (a local, <code>`1 + 2`</code>, two locals summed, <code>`1 + 2 + 3`</code>), and the
+   gates report <strong>*<em>*7/7*</em><em>*</strong> dumps byte-identical and <strong>*</em><em>*7/7*</em>*</strong> runs with the oracle's output
+   and exit code. Out of scope still: other operators, reassignment, string temporaries
+   and their retain/release, blocks and user calls.
+</p>
+<ul>
+<li><strong>*<em>*S4 has begun: a MIR, a dump and an interpreter for <code>`print`</code> of literals.*</em>*</strong> The</li>
+</ul>
+<p>
+  self-hosted compiler's first S4 slice lowers a program whose statements are
+   <code>`print(...)`</code> calls over scalar literals into one function, <code>`&lt;main&gt;`</code>, with <code>`bb0`</code>
+   calling the runtime print primitives (<code>`rt::PrintStr`</code>, <code>`PrintInt`</code>, <code>`PrintFloat`</code>,
+   <code>`PrintBool`</code>, <code>`PrintSep`</code>, <code>`PrintNl`</code>) and <code>`goto bb1; return`</code> after them
+   (<code>`selfhost/mir.kode`</code>), prints that MIR in <code>`kode mir`</code>'s own layout, and runs it
+   (<code>`selfhost/eval.kode`</code>), so <code>`kode-stage1 mir`</code> and <code>`kode-stage1 run`</code> are new modes.
+   A program outside the slice stops with a reason on stderr and exit 2 rather than
+   dumping MIR that would not run. The fixtures came first: <code>`selfhost/spec/run/`</code> holds
+   three programs and their <code>`.out`</code>, and <code>`./scripts/selfhost.sh mir`</code> reports <strong>*<em>*3/3*</em>*</strong>
+   dumps byte-identical while <code>`run`</code> reports <strong>*<em>*3/3*</em>*</strong> cases whose output is
+   byte-identical and whose exit code equals the oracle's — each <code>`.out`</code> is checked
+   against the oracle's own <code>`kode run`</code>, and a run that does not exit 0 fails the gate,
+   so printing the right text and then leaving differently is caught.
+</p>
+<ul>
+<li><strong>*<em>*<code>`check text`</code> is a gate, and it is green: 169/169.*</em>*</strong> The oracle prints</li>
+</ul>
+<p>
+  <code>`checked in 0.38 ms`</code> on success, which is a wall-clock measurement rather than
+   diagnostic text, so <code>`./scripts/selfhost.sh check`</code> drops that one line (and only it)
+   before comparing, and now compares the rendered report for the run-pass programs too,
+   not just the compile-fail ones. Every case's report — code, message, position, source
+   line, carets, hint, order — is byte-identical to the oracle's, and <code>`check`</code> exits
+   nonzero when a case's codes, its report or the port's self-check differs. Measuring the
+   clean programs turned up one false warning: a variable holding a closure that is
+   called (<code>`greet(&quot;Bob&quot;)`</code>, <code>`f(21)`</code>) is read, so it no longer says <code>`W0001`</code> — which had made
+   <code>`closures.kode`</code>, <code>`fn_values.kode`</code> and <code>`optional_params.kode`</code> warn. <code>`check text`</code>
+   <strong>*<em>*111 → 169/169*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*<code>`E0408`</code> and <code>`E0409`</code> name their file.*</em>*</strong> Both are recorded while the module graph</li>
+</ul>
+<p>
+  loads, before any file is walked, so the <code>`import ... as`</code> alias now carries the file it
+   is written in (<code>`Alias.file`</code>) and the report's <code>`--&gt;`</code> line no longer reads <code>`--&gt; :2:25`</code>.
+   Compile-fail reports byte-identical: 110 → <strong>*<em>*111/169*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*Diagnostics point where the oracle points.*</em>*</strong> Four rules were underlining more than</li>
+</ul>
+<p>
+  the oracle does: <code>`E0215`</code> (a named argument, or any named argument to a builtin) now
+   underlines the argument's name, <code>`E0305`</code> (a function whose body can fall off its end)
+   the function's name rather than its whole signature, <code>`E0419`</code> (a payload field read
+   without the narrowing that makes it safe) the field rather than the whole <code>`s.radius`</code>,
+   and <code>`E0218`</code> (<code>`x.y`</code> on a value with no fields) the receiver. The interface form of
+   <code>`E0218`</code> keeps pointing at the field, because there the field is the mistake. `check
+   text` over the compile-fail corpus: 103 → <strong>*<em>*110/169*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*Generic calls and generic annotations are checked, and S3 is complete.*</em>*</strong> The gate now</li>
+</ul>
+<p>
+  reports <strong>*<em>*169/169*</em>*</strong> programs with the oracle's own code set — every compile-fail fixture
+   and every run-pass program. <code>`selfhost/generics.kode`</code> infers: a free function's type
+   parameter has to appear in a parameter type (<code>`E0250`</code>), a generic class's in one of its
+   fields at the constructor (<code>`E0422`</code>), and a method of a generic class already has its
+   class's parameters from the receiver, so only the ones it declares itself are asked for
+   — which is also why a generic class's method may not declare any of its own yet
+   (<code>`E0252`</code>, in <code>`names.kode`</code>). A generic function used as a value is <code>`E0251`</code>. Annotations
+   follow: <code>`Box&lt;int, int&gt;`</code> is `<code>` `</code>Box<code>` takes 1 type argument, found 2`</code><code>` (`</code>E0421`) and a
+   bare <code>`Box`</code> is `<code>` `</code>Box<code>` is a generic class, so it needs type arguments`</code><code>` (`</code>E0423`), both
+   of which leave the declaration unannotated so the value is reported next, exactly as
+   the oracle does. A parameter whose type the slice cannot read (<code>`fn(T) -&gt; U`</code>) silences
+   the inference rule rather than guessing. <code>`E0206`</code> now points at the callee name, not the
+   whole call. <code>`check text`</code> moves 95 → <strong>*<em>*103/169*</em><em>*</strong>; <code>`self-check`</code> 51 → <strong>*</em><em>*52/52*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*Warnings exist, and <code>`W0001`</code> is the first.*</em>*</strong> A <code>`Diag`</code> now says whether it is an error</li>
+</ul>
+<p>
+  or a warning: it renders as <code>`warning[W0001]: ...`</code> and <code>`check`</code> exits 0 when nothing but
+   warnings was found. <code>`selfhost/unused.kode`</code> records every name an assignment declared and
+   <code>`sema.kode`</code> marks the ones read (a name starting with <code>`_`</code> is exempt), so an unused
+   variable says <code>`variable `</code>x<code>` is assigned but never used`</code> with the oracle's hint. The
+   oracle suppresses warnings for a program that has errors, and so does the port. Gate:
+   161 → <strong>*<em>*162/169*</em>*</strong>; <code>`tests/compile-fail/w0001_unused.kode`</code> is identical but for the
+   oracle's timing line.
+</p>
+<ul>
+<li><strong>*<em>*<code>`throw`</code>, <code>`catch`</code>, the list callbacks and the web layer are checked.*</em>*</strong></li>
+</ul>
+<p>
+  <code>`selfhost/throws.kode`</code> refuses a <code>`throw`</code> that is neither a string nor an <code>`Error`</code>
+   (<code>`E0226`</code>), and a <code>`catch`</code> block that does not answer with the expression's type
+   (<code>`E0227`</code>) — including a block that ends in nothing at all. <code>`xs.map(f)`</code> and
+   <code>`xs.filter(f)`</code> demand a callback that takes one item and gives one back (<code>`E0242`</code>),
+   whether it is a closure with a written parameter or a named function.
+   <code>`selfhost/server.kode`</code> knows the two shapes of a handler: a route's
+   <code>`fn name(req: Request) -&gt; Response`</code> (<code>`E0233`</code>) and <code>`serve`</code>/<code>`serve_tls`</code>'s <code>`Router`</code> or
+   <code>`fn name(method: string, path: string, body: string) -&gt; string`</code> (<code>`E0232`</code>), and a
+   <code>`Router()`</code> value now has that name instead of <code>`any`</code>. Gate: 156 → <strong>*<em>*161/169*</em>*</strong>,
+   <code>`check text`</code> <strong>*<em>*95/169*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*<code>`match`</code> is checked.*</em>*</strong> What may be matched, what a pattern has to be, and what a</li>
+</ul>
+<p>
+  <code>`match`</code> has to cover: <code>`E0223`</code> refuses a value that is not an int, a string, a bool or an
+   enum (and a pattern of the wrong type), <code>`E0224`</code> counts the missing cases — an enum's
+   variants by name, both bools, or the <code>`_`</code> arm an int or a string needs — and <code>`E0225`</code>
+   reports a variant an enum does not declare, with the closest one it does. <code>`E0420`</code>
+   refuses <code>`==`</code> and <code>`!=`</code> on a payload enum, whose value is a reference. <code>`selfhost/names.kode`</code>
+   now records every variant (and whether it carries payloads), which is what all four
+   read. Gate: 152 → <strong>*<em>*156/169*</em><em>*</strong>, <code>`check text`</code> <strong>*</em><em>*90/169*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*The port's hints match the oracle's.*</em>*</strong> An unknown name (<code>`E0201`</code>) now says which</li>
+</ul>
+<p>
+  mistake it probably is: a module needs <code>`.member`</code>, an enum value is written
+   <code>`Enum.Variant`</code>, a near miss gets <code>`did you mean ...?`</code> (the same Levenshtein search the
+   member rules use), and anything else is created first. <code>`E0206`</code> suggests a declared
+   function, class or builtin, or says how to define one, and <code>`E0403`</code> says what a module
+   may contain. <code>`check text`</code> (byte-identical reports) moves <strong>*<em>*79 → 86/169*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*The port renders a diagnostic the way the oracle does.*</em>*</strong> <code>`check`</code> now prints the</li>
+</ul>
+<p>
+  whole report — <code>`error[CODE]: message`</code>, the <code>`--&gt; file:line:column`</code> line, the offending
+   source line with its carets, and the hint — instead of the bare code and message. The
+   tree carries its file (<code>`Ast.file`</code>), a <code>`Diag`</code> names it, and <code>`report.render_diag`</code> shares
+   one renderer with the parser's errors. <code>`./scripts/selfhost.sh check`</code> reports how many
+   programs are byte-identical (<code>`check text`</code>), so a wrong span or missing hint is visible
+   before it becomes a gate: <strong>*<em>*79/111*</em>*</strong> today, the rest being the wording gaps and the
+   families S3 has not reached.
+</p>
+<ul>
+<li><strong>*<em>*A user call and a class field now have a type.*</em>*</strong> <code>`members.value_type`</code> answers what</li>
+</ul>
+<p>
+  <code>`typing.kode`</code> cannot on its own: a function's or method's declared result, a class
+   constructor's instance, and a field's type — through <code>`?.`</code> too. The operators and
+   <code>`print`</code> ask it, so <code>`f() + &quot;a&quot;`</code> is <code>`E0203`</code>, <code>`print(f())`</code> on a function that declares no
+   result is <code>`E0205`</code>, and <code>`y = f()`</code> binds a typed <code>`y`</code>. A result written in the callee's
+   own type parameters (<code>`fn id&lt;T&gt;() -&gt; T`</code>) stays <code>`any`</code>, as do a generic class's fields
+   (ADR 0030), so no rule guesses. Gate holds at <strong>*<em>*152/169*</em><em>*</strong>, self-check <strong>*</em><em>*47/47*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*The port's checker knows what a class has.*</em>*</strong> <code>`selfhost/members.kode`</code> collects every</li>
+</ul>
+<p>
+  field and method a class or interface declares (and the fields of the prelude classes
+   <code>`Json`</code>, <code>`ProcessResult`</code>, <code>`Error`</code>, <code>`Request`</code>, <code>`Response`</code>, <code>`HttpResponse`</code> and <code>`Router`</code>),
+   so a <code>`.`</code> on a class is checked instead of guessed: an unknown name is <code>`E0217`</code> with the
+   oracle's &quot;did you mean&quot; hint (from the new <code>`selfhost/suggest.kode`</code>), and a receiver
+   with no fields at all — an interface, a number, a list, an enum — is <code>`E0218`</code>.
+   <code>`E0417`</code> reports a payload variant used as a value instead of called, <code>`E0228`</code> a
+   method parameter that shares a field's name, and <code>`E0234`</code>/<code>`E0235`</code> a class that does not
+   implement its interfaces' methods with exactly the same parameter and result types.
+   <code>`?.`</code> now also refuses a field that is not a reference (<code>`E0219`</code>), and a failed <code>`.`</code>
+   declares nothing, so the next use of the name is <code>`E0201`</code> as in the oracle. Gate:
+   145 → <strong>*<em>*152/169*</em><em>*</strong>, self-check <strong>*</em><em>*47/47*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*The port's checker knows what may be none.*</em>*</strong> <code>`selfhost/optional.kode`</code> ports the</li>
+</ul>
+<p>
+  optional rules: <code>`E0219`</code> for the shapes that are not supported yet (a list of <code>`int?`</code>, a
+   map of <code>`int?`</code>, an optional of something that is neither a reference nor a scalar) and
+   for <code>`none`</code> written without a type, <code>`E0222`</code> for an empty list or map that has no type to
+   take, <code>`E0220`</code> for reaching inside a value that may be none (<code>`.`</code> without <code>`?.`</code>, a method
+   call, an index, and <code>`!`</code> on something that cannot be none), <code>`E0221`</code> for going the other
+   way (<code>`??`</code> or <code>`?.`</code> on a value that cannot be none, and a default of the wrong type), and
+   <code>`E0313`</code> for writing a type on a name that already exists. <code>`E0419`</code> is the payload-enum
+   rule: reading <code>`s.radius`</code> is only valid where <code>`s`</code> is narrowed to <code>`Shape.Circle`</code>, which
+   the walker now tracks for the then branch of an <code>`is`</code> test (ADR 0039 §4.4), so
+   <code>`tests/run-pass/enum_is.kode`</code> stays clean. <code>`??`</code> keeps an optional default
+   (<code>`env(&quot;A&quot;) ?? env(&quot;B&quot;)`</code> is a <code>`string?`</code>), an enum variant types as its enum, and a <code>`Json`</code>
+   value or an optional says what it is. Gate: 138 → <strong>*<em>*145/169*</em><em>*</strong>, self-check <strong>*</em><em>*45/45*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*The port's checker knows what may be indexed, sliced, collected and looped over.*</em>*</strong></li>
+</ul>
+<p>
+  <code>`selfhost/containers.kode`</code> ports the rules whose subject is a value's shape:
+   <code>`E0209`</code> for a condition that is not a bool (the oracle's <code>`if`</code> and <code>`while`</code> wording, the
+   <code>`else if`</code> form included, since it is another <code>`If`</code> inside the <code>`Else`</code>), <code>`E0211`</code> for a
+   value that cannot be indexed (<code>`a string cannot be indexed`</code>, &quot;<code>`Json`</code> cannot be changed in
+   place&quot; for an index target) or sliced (bounds first, so a bad bound on a map is the
+   bound's error alone), <code>`E0212`</code> for an index, key or slice bound of the wrong type —
+   a list index is an int, a map key a string, a <code>`Json`</code> value either — <code>`E0213`</code> for a list
+   item or map value that is not the type of the first one (and a list that cannot hold
+   <code>`none`</code> or nothing at all), and <code>`E0214`</code> for a <code>`for ... in`</code> over something that is not a
+   list or a map. A refused literal declares no name, so the next line is <code>`E0201`</code> as in
+   the oracle, and <code>`for`</code> now binds a list's item (or index and item), a map's key (or key
+   and value) with the types they really have rather than <code>`any`</code>. Optionals are left to
+   <code>`E0220`</code>'s own family, and a range loop's bounds to <code>`E0203`</code>'s. Two supporting rules
+   were fixed: <code>`none`</code> fits only an optional (so <code>`[1, none]`</code> is <code>`E0213`</code>), and an enum is
+   printable. Gate: 130 → <strong>*<em>*138/169*</em><em>*</strong>, self-check <strong>*</em><em>*44/44*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*The port's checker knows the builtins, the runtime functions and methods.*</em>*</strong></li>
+</ul>
+<p>
+  <code>`selfhost/stdlib.kode`</code> mirrors the oracle's tables: the runtime functions a program
+   calls by name (<code>`exec`</code> and its <code>`(string, [string], string)`</code> among them), the
+   one-argument builtins with the words the oracle uses for each (<code>`len`</code> &quot;a string, a
+   list or a map&quot;, <code>`bytes`</code> &quot;a length&quot;, <code>`int`</code>, <code>`float`</code>, <code>`string`</code>, <code>`assert`</code>), and
+   <code>`StringBuilder`</code>'s <code>`push`</code>/<code>`build`</code>. <code>`selfhost/signatures.kode`</code> records every method as
+   <code>`Class.method`</code>, with its class's type parameters in scope, and keeps the bare name
+   for a return message — the oracle prints `<code>` `</code>m<code>` `</code><code>` there but `</code><code>` `</code>P.m<code>` `</code>` in a call.
+   <code>`selfhost/functions.kode`</code> resolves a method call through its receiver's type and
+   reports the three shapes the oracle uses: a runtime function names its arguments
+   positionally (&quot;argument 2 of <code>`exec`</code> should be <code>`[string]`</code>, found a string&quot;), a
+   builtin describes the value it wants (&quot;<code>`bytes`</code> expects a length, found a string&quot;),
+   and a method of a class the program declares is a call like any other, named
+   parameter help included. Every row also carries what the call answers, so an
+   expression typed through it is checked like any other value: <code>`print(exec(...))`</code> is
+   <code>`E0203`</code> `<code>`cannot print `</code>ProcessResult<code>` yet`</code><code>`, `</code>print(assert(x))<code>` is `</code>E0205` &quot;this call
+   returns nothing&quot;, and <code>`print(env(&quot;HOME&quot;))`</code> is `<code>`cannot print `</code>string?<code>` yet`</code>` — the
+   print rule now tells a scalar optional (<code>`int?`</code>, <code>`float?`</code>, <code>`bool?`</code> print fine) from the
+   rest, and a bare <code>`none`</code>, as the oracle does. Named arguments separate the two kinds of
+   builtin: a free
+   one refuses them once, at the first (<code>`len(x: 1)`</code> is <code>`E0215`</code>), while a builtin method
+   takes a name the way a declared one does — <code>`sb.push(s: &quot;a&quot;)`</code> is clean and
+   <code>`sb.push(x: 5)`</code> reports only the type — and <code>`sb.build(1)`</code> is the plain arity
+   <code>`E0207`</code>. A call that fails still binds the name when it is a
+   builtin or a constructor (<code>`b = bytes(&quot;four&quot;)`</code> reports only the argument), which the
+   oracle confirms; a refused function still declares nothing. The wrong-number-width
+   hint (&quot;numbers never convert automatically&quot;) now also appears on a user call.
+   Gate: 122 → <strong>*<em>*126/165*</em><em>*</strong>, self-check <strong>*</em><em>*43/43*</em>*</strong>. Four fixtures keep the result-type and
+   print rules honest: <code>`tests/compile-fail/e0203_print_process_result.kode`</code>,
+   <code>`e0205_print_nothing.kode`</code> and <code>`e0203_print_optional_string.kode`</code>, plus
+   <code>`tests/run-pass/optional_scalar_print.kode`</code> (an <code>`int?`</code>, a <code>`float?`</code> and a <code>`bool?`</code>, none
+   included, print as <code>`none`</code>, <code>`4`</code>, <code>`true`</code>), so the gate is <strong>*<em>*130/169*</em>*</strong> with the same
+   self-check.
+</p>
+<ul>
+<li><strong>*<em>*The port's checker knows what a function promises.*</em>*</strong> <code>`selfhost/signatures.kode`</code></li>
+</ul>
+<p>
+  records every function's parameters and result, and every class's constructor — its
+   fields in declaration order, the ones with a default value optional but still taking
+   their position — before any file is walked, because a program's namespace is shared
+   across modules. <code>`selfhost/functions.kode`</code> then checks a call against it: <code>`E0207`</code> for
+   too many arguments (with the oracle's singular and plural), <code>`E0215`</code> for an argument
+   the callee has no parameter for, <code>`E0216`</code> for a parameter the call leaves out,
+   <code>`E0208`</code> for the wrong type — including the oracle's second form for a type
+   parameter, which is bound at its first argument (<code>`T`</code>, <code>`[T]`</code>, <code>`{string: T}`</code>, <code>`T?`</code>) and
+   has to agree at the rest — and <code>`E0304`</code>/<code>`E0305`</code>/<code>`E0310`</code> for a body that gives nothing
+   where a result was declared, a function that can fall off its last line, and a
+   <code>`return`</code> of the wrong type. A failed call declares nothing, so the name it was
+   assigned to is unknown on the next line, as in the oracle. Two type rules grew the
+   fix the families needed: <code>`int?`</code> is assignable to <code>`int?`</code> (it was not), and a type
+   parameter nested in a container is recognised. Gate: 109 → <strong>*<em>*122/165*</em>*</strong>, self-check
+   <strong>*<em>*42/42*</em>*</strong>. Methods, builtins and closures are silent: their signatures are not in the
+   table yet.
+</p>
+<p>
+  The <code>`check`</code> gate now compares the port's codes with the <strong>*<em>*oracle's own*</em>*</strong>, not with
+   the <code>`.err`</code> file: a <code>`.err`</code> names the codes the Rust conformance test looks for and may
+   leave out the follow-on ones (<code>`E0102`</code> after a parser error, <code>`E0201`</code> after a failed
+   call), so the old comparison failed a port that agreed with Stage 0. Six parser
+   fixtures and the named-argument ones became green by measuring the right thing.
+</p>
+<ul>
+<li><strong>*<em>*The port's parser refuses what the oracle refuses.*</em>*</strong> <code>`selfhost/depth.kode`</code></li>
+</ul>
+<p>
+  enforces the 128-level nesting limit (ADR 0032) the way the oracle does, in two
+   places: a guard on entry to the expression, block and type productions, which
+   catches <code>`((((1))))`</code> and a tower of <code>`if`</code>s at the token the oracle points at, and a
+   walk over the finished tree with an explicit stack (mirroring
+   <code>`crates/kode-syntax/src/depth.rs`</code>, push order and transparent wrappers included),
+   which catches what a loop built — <code>`1 + 1 + ...`</code> is left-deep and costs the later
+   passes one frame per term. Both report <code>`E0118`</code>, and the walk only runs on a clean
+   tree. Recovery now matches the oracle on four productions: <code>`fn`</code> without a name and
+   <code>`for`</code> without a loop variable report <code>`E0110`</code> and skip the line (which is why the
+   closing <code>`}`</code> is then a statement, <code>`E0102`</code>); a type the oracle refused ends a typed
+   declaration instead of reporting <code>`E0107`</code> on the <code>`:`</code> it stopped at; and a signature
+   with a body ends the whole interface after <code>`E0236`</code>. The <code>`parse`</code> gate now compares
+   the entire <code>`tests/compile-fail`</code> corpus, not only the slice's own cases, so a
+   recovery that drifts is caught where it happens: <strong>*<em>*169/169*</em>*</strong> trees and
+   diagnostics byte-identical, <strong>*<em>*39/39*</em>*</strong> of the port's own files. CI runs it too:
+   the <code>`selfhost`</code> job now ends with <code>`./scripts/selfhost.sh parse`</code> after <code>`stage1`</code>,
+   which adds 1.8 s (416 processes over 208 programs) on the development machine.
+</p>
+<ul>
+<li><strong>*<em>*The port's checker learns declarations.*</em>*</strong> <code>`selfhost/names.kode`</code> collects every</li>
+</ul>
+<p>
+  name a program declares — functions, constants, classes, enums, interfaces, <code>`from`</code>
+   names — before any file is walked, and reports the declarations that cannot stand:
+   <code>`E0301`</code> (a name defined twice, with the oracle's wording for a class and for the
+   built-in <code>`Error`</code>), <code>`E0302`</code> (a builtin redefined), <code>`E0306`</code> (a parameter or field
+   twice), <code>`E0307`</code> (a constant that is not a plain value, with the <code>`${}`</code> hint) and
+   <code>`E0308`</code> (a constant defined twice). <code>`selfhost/annotations.kode`</code> turns a written type
+   into a <code>`Type`</code>, <code>`selfhost/items.kode`</code> is what a function or class declaration puts in
+   scope, and <code>`selfhost/binding.kode`</code> what <code>`name = value`</code> does — <code>`E0312`</code> (a constant
+   assigned), <code>`E0205`</code> (the value of <code>`print`</code>, which returns nothing) and, in the
+   operator rules, <code>`E0204`</code> (a literal division by zero). The walk tracks whether it is
+   inside a function and how many loops deep, so <code>`return`</code> at the top level is <code>`E0311`</code>
+   and <code>`break`</code>/<code>`continue`</code> outside a loop <code>`E0314`</code>. A value that does not fit its
+   annotation is <code>`E0202`</code> <em>*and*</em> declares no name, which is why
+   <code>`tests/compile-fail/e0202_annotation.kode`</code> reports <code>`E0201`</code> as well, like the oracle.
+   Gate: 95 → <strong>*<em>*105/165*</em><em>*</strong>, self-check <strong>*</em><em>*37/37*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*The port's checker learns types.*</em>*</strong> <code>`selfhost/typing.kode`</code> says what a value is —</li>
+</ul>
+<p>
+  the primitives, <code>`[T]`</code>, <code>`{string: T}`</code>, <code>`T?`</code>, a named class, <code>`any`</code> — and types
+   literals, locals, unary and binary expressions, list and map literals and the calls
+   it can name; it also resolves annotations (<code>`E0303`</code>, with the fixed-width hint <code>`u8`</code>
+   gets). <code>`selfhost/operands.kode`</code> holds the operator and printing rules (<code>`E0203`</code>,
+   <code>`E0210`</code>), and an assignment keeps its target's type, so <code>`x = 1`</code> then <code>`x = &quot;a&quot;`</code> is
+   <code>`E0202`</code>. <code>`selfhost/scope.kode`</code> is the frame stack, which keeps <code>`sema.kode`</code> under its
+   size limit. A rule only fires when the mistake can be proved: an <code>`any`</code> operand, an
+   optional operand (narrowing is a later slice) and two named types (no <code>`implements`</code>
+   yet) are accepted. Gate: 85 → <strong>*<em>*95/165*</em><em>*</strong>, self-check <strong>*</em><em>*33/33*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*The port's import namespace is complete.*</em>*</strong> <code>`selfhost/namespace.kode`</code> adds the two</li>
+</ul>
+<p>
+  alias rules the oracle keeps in the checker: a module alias may not repeat
+   (<code>`E0408`</code>, &quot;the module name <code>`x`</code> is imported twice&quot;) or hide a declaration
+   (<code>`E0409`</code>, &quot;the module name <code>`x`</code> hides another declaration&quot;, with the oracle's hint).
+   The alias list is kept in load order, so the <em>*second*</em> of two equal aliases is the
+   one reported, matching <code>`crates/kode-sema/src/check/item.rs::collect_modules`</code>, and
+   the first is the one that survives there — a member call resolves through it, so
+   <code>`tests/compile-fail/e0408_duplicate_alias_across_files.kode`</code> proves the order from
+   the outside: its <code>`E0410`</code> only appears when the alias from the imported file is the
+   one in force. A <code>`.err`</code> file may now list several codes (one per line or space
+   separated), which is what lets that case state both, and both conformance suites
+   check each one. <code>`selfhost/diag.kode`</code> holds the diagnostic record both passes
+   produce, and the builtin/std name table moved to <code>`selfhost/builtins.kode`</code>.
+   Gate: 82 → <strong>*<em>*85/165*</em><em>*</strong>, self-check <strong>*</em><em>*30/30*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*The port's checker loads the module graph.*</em>*</strong> <code>`selfhost/modules.kode`</code> makes</li>
+</ul>
+<p>
+  <code>`import`</code>/<code>`from`</code> read what they name instead of only recording the path: paths
+   resolve relative to the file that wrote them (a bare path against the package root
+   from <code>`kode.toml`</code>), <code>`.kode`</code> is appended when absent, each file is read once, and the
+   oracle's module diagnostics are reproduced byte-for-byte — <code>`E0401`</code> missing file,
+   <code>`E0402`</code> cycle, <code>`E0403`</code> code in a module. What an import reaches is enforced too:
+   <code>`E0405`</code> a name the module does not define, <code>`E0410`</code> a member an alias does not have,
+   <code>`E0411`</code> a name or member that is not <code>`pub`</code>. <code>`kode-stage1 check`</code> therefore checks the
+   whole program: the port's own sources are clean under its own checker
+   (<code>`self-check: 27/27`</code>, a second gate in <code>`./scripts/selfhost.sh check`</code>), and the
+   corpus gate moves 75 → 82/164.
+</p>
+<ul>
+<li><strong>*<em>*The S3 checker starts (name resolution).*</em>*</strong> <code>`selfhost/sema.kode`</code> resolves every</li>
+</ul>
+<p>
+  name a program uses against top-level declarations, imports, builtins, the
+   runtime's free functions and modules, the prelude classes, and block scopes
+   (parameters, assignment targets, <code>`for`</code> and <code>`catch`</code> variables, match-arm payloads,
+   closure parameters), reporting <code>`E0201`</code>/<code>`E0206`</code>; <code>`kode-stage1 check &lt;file&gt;`</code> is the
+   new entry point. The gate comes first: <code>`./scripts/selfhost.sh check`</code> compares the
+   port's code set with the code each program's <code>`.err`</code> names, so progress is a number
+   — <strong>*<em>*75/164*</em>*</strong> today (18 compile-fail exact, 57 run-pass clean, 80 with no
+   diagnostic yet, 6 where the wider corpus still parses differently). <code>`readiness`</code>
+   now reports the checker level, and <code>`all`</code> runs the new pass.
+</p>
+<ul>
+<li><strong>*<em>*Function types in annotations (S2 slice 14).*</em>*</strong> The port parses the whole type</li>
+</ul>
+<p>
+  grammar now, <code>`fn(int) -&gt; int`</code> included (in a parameter, a field, a local, a return
+   type, nested, zero-argument, after <code>`?`</code>), and <code>`Task&lt;T&gt;`</code>/<code>`Channel&lt;T&gt;`</code> dump as their
+   own kinds instead of a generic named <code>`Task`</code>. Malformed annotations also match the
+   oracle: a missing <code>`]`</code>, <code>`}`</code>, <code>`&gt;`</code> or <code>`-&gt;`</code> is <code>`E0103`</code> over the token found (the port
+   had been saying <code>`E0102`</code> in its own words) and a map key that is not <code>`string`</code> is
+   <code>`E0115`</code>, which the port had not checked at all. <code>`selfhost/spec/parse`</code> is 30 tree
+   cases and 24 diagnostic cases, <strong>*<em>*54/54 byte-identical*</em>*</strong>, self-parse 25/25.
+   <code>`./scripts/selfhost.sh readiness`</code> also counts deferred packets apart and, with
+   nothing on the path blocked, names S3 as next and records that WP-12 stays until
+   S5 instead of pointing at the deliberately red WP-07.
+</p>
+<ul>
+<li><strong>*<em>*<code>`stderr(...)`</code> (WP-10, ADR 0045).*</em>*</strong> The same arguments and formatting as</li>
+</ul>
+<p>
+  <code>`print`</code>, written to stderr: variadic, space-separated, one line per call, with
+   the existing <code>`E0203`</code>/<code>`E0205`</code> rules. The port now reports diagnostics with
+   <code>`stderr(render(...))`</code> instead of opening <code>`/dev/stderr`</code> through <code>`write_file`</code>, so
+   it no longer has a Unix-only path. Runtime ABI marker <code>`0006`</code>. Evidence:
+   <code>`tests/run-pass/stderr_stream.kode`</code> (+ <code>`.err`</code>, compared by <code>`llvm_conformance`</code>),
+   <code>`tests/compile-fail/e0203_stderr_bytes.kode`</code>, and WP-10 met in the gates table.
+</p>
+<ul>
+<li><strong>*<em>*<code>`StringBuilder`</code> (WP-09, ADR 0044).*</em>*</strong> <code>`sb = StringBuilder()`</code> with <code>`push(s)`</code> and</li>
+</ul>
+<p>
+  <code>`build()`</code>: one growable byte buffer instead of a new string per <code>`+`</code>, which is what
+   S5 needs to emit IR text in linear time. <code>`push`</code> copies the bytes and does not
+   retain the argument; <code>`build`</code> returns the text so far as a new string and leaves the
+   builder usable. No new error code (<code>`E0208`</code>, <code>`E0207`</code>, <code>`E0217`</code>, <code>`E0203`</code> cover it).
+   Evidence: <code>`tests/run-pass/string_builder.kode`</code> (0 leaks),
+   <code>`tests/compile-fail/e0208_builder_push.kode`</code>, and the measured 185.2 ms → 5.2 ms
+   in <code>`benchmarks/report.md`</code>.
+</p>
+<ul>
+<li><strong>*<em>*The parser, slice 1 (S2).*</em>*</strong> <code>`selfhost/ast.kode`</code> is the syntax tree as one arena</li>
+</ul>
+<p>
+  of nodes with <code>`int`</code> child ids (ADR 0042), and <code>`selfhost/parser.kode`</code> parses
+   assignments of a literal or a name and call statements whose arguments are
+   literals or names. <code>`kode-stage1 ast`</code> prints the oracle's format;
+   <code>`./scripts/selfhost.sh parse`</code> diffs it with <code>`kode ast`</code> over
+   <code>`selfhost/spec/parse`</code> and reports 7/7 trees byte-identical, <code>`expr_count`</code>
+   included. Every other statement and expression is an <code>`E0102`</code> error until its
+   slice lands.
+</p>
+<ul>
+<li><strong>*<em>*Operators in the port's parser (S2 slice 1b).*</em>*</strong> Every infix operator at the</li>
+</ul>
+<p>
+  oracle's binding powers (<code>`or`</code> 2 … <code>`* / %`</code> 20), prefix <code>`-`</code>, <code>`~`</code> and <code>`not`</code>,
+   grouping (parentheses add no node), and a line that ends after an operator.
+   Float literals are re-read as values and printed like Rust's <code>`{:?}`</code>, so <code>`2.50`</code>
+   is <code>`2.5`</code>. Cases: <code>`selfhost/spec/parse/{binary,parens,unary,line_break}.kode`</code>,
+   all byte-identical to <code>`kode ast`</code>.
+</p>
+<ul>
+<li><strong>*<em>*Postfix expressions and value literals in the port's parser (S2 slice 2).*</em>*</strong></li>
+</ul>
+<p>
+  <code>`.name`</code>, <code>`.name(args)`</code> (named and trailing-comma arguments), <code>`?.name`</code>, <code>`[i]`</code>,
+   every slice form, <code>`obj!`</code>, <code>`[lists]`</code>, <code>`{maps}`</code>, <code>`none`</code>, and string interpolation:
+   <code>`Interp`</code> of <code>`Lit`</code> text and <code>`Hole`</code> expressions whose inner tokens are re-lexed
+   with the hole's absolute offset, so inner spans match the oracle. The parser is
+   now five modules (<code>`cursor`</code>, <code>`infix`</code>, <code>`expr`</code>, <code>`literals`</code>, <code>`parser`</code>) so each stays
+   under the size rule. Cases: <code>`selfhost/spec/parse/{postfix,collections,interp}.kode`</code>,
+   <strong>*<em>*10/10 trees byte-identical*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*Blocks and control flow in the port's parser (S2 slice 3).*</em>*</strong> <code>`if`</code>/<code>`else`</code>/</li>
+</ul>
+<p>
+  <code>`else if`</code>, <code>`while`</code>, both <code>`for`</code> forms (<code>`0..n`</code>, <code>`0..=n`</code>, <code>`for x in xs`</code>,
+   <code>`for k, v in m`</code>), <code>`break`</code>/<code>`continue`</code>, and a block as the body of each: one
+   statement per line, ending at a newline, the end of the file, or the closing
+   <code>`}`</code> — the oracle's rule, so <code>`else`</code> must follow <code>`}`</code> on its line. Cases:
+   <code>`selfhost/spec/parse/{control_flow,blocks}.kode`</code>, **12/12 trees
+   byte-identical**.
+</p>
+<ul>
+<li><strong>*<em>*Items and <code>`return`</code> in the port's parser (S2 slice 4).*</em>*</strong> <code>`fn`</code> declarations with</li>
+</ul>
+<p>
+  an optional <code>`pub`</code>, type parameters, annotated parameters, an optional return type
+   and either a block or <code>`=&gt; expr`</code>; <code>`return`</code> with or without a value; and type
+   annotations (<code>`T`</code>, <code>`[T]`</code>, <code>`{string: T}`</code>, <code>`Box&lt;T&gt;`</code>, <code>`T?`</code>). The statement grammar
+   moved to <code>`selfhost/stmt.kode`</code> so <code>`parser.kode`</code> is the item level. The oracle's
+   odd spans are reproduced exactly: a <code>`Fn`</code> spans <code>`fn`</code> and its name, a <code>`TypeList`</code>/
+   <code>`TypeMap`</code>/<code>`TypeGeneric`</code> spans only its opening token. Cases:
+   <code>`selfhost/spec/parse/{functions,returns}.kode`</code>, <strong>*<em>*14/14 trees byte-identical*</em>*</strong>.
+</p>
+<ul>
+<li><strong>*<em>*Classes and <code>`match`</code> in the port's parser (S2 slice 5).*</em>*</strong> <code>`class`</code> declarations</li>
+</ul>
+<p>
+  with an optional <code>`pub`</code>, type parameters, <code>`implements`</code> names, fields with their
+   type and an optional <code>`= default`</code>, and methods; and <code>`match`</code> statements with
+   <code>`Wildcard`</code> or value arms (<code>`PatternValue`</code>, parsed at <code>`BP_ARITH`</code>) whose body is
+   always a <code>`Block`</code>. Two oracle quirks are reproduced: a method dumps as <code>`Method`</code>
+   with <code>`pub=false`</code> even when the source says <code>`pub fn`</code>, and a <code>`Class`</code> node carries
+   no <code>`span`</code>. Cases: <code>`selfhost/spec/parse/{classes,matches}.kode`</code>, **16/16 trees
+   byte-identical**.
+</p>
+<ul>
+<li><strong>*<em>*Enums, interfaces, imports and consts in the port's parser (S2 slice 6).*</em>*</strong></li>
+</ul>
+<p>
+  <code>`enum`</code> with payload variants (<code>`Circle(radius: float)`</code>), <code>`interface`</code> signatures
+   (a body is <code>`E0236`</code>), all three <code>`import`</code> forms and <code>`const`</code> with an optional
+   annotation. The item grammar was split into <code>`types.kode`</code>, <code>`decls.kode`</code> and
+   <code>`enums.kode`</code> (a case's <code>`kode fmt`</code> output indents enum bodies deeply; that is the formatter's existing behaviour, unchanged here). Cases:
+   <code>`selfhost/spec/parse/{enums,interfaces,imports}.kode`</code>, **19/19 trees
+   byte-identical**.
+</p>
+<ul>
+<li><strong>*<em>*<code>`catch`</code> now parses anywhere the oracle allows it.*</em>*</strong> The nested positions</li>
+</ul>
+<p>
+  (parentheses, argument lists, collections, interpolation holes) were the one gap
+   left in slice 7, because a <code>`catch`</code> body is a block of statements and the statement
+   grammar already imports the expression grammar. A one-method <code>`Blocks`</code> interface in
+   <code>`selfhost/blocks.kode`</code> breaks the cycle: <code>`Exprs`</code> carries a block parser, and a hole
+   re-lexes into its own cursor and takes the same parser over that cursor. <code>`catch`</code>
+   inside <code>`${...}`</code>, <code>`f(a catch e { 1 })`</code>, <code>`[a catch e { 1 }]`</code>, <code>`(a catch e { 1 })`</code> and
+   nested <code>`((a catch x { 1 }) catch y { 2 })`</code> are all covered by
+   <code>`selfhost/spec/parse/catch_expr.kode`</code>, and <code>`parse`</code> is still **22/22 trees
+   byte-identical**.
+</p>
+<ul>
+<li><strong>*<em>*Compound assignment in the port's parser (S2 slice 13).*</em>*</strong> <code>`x += 1`</code> and the other</li>
+</ul>
+<p>
+  ten operators now parse, and so do <code>`xs[0] = 1`</code>, <code>`m[&quot;k&quot;] += 2`</code> and <code>`obj.a.b = 3`</code>: the
+   left side is parsed as an expression and then turned into a <code>`TargetVar`</code>,
+   <code>`TargetIndex`</code> or <code>`TargetField`</code>, with <code>`obj?.name = 1`</code> reported as <code>`E0112`</code>. The parsed
+   expression stays counted (the oracle's <code>`expr_count`</code>) and becomes the left side of the
+   <code>`Binary`</code> for <code>`op=`</code>, so <code>`x += 1`</code> dumps an <code>`Assign`</code> around a <code>`Binary`</code>. Assignments moved
+   to <code>`selfhost/assign.kode`</code>. Parsing the port's own source also found <code>`&quot;&quot;`</code> dumped as an
+   empty <code>`Interp`</code> instead of <code>`Str value=&quot;&quot;`</code>, now fixed. New cases <code>`assign_targets`</code>,
+   <code>`empty_string`</code> and <code>`e0112_optional_target`</code>.
+</p>
+<ul>
+<li><strong>*<em>*The port parses its own source.*</em>*</strong> With the above, <code>`kode-stage1 ast`</code> is</li>
+</ul>
+<p>
+  byte-identical to <code>`kode ast`</code> on all 25 files of <code>`selfhost/`</code>, and `./scripts/selfhost.sh
+   parse<code>` checks it every run (`</code>self-parse: 25/25`) next to <strong>*<em>*51/51*</em>*</strong> cases.
+</p>
+<ul>
+<li><strong>*<em>*The port's arena carries its parent edges (S2 slice 12).*</em>*</strong> Every node has</li>
+</ul>
+<p>
+  <code>`parent: int?`</code>, set when it is attached, so a later pass can climb from a node to the
+   statement that holds it without another tree or reverse edges; the child edge stays
+   the ordered <code>`kids`</code> list. Only the root and nodes built and then dropped (the key of a
+   <code>`{K: V}`</code> annotation, which is checked and never dumped) have no parent, which a
+   throwaway probe over every case confirmed node by node. New <code>`deep_tree`</code> case (generic
+   class, methods, interpolation, <code>`match`</code>, nested loops, <code>`spawn`</code>, <code>`await`</code>).
+</p>
+<ul>
+<li><strong>*<em>*A match arm without <code>`=&gt;`</code> reports <code>`E0103`</code>*</em>*</strong> (&quot;expected <code>`=&gt;`</code> after the pattern,</li>
+</ul>
+<p>
+  found …&quot;) over the token found, and ends the whole <code>`match`</code>, as the oracle does; new
+   <code>`parse-errors/e0103_match_arm.kode`</code>. That work pushed <code>`stmt.kode`</code> past the size rule,
+   so <code>`match`</code> moved to <code>`selfhost/matches.kode`</code>, with <code>`Blocks`</code> offering <code>`statement()`</code> for
+   a single-statement arm. <strong>*<em>*48/48 cases byte-identical*</em>*</strong>, stage1 261/261 dumps.
+</p>
+<ul>
+<li><strong>*<em>*Typed local declarations in the port's parser (S2 slice 11).*</em>*</strong> <code>`x: int = 5`</code> now</li>
+</ul>
+<p>
+  parses, with the type node between the target and the value exactly where the oracle
+   dumps it, and any annotation the type grammar accepts (<code>`[int]`</code>, <code>`{string: int}`</code>,
+   <code>`Box&lt;int&gt;`</code>, <code>`User?`</code>). A missing <code>`=`</code> reports <code>`E0107`</code> (&quot;expected <code>`=`</code> after the type&quot;)
+   with the <code>`count: int = 0`</code> hint, over the token that turned up. The target is not
+   counted for <code>`expr_count`</code>, because <code>`x = 1`</code> reuses the id of the name it parsed while a
+   declaration never made one. New cases <code>`selfhost/spec/parse/typed_decl.kode`</code> and
+   <code>`parse-errors/e0107_typed_decl.kode`</code>: <strong>*<em>*46/46 byte-identical*</em>*</strong>, stage1 259/259 dumps.
+</p>
+<ul>
+<li><strong>*<em>*The port's parser reports errors the way the oracle does (S2 slice 10).*</em>*</strong></li>
+</ul>
+<p>
+  <code>`selfhost/report.kode`</code> renders a diagnostic as <code>`kode-diagnostics`</code> does: the code and
+   message, <code>`--&gt; file:line:col`</code>, the source line, a caret as wide as the span (one
+   character at minimum, columns counted in characters) and the <code>`= help:`</code> line, so
+   <code>`kode-stage1 ast`</code> stderr is now byte-identical to <code>`kode ast`</code>'s. Token names follow
+   the oracle too (<code>`Cursor.describe`</code>: names and spellings in backticks, <code>`a string`</code>,
+   <code>`the end of the file`</code>), and codes, messages, hints and spans were corrected against
+   the Rust parser: <code>`E0103`</code> for an unclosed group (no hint), <code>`E0105`</code> for <code>`fn`</code> in a
+   block, <code>`E0108`</code> for a two-variable range loop, <code>`E0110`</code> for a missing parameter or
+   field name, <code>`E0112`</code> for an unassignable target, <code>`E0116`</code> for a non-string import
+   path, and generic statements now report through the expression parser. Recovery
+   matches too: a failed item abandons its line, so the same set of errors comes out in
+   the same order. New <code>`selfhost/spec/parse-errors`</code> with one case per code (19), and
+   <code>`check_parse`</code> compares stderr as well as stdout: <strong>*<em>*44/44 byte-identical*</em>*</strong>. Known
+   gap: typed local declarations (<code>`x: int = 5`</code>, <code>`E0107`</code>) are still unparsed.
+</p>
+<ul>
+<li><strong>*<em>*<code>`spawn`</code> in the port's parser (S2 slice 9).*</em>*</strong> <code>`spawn f(1, 2)`</code> dumps as <code>`Spawn`</code></li>
+</ul>
+<p>
+  with the call's <code>`callee`</code>, <code>`callee_span`</code> and <code>`Arg`</code> children and a span from the
+   keyword. The oracle keeps the chain only if it ended as a plain call, so
+   <code>`spawn obj.run(1)`</code> and <code>`spawn f().g`</code> are <code>`E0117`</code> (&quot;<code>`spawn`</code> needs a function call&quot;)
+   over the whole chain, with the documented help text; the port matches code,
+   message, span and help on all such probes. <code>`Ast.retype`</code> lets the call node become
+   a <code>`Spawn`</code> without a second allocation and rewrites its rendered <code>`span`</code> attribute,
+   and <code>`expr_count`</code> is bumped because the oracle does allocate two nodes. Case:
+   <code>`selfhost/spec/parse/spawn.kode`</code>, <strong>*<em>*25/25 trees byte-identical*</em>*</strong>. With this the
+   port parses every prefix form the oracle has, so <code>`spawn`</code> leaves the plan's
+   not-yet list.
+</p>
+<ul>
+<li><strong>*<em>*Closures and <code>`await`</code> in the port's parser (S2 slice 8).*</em><em>*</strong> <code>`|x: int| x *</em> 2`</code> with</li>
+</ul>
+<p>
+  typed parameters (<code>`E0241`</code> otherwise) and <code>`||`</code> for none, plus <code>`await expr`</code> at unary
+   precedence. A closure body is a whole expression, so <code>`catch`</code> and <code>`await`</code> nest in it.
+   Both live in <code>`selfhost/closures.kode`</code> and reach the expression parser through an
+   <code>`Expressions`</code> interface in <code>`contracts.kode`</code>; interpolation moved to <code>`interp.kode`</code>
+   behind the same interface, <code>`kids`</code>/<code>`span_of`</code> moved to the arena, and <code>`expr.kode`</code> is
+   back to 453 lines. Cases: <code>`selfhost/spec/parse/{closures,await}.kode`</code>, **24/24 trees
+   byte-identical**.
+</p>
+<ul>
+<li><strong>*<em>*Errors and optionals in the port's parser (S2 slice 7).*</em>*</strong> <code>`throw`</code>,</li>
+</ul>
+<p>
+  <code>`try`</code>/<code>`catch`</code>/<code>`finally`</code>, <code>`a ?? b`</code>, <code>`x is Shape.Circle`</code> and <code>`expr catch err { }`</code>.
+   One documented gap: the oracle attaches <code>`catch`</code> at binding power 0, so it can sit
+   inside parentheses or an argument list; a <code>`catch`</code> body is a block of statements and
+   the statement grammar already imports the expression grammar (module cycles are
+   <code>`E0402`</code>), so the port parses <code>`catch`</code> only where a statement's expression starts.
+   Cases: <code>`selfhost/spec/parse/{try_catch,optionals,catch_expr}.kode`</code>, **22/22 trees
+   byte-identical**.
+</p>
+<ul>
+<li><strong>*<em>*<code>`selfhost/stmt.kode`</code> back under the size rule (437 lines).*</em>*</strong> The statement-end</li>
+</ul>
+<p>
+  handling moved to the cursor (<code>`end_statement`</code>, <code>`at_statement_end`</code>,
+   <code>`recover_line`</code>) and <code>`starts_value`</code> next to the token set, since a statement's end
+   is a property of the token stream. No grammar changed: all 22 parse cases stayed
+   byte-identical and the <code>`E0101`</code> report keeps its code, position and text.
+</p>
+<ul>
+<li><strong>*<em>*<code>`selfhost/lexer.kode`</code> split by scanner (322 lines, was 558).*</em>*</strong> The byte values</li>
+</ul>
+<p>
+  moved to <code>`chars.kode`</code> (one definition, imported everywhere, since modules share
+   one constant namespace), number literals to <code>`numbers.kode`</code> and string literals to
+   <code>`strings.kode`</code>. Both scanners are now pure functions of <code>`src`</code> and an offset that
+   return where they stopped plus the token or the errors, so the lexer keeps the
+   only mutable cursor. No dump changed: 235 corpus token dumps are byte-identical,
+   and the pre-split and post-split binaries agree on stdout, stderr and exit status
+   for both <code>`tokens`</code> and <code>`ast`</code> across all 262 <code>`.kode`</code> files in the repository.
+</p>
+<ul>
+<li><strong>*<em>*Byte buffers*</em>*</strong> (ADR 0043). <code>`bytes(n)`</code> gives <code>`n`</code> zero bytes, with <code>`size()`</code>,</li>
+</ul>
+<p>
+  <code>`get(i)`</code> and <code>`set(i, v)`</code>. The index is bounds-checked and <code>`set`</code> rejects values
+   outside <code>`0..=255`</code> instead of truncating them; the object is a packed list, so a
+   buffer is freed exactly like a list. <code>`tests/run-pass/bytes_buffers.kode`</code> covers an
+   empty buffer, a 100,000-byte buffer, and passing and returning one. The
+   <code>`wp08-bytes`</code> gate probe is <code>`met`</code>.
+</p>
+<ul>
+<li><strong>*<em>*Integer literals in bases 2, 8 and 16.*</em>*</strong> <code>`0b1010`</code>, <code>`0o755`</code> and <code>`0x6b`</code> are</li>
+</ul>
+<p>
+  <code>`int`</code> literals (prefix in either case, <code>`_`</code> between digits); a value that does not
+   fit an <code>`int`</code> is E0006. <code>`tests/run-pass/hex_literals.kode`</code>.
+</p>
+<ul>
+<li><strong>*<em>*Generic methods*</em>*</strong> (ADR 0040 slice 1c). A method may declare its own type</li>
+</ul>
+<p>
+  parameters: <code>`fn id&lt;T&gt;(x: T) -&gt; T =&gt; x`</code> inside <code>`class Util`</code> compiles one instance
+   per call's type arguments (<code>`Util.id.int`</code>, <code>`Util.id.str`</code>), each an ordinary method
+   with <code>`this`</code> first, so a body can read fields and its own parameters together. A
+   method of a generic class still cannot declare its own parameters (E0252).
+</p>
+<ul>
+<li><strong>*<em>*Optional numbers as parameters and returns*</em>*</strong> (ADR 0041 §5). <code>`int?`</code>, <code>`float?`</code></li>
+</ul>
+<p>
+  and <code>`bool?`</code> cross a call as one boxed pair (<code>`null`</code> for none), so no calling
+   convention, function value, closure or interface dispatch changed: the callee
+   decodes it into the two locals a pair already uses, and calls through a function
+   value box and decode the same way. A list or map of an optional number is still
+   E0219. <code>`tests/compile-fail/e0219_optional_int.kode`</code> is gone with the restriction.
+</p>
+<ul>
+<li><strong>*<em>*Optional numbers as class fields*</em>*</strong> (ADR 0041). <code>`int?`</code>, <code>`float?`</code> and <code>`bool?`</code> are</li>
+</ul>
+<p>
+  no longer locals only: a field takes two slots, the value and its <code>`present`</code> flag,
+   and construction, assignment, <code>`this`</code>-reads and <code>`?.`</code> move the two together. So a
+   span can hold &quot;no parent&quot; and &quot;line if known&quot; without a second <code>`bool`</code> field. A
+   parameter, a return type, or a list of optional numbers is still E0219 (WP-06b).
+</p>
+<ul>
+<li><strong>*<em>*<code>`is`</code> and narrowing*</em>*</strong> (ADR 0039 §4.4). <code>`s is Shape.Circle`</code> is one tag compare</li>
+</ul>
+<p>
+  and a bool, so it composes with <code>`and`</code>/<code>`not`</code>; inside <code>`if s is Shape.Circle { ... }`</code>
+   the value is narrowed and <code>`s.radius`</code> may be read, while an unnarrowed field read
+   is <code>`E0419`</code> with the narrowing to write. That closes ADR 0039: payload enums
+   construct, print, destructure and narrow, with <code>`E0253`</code> long gone.
+</p>
+<ul>
+<li><strong>*<em>*Pattern bindings on payload enums*</em>*</strong> (ADR 0039 §4.3). <code>`Shape.Circle(r)`</code> binds</li>
+</ul>
+<p>
+  the variant's fields in declaration order, positionally, as ordinary locals
+   inside the arm: <code>`match v { Value.Pair(l, r) =&gt; ... }`</code> handles a recursive tree
+   with no leaks. The arm still compares the tag, so a binding pattern is one tag
+   compare plus one field load per name; a wrong number of names is <code>`E0207`</code>, a
+   non-name in a binding position <code>`E0201`</code>, a duplicate name <code>`E0306`</code>. <code>`is`</code> and
+   narrowing are the last slice of ADR 0039.
+</p>
+<ul>
+<li><strong>*<em>*Payload enums are values*</em>*</strong> (ADR 0039, slice 1). <code>`enum Shape { Circle(radius: float) }`</code></li>
+</ul>
+<p>
+  builds with <code>`Shape.Circle(radius: 1.5)`</code>, prints as it is written
+   (<code>`Shape.Circle(radius: 1.5)`</code>, <code>`Shape.Empty`</code>), and <code>`match`</code> compares the variant
+   tag. An enum with any payload variant stores every variant in the class layout
+   (tag in the object header), so tag-only enums keep the <code>`int`</code> representation and
+   the ABI is unchanged; <code>`kode_enum_tag`</code> is the one new runtime symbol. <code>`E0417`</code>
+   refuses a payload variant used as a value, <code>`E0420`</code> refuses <code>`==`</code>, and <code>`E0253`</code> is
+   gone. Binding fields in a pattern (<code>`Shape.Circle(r)`</code>) and <code>`is`</code> narrowing are the
+   next slices.
+</p>
+<ul>
+<li><strong>*<em>*The self-hosting harness runs in CI.*</em>*</strong> A <code>`selfhost`</code> job records the Stage 0</li>
+</ul>
+<p>
+  oracle, builds the Kode lexer with it and compares 184 token dumps on every
+   push and pull request, uploading both measurement files (<code>`.github/workflows/ci.yml`</code>).
+</p>
+<ul>
+<li><strong>*<em>*Enum payload variants parse.*</em>*</strong> A variant may declare fields,</li>
+</ul>
+<p>
+  <code>`Circle(radius: float)`</code> (ADR 0039, slice 1a): the AST, <code>`kode ast`</code> (text and
+   JSON) and the nesting-limit walker carry them. Construction, printing and
+   tag-based <code>`match`</code> follow in slice 1 (see the bullet above); destructuring and
+   <code>`is`</code> are later slices.
+</p>
+<ul>
+<li><strong>*<em>*Designs for the two language features S2 needs*</em>*</strong> (ADRs 0039 and 0040): enum</li>
+</ul>
+<p>
+  payloads with <code>`match`</code> destructuring, <code>`is`</code> and narrowing, plus generic classes by
+   monomorphization. Design and slice order only — no compiler or runtime change
+   yet; each slice stays its own reviewable commit.
+</p>
+<ul>
+<li><strong>*<em>*A lexer written in Kode*</em>*</strong> (S1 of <code>`docs/planning/PLAN-self-hosting.md`</code>).</li>
+</ul>
+<p>
+  <code>`selfhost/lexer.kode`</code> scans source into tokens with the same spans, escapes,
+   error codes and recovery as <code>`crates/kode-syntax/src/lexer.rs`</code>;
+   <code>`./scripts/selfhost.sh stage1`</code> builds it with Stage 0 and reports <strong>*<em>*184 of 184*</em>*</strong>
+   token dumps byte-identical over the corpus plus <code>`selfhost/spec`</code>. <code>`ast`</code> and the
+   later commands exit 2 until the parser lands (S2).
+</p>
+<ul>
+<li><strong>*<em>*The self-hosting harness and its oracles*</em>*</strong> (S0 of</li>
+</ul>
+<p>
+  <code>`docs/planning/PLAN-self-hosting.md`</code>). <code>`kode tokens`</code> and <code>`kode ast`</code> print a stable,
+   diffable dump — token kind, text, byte span, line and column, or the tree with
+   its spans — in text or with <code>`--format=json`</code>, and `scripts/selfhost.sh
+   stage0|stage1|stage2|compare` dumps the whole corpus through them, checks
+   Stage 0 against itself first, records wall clock and peak RSS, and refuses to
+   compare against a Stage 1 that does not exist yet.
+</p>
+<h2>0.3.8 — 2026-12-03</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>*<em>*One-command setup on macOS, Linux and Windows.*</em>*</strong> <code>`setup.sh`</code> installs the</li>
+</ul>
+<p>
+  compiler, then clang 15+ and a C linker (the Xcode Command Line Tools on
+   macOS, or <code>`clang`</code> plus <code>`build-essential`</code>/<code>`gcc`</code> through apt-get, dnf, pacman,
+   zypper or apk on Linux), and finishes with <code>`kode doctor`</code>. <code>`setup.ps1`</code> does the
+   same on Windows with winget-installed LLVM and MinGW-w64, setting <code>`KODE_CLANG`</code>
+   and <code>`KODE_CC`</code> to the installed programs. A fresh machine now needs one
+   copy-pasted command on each platform.
+</p>
+<ul>
+<li><strong>*<em>*One command builds the native toolchain.*</em>*</strong> <code>`tools/sdk/build.sh`</code> reuses or</li>
+</ul>
+<p>
+  builds LLVM, builds <code>`kode-codegen`</code> and the release compiler, packages the SDK
+   and verifies it with <code>`tools/sdk/verify.sh`</code>. A copied LLVM build tree without
+   generated headers has only the headers rebuilt, so an existing <code>`libLLVM`</code> is kept.
+</p>
+<h3>Changed</h3>
+<ul>
+<li><strong>*<em>*Both installers accept a self-contained SDK archive.*</em>*</strong> When the archive</li>
+</ul>
+<p>
+  holds <code>`bin/kode`</code> beside <code>`bin/kode-codegen`</code>, LLD and <code>`lib/libLLVM.*`</code>, the
+   installer links that <code>`bin/kode`</code> and the compiler uses the bundled backend and
+   linker instead of asking for clang. The single-binary layout still installs as
+   before.
+</p>
+<ul>
+<li>Windows SDK tool names now resolve without external tools.</li>
+<li>Release metadata identifies the source version as 0.3.8.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li><strong>*<em>*The pipeline example no longer assumes every worker sends its full share.*</em>*</strong></li>
+</ul>
+<p>
+  It now waits for the workers, closes the results channel and collects until
+   <code>`recv`</code> reports the close, so a worker that exits early ends the collector
+   instead of leaving it blocked on <code>`recv`</code> forever. A run-pass test
+   (<code>`tests/run-pass/channel_early_exit`</code>) covers the early-exit case.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

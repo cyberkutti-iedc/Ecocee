@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>Quick reference | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    Quick reference
+</div>
+<article class="article">
+<h1>Kode cheat sheet</h1>
+<p>
+One page of shapes. The [syntax reference](syntax.md) is the single authoritative
+ list; the chapters in [<code>`spec/`</code>](spec/) explain the rules. This page is for looking
+ things up quickly.
+</p>
+<h2>Values and types</h2>
+<pre><code>
+n = 42                      # int (64-bit)
+f = 3.5                     # float (64-bit)
+ok = true                   # bool
+s = &quot;hi ${n}&quot;               # string, with ${} interpolation
+n: int = 0                  # a declared type, written once
+mask = 0xff                 # base 2, 8 and 16 literals: 0b1010, 0o755, 0x6b
+buf = bytes(4)              # a buffer of 4 zero bytes (ADR 0043)
+sb = StringBuilder()        # building text without quadratic `+` (ADR 0044)
+sb.push(&quot;a&quot;)
+sb.push(&quot;b&quot;)
+text = sb.build()           # &quot;ab&quot;
+print(&quot;answer:&quot;, 42)        # stdout: `answer: 42`
+stderr(&quot;kode: warning&quot;)     # stderr, same argument rules (ADR 0045)
+</code></pre>
+<ul>
+<li>Types are <code>`int`</code>, <code>`float`</code>, <code>`bool`</code>, <code>`string`</code>, <code>`bytes`</code>, <code>`[T]`</code>, <code>`{string: T}`</code>, classes,</li>
+</ul>
+<p>
+  enums, interfaces, <code>`Task&lt;T&gt;`</code>, <code>`Channel&lt;T&gt;`</code>, <code>`fn(T) -&gt; R`</code> and <code>`T?`</code>.
+</p>
+<ul>
+<li>A <code>`bytes`</code> buffer has <code>`size()`</code>, <code>`get(i)`</code> and <code>`set(i, v)`</code>; it is not printable and</li>
+</ul>
+<p>
+  not a <code>`[int]`</code>.
+</p>
+<ul>
+<li>A <code>`StringBuilder`</code> has <code>`push(s)`</code> and <code>`build()`</code>; it is not printable. Push in a loop,</li>
+</ul>
+<p>
+  build once.
+</p>
+<ul>
+<li><code>`print(...)`</code> writes to stdout and <code>`stderr(...)`</code> to stderr; both separate arguments</li>
+</ul>
+<p>
+  with a space and end the line.
+</p>
+<ul>
+<li>Numbers never convert on their own: use <code>`int(x)`</code> or <code>`float(x)`</code>.</li>
+</ul>
+<h2>Optionals</h2>
+<pre><code>
+name: string? = none
+score: int? = none
+score = 5
+
+print(name ?? &quot;guest&quot;)      # a default
+print(score == none, score!)
+if score != none {
+    print(score + 1)        # narrowed to int inside the branch
+}
+</code></pre>
+<ul>
+<li><code>`?.`</code> reads a field only when the object is not none.</li>
+<li><code>`int?`</code>, <code>`float?`</code> and <code>`bool?`</code> work as <strong>*<em>*local variables*</em><em>*</strong>, <strong>*</em><em>*class fields*</em>*</strong>,</li>
+</ul>
+<p>
+  <strong>*<em>*parameters*</em><em>*</strong> and <strong>*</em><em>*returns*</em>*</strong> and are stored as a value plus a <code>`present`</code> flag,
+   with no boxing. A <strong>*<em>*list or map*</em>*</strong> of an optional scalar is still E0219.
+</p>
+<ul>
+<li>Narrowing holds inside <code>`if x != none { }`</code>, inside <code>`while x != none { }`</code>, and in</li>
+</ul>
+<p>
+  the code after <code>`if x == none { return }`</code>. An assignment ends it.
+</p>
+<h2>Lists, maps and slices</h2>
+<pre><code>
+xs = [1, 2, 3]
+xs.add(10)                  # append
+xs.sort()                   # [int], [float], [string]
+print(xs[0], xs.len(), len(xs))
+print(xs.contains(2), xs.index_of(2))    # -1 when missing
+print(xs.first(), xs.last())
+xs.insert(0, 7)
+xs.remove_at(0)
+
+part = xs[1..3]             # a copy: items 1 and 2
+head = xs[..2]              # from the start
+tail = xs[2..]              # to the end
+inc = xs[0..=2]             # includes index 2
+print(xs[10..20].len())     # 0: bounds are clamped, not an error
+part.add(99)                # the original is unchanged
+
+doubled = xs.map(|x: int| x * 2)
+evens = xs.filter(|x: int| x % 2 == 0)
+
+ages = {&quot;asha&quot;: 30, &quot;ravi&quot;: 25}
+ages[&quot;ravi&quot;] = 25
+for k, v in ages { print(k, v) }         # insertion order
+for i, x in xs { print(i, x) }
+</code></pre>
+<ul>
+<li>Maps always have string keys. Lists and maps are reference counted: <code>`b = a`</code></li>
+</ul>
+<p>
+  shares one list.
+</p>
+<ul>
+<li>An empty list or map needs a declared type: <code>`xs: [int] = []`</code>.</li>
+<li><code>`print(xs)`</code> and <code>`&quot;${xs}&quot;`</code> show a list or map: <code>`[1, 2, 3]`</code>, <code>`[&quot;a&quot;, &quot;b&quot;]`</code>,</li>
+</ul>
+<p>
+  <code>`{&quot;name&quot;: &quot;Asha&quot;}`</code>. Strings inside a collection are quoted and escaped.
+</p>
+<ul>
+<li>Not yet: integer map keys.</li>
+</ul>
+<h2>Limits</h2>
+<ul>
+<li>Expressions and blocks nest at most 128 levels (E0118). A long <code>`+`</code> chain</li>
+</ul>
+<p>
+  counts one level per term, so 129 added terms in one line is an error; build
+   the value with a loop instead (ADR 0032).
+</p>
+<h2>Enums and printing</h2>
+<pre><code>
+enum Color { Red, Green, Blue }
+
+c = Color.Green
+print(c)                    # Color.Green
+print(&quot;c is ${c}&quot;)          # c is Color.Green
+
+match c {
+    Color.Red =&gt; print(&quot;red&quot;)
+    Color.Green =&gt; print(&quot;green&quot;)
+    _ =&gt; print(&quot;other&quot;)
+}
+</code></pre>
+<ul>
+<li><code>`print`</code> and <code>`${}`</code> write an enum the way it is written in source: <code>`Color.Green`</code>.</li>
+</ul>
+<p>
+  A tag-only enum is an int underneath. If any variant has fields, the enum is a
+   heap object; <code>`==`</code> on it is E0420, so compare the variant or its fields.
+</p>
+<ul>
+<li><code>`match`</code> covers every case or ends with <code>`_ =&gt;`</code> (E0224).</li>
+</ul>
+<h2>Functions, classes and interfaces</h2>
+<pre><code>
+fn add(a: int, b: int = 0) -&gt; int {
+    return a + b
+}
+
+fn double(n: int) -&gt; int =&gt; n * 2      # expression body
+
+class User {
+    name: string
+    tags: [string] = []
+
+    fn greet() -&gt; string =&gt; &quot;hi ${name}&quot;
+}
+
+u = User(name: &quot;Asha&quot;)                 # named arguments
+print(u.greet())
+</code></pre>
+<ul>
+<li>Classes are reference types; <code>`v = u`</code> is the same object.</li>
+<li>No inheritance: compose, or implement an interface.</li>
+<li>A weak field is written <code>`parent: weak Parent? = none`</code>; it does not keep the</li>
+</ul>
+<p>
+  object alive.
+</p>
+<h2>Function values and closures</h2>
+<pre><code>
+fn double(n: int) -&gt; int =&gt; n * 2
+fn apply(f: fn(int) -&gt; int, n: int) -&gt; int =&gt; f(n)
+
+f = double                          # a named function is a value
+print(f(21), apply(double, 5))
+
+add = |x: int| x + 10               # a closure; parameters need types
+print(add(5))
+print(apply(|x: int| x * x, 7))
+</code></pre>
+<ul>
+<li>A function type is <code>`fn(int) -&gt; int`</code>; <code>`fn()`</code> takes nothing.</li>
+<li>A closure captures <strong>*<em>*every variable visible*</em>*</strong> where it is written, by value.</li>
+</ul>
+<p>
+  An optional number or bool cannot be captured yet (E0219).
+</p>
+<ul>
+<li>Call a value by name: <code>`f(1)`</code>. Calling the result of an expression does not</li>
+</ul>
+<p>
+  parse yet.
+</p>
+<ul>
+<li>Inside a closure a field of <code>`this`</code> is not visible (E0242); copy it out first.</li>
+<li>A function value cannot be printed (E0203).</li>
+</ul>
+<h2>Tasks and channels</h2>
+<pre><code>
+jobs: Channel&lt;int&gt; = channel()
+
+fn produce(out: Channel&lt;int&gt;) {
+    for i in 0..3 {
+        send(out, i)
+    }
+}
+
+t = spawn produce(jobs)
+print(recv(jobs), recv(jobs), recv(jobs))   # recv waits for a value
+await t
+close(jobs)
+</code></pre>
+<ul>
+<li><code>`send`</code> queues without blocking, <code>`recv`</code> waits, <code>`close`</code> is idempotent.</li>
+<li>A task may take plain values and channels as parameters.</li>
+</ul>
+<h2>Errors</h2>
+<pre><code>
+throw &quot;boom&quot;                            # an Error with a message
+throw Error(message: &quot;missing&quot;, code: 404)
+
+try {
+    might_fail()
+} catch e {
+    print(e.message, e.code)
+} finally {
+    print(&quot;always&quot;)                     # cleanup
+}
+
+v = might_fail() catch e { -1 }         # handle one expression
+</code></pre>
+<ul>
+<li>An uncaught error leaves the function and ends the program with a message.</li>
+<li>Every diagnostic has a stable code; <code>`kode explain E0220`</code> shows it.</li>
+</ul>
+<h2>Commands</h2>
+<pre><code>
+kode run app.kode            # compile and run
+kode check app.kode          # type check only, --format=json for editors
+kode build app.kode          # a standalone native binary
+kode test                    # run the test blocks
+kode fmt app.kode            # format
+kode doc src -o docs/api     # HTML reference for pub items
+kode explain E0220           # what a code means
+kode tokens app.kode         # tokens: span, line:column, kind, text (self-hosting oracle)
+kode ast app.kode            # syntax tree with spans (same; both take --format=json)
+kode lsp                     # language server on stdio
+kode doctor                  # version, target, linker, runtime ABI
+kode init [name]             # make the current folder a package
+kode new &lt;name&gt;              # make a package in a new folder
+kode add &lt;name&gt; --path &lt;dir&gt; # add a path dependency, then install
+kode remove &lt;name&gt;           # remove a dependency, then install
+kode install [--check]       # resolve dependencies and write kode.lock
+</code></pre>
+<h2>Release files and installers</h2>
+<p>
+A release is published from a tag and produces one archive per platform plus
+ notes (see <code>`docs/operations/releasing.md`</code>): a <code>`.tar.gz`</code> and a <code>`.deb`</code> on Linux, a
+ <code>`macos-arm64.tar.gz`</code> on macOS, a <code>`windows-x86_64.tar.gz`</code> plus <code>`Kode-Setup.exe`</code> on
+ Windows, and a <code>`SHA256SUMS.txt`</code> that the one-line installers verify.
+</p>
+<h2>Generics</h2>
+<pre><code>
+fn first&lt;T&gt;(xs: [T]) -&gt; T =&gt; xs[0]
+fn pair&lt;T&gt;(a: T, b: T) -&gt; [T] =&gt; [a, b]
+fn apply_all&lt;T, U&gt;(xs: [T], f: fn(T) -&gt; U) -&gt; [U] =&gt; xs.map(f)
+
+print(first([10, 20]))              # 10: T is int here
+print(first([&quot;a&quot;, &quot;b&quot;]))            # a:  T is string here
+print(pair(1, 2)[1])                # 2
+print(apply_all([1, 2], |n: int| &quot;n${n}&quot;)[1])   # n2
+</code></pre>
+<ul>
+<li><code>`fn name&lt;T&gt;(...)`</code> declares type parameters; each call infers them from its</li>
+</ul>
+<p>
+  argument types. A parameter used twice must get one type: <code>`pair(1, &quot;a&quot;)`</code> is
+   E0208.
+</p>
+<ul>
+<li>Each concrete combination becomes its own native function (monomorphization),</li>
+</ul>
+<p>
+  so generics cost nothing at run time.
+</p>
+<ul>
+<li><code>`T`</code> must appear in a parameter type (E0250); <code>`f = first`</code> is E0251.</li>
+<li>A method may declare its own type parameters, and a class may be generic: see</li>
+</ul>
+<p>
+  <code>`tests/run-pass/generic_methods`</code> and <code>`generic_classes`</code> (ADR 0040).
+</p>
+<ul>
+<li>Not yet: generic constraints, explicit type arguments (<code>`first::&lt;int&gt;(...)`</code>),</li>
+</ul>
+<p>
+  generic interfaces.
+</p>
+<h2>Processes</h2>
+<pre><code>
+r = exec(&quot;/usr/bin/cc&quot;, [&quot;-c&quot;, &quot;main.s&quot;, &quot;-o&quot;, &quot;main.o&quot;], &quot;&quot;)
+print(r.code, r.stdout, r.stderr)
+</code></pre>
+<ul>
+<li><code>`args`</code> is a <code>`[string]`</code> passed straight to the program: no shell, so spaces and</li>
+</ul>
+<p>
+  <code>`$`</code> stay literal. An empty <code>`cwd`</code> keeps the current directory.
+</p>
+<ul>
+<li>A program that cannot start throws (catch it); a non-zero exit is <code>`r.code`</code>.</li>
+<li><code>`exec`</code> is synchronous; stdin is closed, stdout and stderr are captured safely.</li>
+</ul>
+<h2>Files and directories</h2>
+<pre><code>
+text = read_file(&quot;notes.txt&quot;)
+for path in read_dir(&quot;src&quot;) {
+    if is_dir(path) { print(path + &quot;/&quot;) }
+    if is_file(path) { print(path) }
+}
+</code></pre>
+<ul>
+<li><code>`read_dir`</code> gives full paths, sorted, one level at a time; it throws when the</li>
+</ul>
+<p>
+  directory cannot be read. Call it again to go deeper.
+</p>
+<ul>
+<li><code>`is_file`</code> and <code>`is_dir`</code> read the path without following a symbolic link, so a</li>
+</ul>
+<p>
+  link is neither and a scan cannot loop.
+</p>
+<ul>
+<li>The logical operators are words: <code>`and`</code>, <code>`or`</code>, <code>`not`</code>. <code>`&amp;&amp;`</code>, <code>`||`</code> and <code>`!`</code> are not</li>
+</ul>
+<p>
+  aliases (<code>`|| 0`</code> is a closure, <code>`&amp;`</code> and <code>`|`</code> are bitwise, <code>`x!`</code> unwraps); the parser
+   names the word you meant.
+</p>
+<h2>PostgreSQL</h2>
+<pre><code>
+db = pg.connect(&quot;postgres://user:pass@127.0.0.1:5432/app?sslmode=disable&quot;)
+pg.exec(db, &quot;create table t (id int, name text)&quot;)
+
+ins = pg.query(db, &quot;insert into t values ($1, $2)&quot;, [json.int(1), json.string(&quot;asha&quot;)])
+print(ins[&quot;command&quot;].as_string(), ins[&quot;affected&quot;].as_int())
+
+rows = pg.query(db, &quot;select id, name, note from t where id &gt; $1&quot;, [json.int(0)])
+for row in rows[&quot;rows&quot;].as_list() {
+    print(row[&quot;id&quot;].as_int(), row[&quot;note&quot;].is_null())
+}
+pg.close(db)
+</code></pre>
+<ul>
+<li>A connection is an <code>`int`</code> handle. <code>`pg.exec`</code> is a simple query; <code>`pg.query`</code></li>
+</ul>
+<p>
+  binds <code>`$1`</code> parameters (<code>`json.null()`</code>, bool, int, float, string).
+</p>
+<ul>
+<li>A result is JSON: <code>`command`</code>, <code>`columns`</code>, <code>`rows`</code> (one object per row) and</li>
+</ul>
+<p>
+  <code>`affected`</code>.
+</p>
+<ul>
+<li>Errors carry the SQLSTATE: <code>`42P01: relation &quot;t&quot; does not exist`</code>.</li>
+<li>Plain TCP only: add <code>`?sslmode=disable`</code>. No md5, no <code>`COPY`</code>, no notifications.</li>
+</ul>
+<h2>Project layout</h2>
+<pre><code>
+kode.toml                    # [package] and [dependencies] with path
+src/main.kode                # the program
+import &quot;lib/util&quot;            # another file in this package
+import &quot;utils/strings&quot; as u  # a dependency
+kode.lock                    # resolved versions, written by kode install
+</code></pre>
+<p>
+<code>`kode.toml`</code> can also pin the compiler: <code>`kode = &quot;0.3&quot;`</code> under <code>`[package]`</code> means
+ 0.3.0 or newer, like <code>`go 1.24`</code> in <code>`go.mod`</code>. <code>`kode doctor`</code> fails when this
+ compiler is older than the requirement.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

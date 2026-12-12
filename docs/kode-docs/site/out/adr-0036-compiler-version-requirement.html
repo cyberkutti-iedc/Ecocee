@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0036-compiler-version-requirement | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0036-compiler-version-requirement
+</div>
+<article class="article">
+<h1>ADR 0036: A package declares the compiler version it needs</h1>
+<p>
+Status: accepted
+</p>
+<h2>Context</h2>
+<p>
+<code>`kode.lock`</code> pins package dependencies, but nothing records the compiler a project
+ expects. Kode is still pre-1.0: a minor release may add syntax, and an older
+ compiler then fails somewhere deep in a build with a parse or type error that
+ does not mention the real cause. Users install a tarball and have no supported
+ way to say &quot;this repository needs 0.3 or newer&quot;, so CI and teammates silently
+ run whatever <code>`kode`</code> happens to be on <code>`PATH`</code>.
+</p>
+<p>
+Go and Rust both solved this in the project file: <code>`go 1.24`</code> in <code>`go.mod`</code> and
+ <code>`[toolchain] channel`</code> in <code>`rust-toolchain.toml`</code>. Kode already walks up to
+ <code>`kode.toml`</code> for every build, so the manifest is the natural place.
+</p>
+<h2>Decision</h2>
+<ol>
+<li><strong>*<em>*<code>`kode = &quot;0.3&quot;`</code> under <code>`[package]`</code> is the minimum compiler version.*</em>*</strong> It is a</li>
+</ol>
+<p>
+   minimum, like <code>`go 1.24`</code>: <code>`&quot;0.3&quot;`</code> means 0.3.0 or newer, <code>`&quot;0.3.5&quot;`</code> means 0.3.5
+    or newer. There is no upper bound, because a language change that breaks a
+    package is a language-version problem, not a range-checking problem.
+</p>
+<ol>
+<li><strong>*<em>*The value is one to three numbers, digits only.*</em>*</strong> <code>`0`</code>, <code>`0.3`</code>, <code>`0.3.5`</code> are</li>
+</ol>
+<p>
+   accepted; <code>`0.3.x`</code>, <code>`v0.3`</code> and <code>`0.3.5.1`</code> are not (E0406), so a typo never turns
+    into &quot;requirement always satisfied&quot;.
+</p>
+<ol>
+<li><strong>*<em>*<code>`kode doctor`</code> enforces it.*</em>*</strong> A package whose requirement this compiler does</li>
+</ol>
+<p>
+   not meet fails the check with the required version, the current version and a
+    hint to upgrade. The command exits 1 for that, like a missing linker.
+</p>
+<ol>
+<li><strong>*<em>*<code>`kode init`</code>/<code>`kode new`</code> write the current major.minor.*</em>*</strong> New packages start</li>
+</ol>
+<p>
+   with the compiler that created them, and the line can be raised deliberately
+    when the package starts using newer syntax.
+</p>
+<ol>
+<li><strong>*<em>*A normal build does not read it yet.*</em>*</strong> <code>`doctor`</code> is the supported check;</li>
+</ol>
+<p>
+   wiring it into every <code>`kode build`</code> would surprise people building a package
+    made on another machine, and it belongs with the toolchain manager work.
+</p>
+<h2>Alternatives</h2>
+<ul>
+<li><strong>*<em>*An exact pin (<code>`rust-toolchain.toml`</code> style).*</em>*</strong> Too strict for a language whose</li>
+</ul>
+<p>
+  patch releases are bug fixes: every patch would force every project to edit a
+   file, which is why Go chose a minimum.
+</p>
+<ul>
+<li><strong>*<em>*A semver range (<code>`&gt;=0.3, &lt;0.5`</code>).*</em>*</strong> The compiler is meant to be backward</li>
+</ul>
+<p>
+  compatible within a major version, and the pre-1.0 rule is already &quot;minor may
+   add syntax&quot;. A range adds a resolver and a failure mode without buying
+   correctness.
+</p>
+<ul>
+<li><strong>*<em>*A separate file (<code>`kode-toolchain.toml`</code>).*</em>*</strong> One more file to find, copy and</li>
+</ul>
+<p>
+  document; the manifest is already located by walking up from the source.
+</p>
+<ul>
+<li><strong>*<em>*Checking in every command.*</em>*</strong> It would make <code>`kode check`</code> in a package made by</li>
+</ul>
+<p>
+  a newer compiler fail even when the code being checked does not use the new
+   syntax.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>A stale toolchain now fails with &quot;needs kode 0.3 or newer, this is 0.2.9;</li>
+</ul>
+<p>
+  upgrade the compiler&quot; instead of a confusing diagnostic, provided the project
+   runs <code>`kode doctor`</code> (CI should, and <code>`docs/operations/releasing.md`</code> already asks for it).
+</p>
+<ul>
+<li>The field is metadata for a future <code>`kodeup`</code>/toolchain manager: it can select a</li>
+</ul>
+<p>
+  compiler from the same line without a second file format.
+</p>
+<ul>
+<li><code>`kode doctor`</code> now also exits 1 for a stale <code>`kode.lock`</code> and for an unreadable</li>
+</ul>
+<p>
+  manifest; before, those rows said &quot;no&quot; while the exit code stayed 0.
+</p>
+<ul>
+<li>Old manifests without the key keep working: the requirement is optional.</li>
+</ul>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

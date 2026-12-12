@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>01-lexical | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    01-lexical
+</div>
+<article class="article">
+<h1>1. Lexical structure</h1>
+<ul>
+<li>Source files end in <code>`.kode`</code> and are UTF-8. A file may start with a UTF-8</li>
+</ul>
+<p>
+  byte-order mark, which is skipped; a mark anywhere else is E0007.
+</p>
+<ul>
+<li>A statement ends at the end of the line. There are no semicolons (<code>`;`</code> is an error, E0007).</li>
+<li>A line continues when it ends with a binary operator or a comma, or when it is inside <code>`( )`</code>.</li>
+<li>Comments: <code>`// to end of line`</code> and <code>`/<em>* block *</em>/`</code>.</li>
+<li>Identifiers: letters, digits and <code>`_`</code>, not starting with a digit.</li>
+<li>Keywords: <code>`fn const if else while for in is break continue return true false and or not class interface implements enum match import from as pub throw try catch finally none test spawn await weak`</code>.</li>
+<li>Integers: <code>`42`</code>, <code>`1_000`</code>. Also base 2, 8 and 16: <code>`0b1010`</code>, <code>`0o755`</code>, <code>`0x6b`</code> (prefix</li>
+</ul>
+<p>
+  in either case, <code>`_`</code> between digits). A literal that does not fit an <code>`int`</code> is
+   E0005; a base prefix with no digits after it is E0006. The one value past
+   <code>`int`</code>'s maximum, 2^63, is a literal only directly after a <code>`-`</code>, where it spells
+   <code>`int`</code>'s minimum: <code>`-9223372036854775808`</code> (ADR 0049).
+</p>
+<ul>
+<li>Floats: <code>`3.14`</code>, <code>`2.5e-3`</code>, <code>`1e6`</code>. A range <code>`1..5`</code> is not a float, and <code>`0x`</code> never</li>
+</ul>
+<p>
+  starts one.
+</p>
+<ul>
+<li>Strings: <code>`&quot;text&quot;`</code> on one line. Escapes: <code>`\n \t \r \0 \&quot; \\ \$`</code>.</li>
+</ul>
+<p>
+  Interpolation: <code>`&quot;${expression}&quot;`</code>; any expression may go inside, including nested strings.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

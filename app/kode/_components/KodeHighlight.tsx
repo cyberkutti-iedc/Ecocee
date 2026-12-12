@@ -39,7 +39,12 @@ const KODE_KEYWORDS = new Set([
   "mut",
   "async",
   "spawn",
+  "await",
   "match",
+  "is",
+  "interface",
+  "implements",
+  "const",
   "break",
   "continue",
   "true",
@@ -60,9 +65,13 @@ const KODE_TYPES = new Set([
   "void",
   "Error",
   "Channel",
+  "Task",
+  "StringBuilder",
+  "Router",
+  "Request",
+  "Response",
   "Box",
   "User",
-  "Point",
   "Status",
 ]);
 
@@ -77,8 +86,8 @@ function tokenizeLine(line: string, language: DocLanguage): Token[] {
   while (i < line.length) {
     const ch = line[i];
 
-    // Comments (# for kode, bash, toml, powershell)
-    if (ch === "#") {
+    // Comments (# for kode/bash/toml/powershell, // for kode)
+    if (ch === "#" || (language === "kode" && line.slice(i, i + 2) === "//")) {
       tokens.push({ kind: "comment", value: line.slice(i) });
       break;
     }

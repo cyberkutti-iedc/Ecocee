@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0018-router-request-response | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0018-router-request-response
+</div>
+<article class="article">
+<h1>ADR 0018: A router with <code>`Request`</code> and <code>`Response`</code> for JSON APIs</h1>
+<p>
+Status: accepted for v0.4
+</p>
+<h2>Context</h2>
+<p>
+<code>`serve(port, handler)`</code> exposes the raw request: the handler receives the method, path
+ and body as strings and returns response text. That is usable, but every app repeats
+ the same routing, JSON parsing and status handling, and moving a route means editing
+ a chain of <code>`if path == ...`</code> branches.
+</p>
+<p>
+Express and FastAPI solve this with route tables and a request/response pair. Two
+ constraints shape how much of that Kode can copy today:
+</p>
+<ul>
+<li>There are no function values or closures. A function name is a value only where a</li>
+</ul>
+<p>
+  built-in asks for one (<code>`serve`</code>, <code>`spawn`</code>), and the compiler lowers it to its address.
+</p>
+<ul>
+<li>Built-in classes cannot carry field defaults (only <code>`Error.code`</code> has one), so a</li>
+</ul>
+<p>
+  <code>`Response`</code> must be given its status, body and content type.
+</p>
+<h2>Decision</h2>
+<ol>
+<li>Add three built-in classes: <code>`Request`</code> (<code>`method`</code>, <code>`path`</code>, <code>`params`</code>, <code>`query`</code>,</li>
+</ol>
+<p>
+   <code>`headers`</code>, <code>`body`</code>), <code>`Response`</code> (<code>`status`</code>, <code>`body`</code>, <code>`content_type`</code>) and <code>`Router`</code>
+    (<code>`id`</code>). Their layout lives in <code>`kode-sema/src/check/mod.rs`</code> and is mirrored by
+    <code>`kode-rt/src/router.rs`</code>; both must change together.
+</p>
+<ol>
+<li><code>`Router()`</code> is a compiler-recognised constructor: it allocates the object and asks</li>
+</ol>
+<p>
+   the runtime for an id. <code>`router.get/post/put/patch/delete(path, handler)`</code> is
+    likewise checked by name. <code>`handler`</code> must be a top-level function
+    <code>`fn name(req: Request) -&gt; Response`</code>; anything else is E0233.
+</p>
+<ol>
+<li><code>`serve(port, router)`</code> selects the router server; the old</li>
+</ol>
+<p>
+   <code>`serve(port, handler)`</code> signature keeps working, unchanged.
+</p>
+<ol>
+<li>The runtime keeps the route table in a mutex, copying each method and pattern into</li>
+</ol>
+<p>
+   Rust strings. It never retains a Kode object, so routes cannot create cycles.
+    Patterns support <code>`:name`</code> (one segment) and <code>`*name`</code> (the rest); captured values and
+    the parsed query string become string maps on the request. Header names are
+    lowercased.
+</p>
+<ol>
+<li><code>`Response.json(value)`</code> and <code>`Response.text(text)`</code> are static-style helpers; the</li>
+</ol>
+<p>
+   compiler maps them to the runtime functions <code>`response_json`</code> / <code>`response_text`</code>.
+    <code>`response(status, body, content_type)`</code> and the <code>`Response(...)`</code> constructor cover
+    other statuses. <code>`req.json()`</code> parses the body with the same strict parser as
+    <code>`json_parse`</code>, so a malformed body is a catchable error.
+</p>
+<ol>
+<li>A handler that throws answers with the error's <code>`code`</code> (400 to 599) or 500, exactly</li>
+</ol>
+<p>
+   as the plain handler does. Unknown paths are 404; a path that exists for another
+    method is 405.
+</p>
+<ol>
+<li><code>`json_obj()`</code> returns an empty <code>`{string: Json}`</code>, because a map literal cannot mix</li>
+</ol>
+<p>
+   value types; build the object key by key, then wrap it with <code>`json_map`</code>.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li>An API route is three lines: a handler, a <code>`routes.get(...)`</code> and <code>`serve`</code>. Moving or</li>
+</ul>
+<p>
+  adding a route no longer changes the dispatch logic.
+</p>
+<ul>
+<li>Routing is a runtime table keyed by function address, so handlers are ordinary</li>
+</ul>
+<p>
+  compiled functions; there is no new calling convention and no closure allocation.
+</p>
+<ul>
+<li>Because <code>`Router`</code> has no function-typed fields, a route cannot be built inline:</li>
+</ul>
+<p>
+  handlers must be named top-level functions. Closures or function types would lift
+   that restriction later.
+</p>
+<ul>
+<li>Response headers are not configurable yet; the content type is. Adding a <code>`headers`</code></li>
+</ul>
+<p>
+  field is a layout change and needs the runtime ABI bump described above.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

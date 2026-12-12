@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>06-strings-and-memory | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    06-strings-and-memory
+</div>
+<article class="article">
+<h1>6. Strings and memory</h1>
+<p>
+Strings are immutable and reference counted. There is no garbage collector and no manual freeing.
+</p>
+<pre><code>
+s = &quot;Hello&quot; + &quot;, &quot; + name           # new string
+t = &quot;${s} (${len(s)} chars)&quot;         # interpolation
+</code></pre>
+<ul>
+<li><code>`len(s)`</code> counts characters, not bytes.</li>
+<li>A string is freed as soon as the last variable that holds it is re-assigned or its function ends.</li>
+<li>Function parameters are borrowed, so passing a string never copies it.</li>
+<li>Run any program with <code>`KODE_LEAK_CHECK=1`</code> to make the runtime fail when a string was not freed.</li>
+</ul>
+<p>
+  The test suite does this for every run-pass program.
+</p>
+<p>
+Lists, maps and class instances follow the same rules. Design details: <code>`docs/architecture/memory-model.md`</code>.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

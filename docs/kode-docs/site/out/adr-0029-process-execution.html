@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0029-process-execution | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0029-process-execution
+</div>
+<article class="article">
+<h1>ADR 0029: Running other programs (<code>`exec`</code>)</h1>
+<p>
+Status: accepted. 2026-11-05.
+</p>
+<h2>Context</h2>
+<p>
+A self-hosted Kode compiler has to call the platform toolchain: an assembler or
+ <code>`cc`</code> to turn generated assembly into an object file, and a linker to produce an
+ executable. Kode could read and write files but had no way to start a process, so
+ the native backend could not be written in Kode at all. This is the first
+ capability the bootstrap needs that the language did not have.
+</p>
+<p>
+Three questions had to be answered: what the call looks like, how arguments are
+ passed, and what happens to the three output streams.
+</p>
+<h2>Decision</h2>
+<h3>One free function, one result object</h3>
+<pre><code>
+r = exec(&quot;/usr/bin/cc&quot;, [&quot;-c&quot;, &quot;main.s&quot;, &quot;-o&quot;, &quot;main.o&quot;], &quot;&quot;)
+print(r.code, r.stdout, r.stderr)
+</code></pre>
+<p>
+<code>`exec(program, args, cwd) -&gt; ProcessResult`</code>, where <code>`ProcessResult`</code> is a built-in
+ class with <code>`code: int`</code>, <code>`stdout: string`</code> and <code>`stderr: string`</code>. The class follows
+ the <code>`HttpResponse`</code> precedent: declared in <code>`kode-sema/src/check/mod.rs`</code> and built
+ by the runtime with the same field order (<code>`kode-rt/src/process.rs`</code>). An empty
+ <code>`cwd`</code> means &quot;inherit this process's working directory&quot;.
+</p>
+<p>
+The call is synchronous and returns only when the program exits. A compiler is a
+ batch tool: there is nothing useful to do while <code>`cc`</code> runs, and a synchronous call
+ needs no new scheduling machinery. <code>`spawn`</code> remains available for work that should
+ run concurrently.
+</p>
+<h3>Arguments never pass through a shell</h3>
+<p>
+<code>`args`</code> is a <code>`[string]`</code> handed straight to the platform's <code>`exec`</code>, so a filename or
+ argument containing a space, quote, <code>`$`</code> or <code>`;`</code> is delivered literally. Building a
+ command line as one string and handing it to a shell is the usual source of
+ injection bugs; leaving the shell out removes the class of bug entirely.
+</p>
+<p>
+<code>`tests/run-pass/process_posix.kode`</code> pins this down: <code>`/bin/echo`</code> receives <code>`a b`</code>
+ and <code>`$HOME`</code> as two arguments and prints them unchanged.
+</p>
+<h3>Both streams are captured, and stdin is closed</h3>
+<p>
+The runtime uses <code>`std::process::Command::output`</code>, which reads stdout and stderr
+ <strong>*<em>*concurrently*</em>*</strong>; a program that writes more than a pipe buffer to stderr while
+ its stdout is being read cannot deadlock. stdin is closed, so a program that
+ prompts for input sees end of file instead of hanging a build.
+</p>
+<p>
+A full pipe buffer is a real failure mode for a compiler driver — <code>`cc`</code> writes
+ warnings to stderr — which is why this is not left to the caller.
+</p>
+<h3>Failure to start is a catchable error</h3>
+<p>
+A missing program, a missing permission bit or a <code>`cwd`</code> that does not exist throws
+ a normal Kode error (<code>`cannot run ...`</code>) that <code>`try`</code>/<code>`catch`</code> can handle. A program
+ that runs and exits non-zero is <strong>*<em>*not*</em>*</strong> an error: it is a result with a non-zero
+ <code>`code`</code>, because a compiler must be able to read <code>`cc`</code>'s diagnostics from <code>`stderr`</code>
+ and decide what to report.
+</p>
+<p>
+If the process is killed by a signal, <code>`code`</code> is <code>`-1`</code>.
+</p>
+<h2>Consequences</h2>
+<ul>
+<li><code>`exec`</code> joins the standard-library table (<code>`kode-sema/src/std_fns.rs`</code>) as a free</li>
+</ul>
+<p>
+  function, so it needs no new MIR instruction and no codegen change: it is an
+   ordinary runtime call.
+</p>
+<ul>
+<li>The runtime ABI marker moves to <code>`kode_rt_abi_0003`</code>, so an older runtime library</li>
+</ul>
+<p>
+  is never linked against a program that calls <code>`exec`</code>.
+</p>
+<ul>
+<li>The conformance runner gained one narrow convention, <code>`// skip-os: windows`</code> (or</li>
+</ul>
+<p>
+  <code>`unix`</code>) on a test's first line, because a test that runs <code>`/bin/sh`</code> cannot run
+   on Windows. Nothing else is skipped, and the portable failure-path test still
+   runs everywhere.
+</p>
+<ul>
+<li>Timeouts, environment overrides, stdin input and streaming output are <strong>*<em>*not*</em>*</strong></li>
+</ul>
+<p>
+  provided. A compiler driver does not need them; adding them later is additive
+   (a second result field or a <code>`exec_with`</code> variant) and does not change this
+   shape.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>

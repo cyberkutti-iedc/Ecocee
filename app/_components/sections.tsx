@@ -142,8 +142,13 @@ export function Code() {
               </Link>
             </MagneticWrap>
             <MagneticWrap>
+              <Link href="/kode/examples" className={btnLine}>
+                <span>All 14 examples</span>
+              </Link>
+            </MagneticWrap>
+            <MagneticWrap>
               <a
-                href={`${DOC}/cheatsheet.md`}
+                href={`${GH}/blob/main/docs/reference/cheatsheet.md`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={btnLine}
@@ -402,30 +407,30 @@ export function Inside() {
     {
       title: "Cheat Sheet",
       desc: "One-page syntax reference for quick lookup while coding.",
-      href: `${DOC}/cheatsheet.md`,
+      href: `${DOC}/reference/cheatsheet.md`,
       internal: false,
     },
     {
       title: "Language Spec",
       desc: "13 normative chapters covering Kode syntax and semantics.",
-      href: `${GH}/tree/main/docs/spec`,
+      href: `${GH}/tree/main/docs/reference/spec`,
       internal: false,
     },
     {
       title: "Examples",
-      desc: "CLI tools, HTTP routing, PostgreSQL, and concurrent workers.",
-      href: `${GH}/tree/main/examples`,
-      internal: false,
+      desc: "14 verified programs: CLI tools, HTTP Router API, channels, and PostgreSQL.",
+      href: "/kode/examples",
+      internal: true,
     },
     {
       title: "Error Index",
-      desc: "All 96 compiler error codes explained, also via kode explain.",
-      href: `${DOC}/errors/index.md`,
+      desc: "All 98 compiler error codes explained, also via kode explain.",
+      href: `${DOC}/reference/errors/index.md`,
       internal: false,
     },
     {
       title: "ADRs & Status",
-      desc: "Architecture decisions, platform support, and measured compiler limits.",
+      desc: "56 architecture decisions, platform support, and measured compiler limits.",
       href: `${DOC}/STATUS.md`,
       internal: false,
     },
@@ -511,7 +516,7 @@ export function Agents() {
             Clear errors for humans and AI agents.
           </h2>
           <p className={lead}>
-            JSON error output (<code className="font-mono text-sm">--format=json</code>), 96 documented error codes with hints, and a stdio language server (<code className="font-mono text-sm">kode lsp</code>) let AI coding tools inspect and fix code on their own.
+            JSON error output (<code className="font-mono text-sm">--format=json</code>), 98 documented error codes with hints, and a stdio language server (<code className="font-mono text-sm">kode lsp</code>) let AI coding tools inspect and fix code on their own.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a
@@ -523,7 +528,7 @@ export function Agents() {
             >
               <span>Read AGENTS.md</span>
             </a>
-            <Link href="/kode/guide#cli" className={btnLine}>
+            <Link href="/kode/guide/cli-and-compiler" className={btnLine}>
               <span>CLI reference</span>
             </Link>
           </div>
@@ -1068,10 +1073,10 @@ export function Footer() {
       "Learn Kode",
       [
         ["Language guide", "/kode/guide"],
-        ["Install guide", `${DOC}/install.md`],
-        ["Cheat sheet", `${DOC}/cheatsheet.md`],
+        ["Install guide", `${DOC}/guides/install.md`],
+        ["Cheat sheet", `${DOC}/reference/cheatsheet.md`],
         ["Docs map", `${DOC}/README.md`],
-        ["Examples", `${GH}/tree/main/examples`],
+        ["Examples", "/kode/examples"],
       ],
     ],
     [

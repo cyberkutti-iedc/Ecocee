@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>0046-target-spec | Kode Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">K</span>
+        <span>Kode</span>
+        <span class="brand-label">Documentation</span>
+    </a>
+    <nav class="header-right">
+        <a href="index.html">Docs</a>
+        <span class="version">v0.3.12</span>
+    </nav>
+</header>
+<div class="page-shell">
+<aside class="sidebar">
+    <div class="sidebar-group">
+        <div class="sidebar-label">Overview</div>
+        <a href="index.html">Introduction</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-label">Reference</div>
+        <a href="errors.html">Compiler errors</a>
+    </div>
+</aside>
+<main class="main">
+<div class="content">
+<div class="breadcrumb">
+    <a href="index.html">Documentation</a>
+    <span class="breadcrumb-separator">/</span>
+    0046-target-spec
+</div>
+<article class="article">
+<h1>46. One target description, read by the emitter and the linker</h1>
+<ul>
+<li>Status: accepted, and implemented</li>
+<li>Date: 2026-11-28</li>
+<li>Work packet: Phase 3</li>
+</ul>
+<h2>Context</h2>
+<p>
+The backend asked the host what to do, in three ways that disagreed with each
+ other.
+</p>
+<p>
+<code>`kode-llvm`</code> wrote a fixed data layout into every module:
+</p>
+<pre><code>
+target datalayout = &quot;e-m:o-p270:32:32-…-f80:128-n8:16:32:64-S128&quot;
+</code></pre>
+<p>
+That is the <strong>*<em>*x86_64*</em>*</strong> Mach-O layout. On an arm64 Mac it was simply wrong — no
+ <code>`n32:64`</code>, no <code>`Fn32`</code> — and the module said nothing about a triple, so clang chose
+ the host's. The mismatch was then hidden with <code>`-Wno-override-module`</code>, which
+ suppressed the one warning that would have said so.
+</p>
+<p>
+<code>`clang.rs`</code> and <code>`link.rs`</code> each branched on <code>`cfg!(target_os)`</code> to pick flags: which
+ <code>`-target`</code> to pass, whether <code>`-fPIC`</code> is legal, which system libraries to name. A
+ <code>`cfg!`</code> is a fact about the machine running the compiler, so those branches could
+ never describe a different machine, and there was no name for one either: `kode
+ build --target …` did not exist.
+</p>
+<h2>Decision</h2>
+<p>
+<code>`crates/kode-target`</code> holds one type, <code>`TargetSpec`</code>, and one table. The fields are
+ the facts that were scattered: triple, data layout, pointer width, endianness,
+ executable format, libc, minimum OS version, CPU, linker system libraries, and
+ the runtime archive.
+</p>
+<ul>
+<li><strong>*<em>*One place inspects the host*</em>*</strong>: <code>`TargetSpec::host()`</code>. Everything downstream</li>
+</ul>
+<p>
+  takes a <code>`&amp;TargetSpec`</code>. <code>`emit`</code>, <code>`compile_ir_with`</code> and <code>`link`</code> remain as host
+   wrappers over <code>`emit_for`</code>, <code>`compile_ir_for`</code> and <code>`link_for`</code>, so a caller that has
+   no target in mind reads exactly as before.
+</p>
+<ul>
+<li><strong>*<em>*The layouts are clang's own.*</em>*</strong> Each row was taken from</li>
+</ul>
+<p>
+  <code>`clang -target &lt;triple&gt; -S -emit-llvm -x c /dev/null`</code> on this machine rather
+   than written from memory, and <code>`-Wno-override-module`</code> is gone: the module now
+   agrees with the backend, so there is nothing to suppress.
+</p>
+<ul>
+<li><strong>*<em>*An unsupported target is refused, not approximated.*</em>*</strong> <code>`TargetSpec::check()`</code></li>
+</ul>
+<p>
+  rejects a 32-bit target (the emitted IR indexes runtime headers with <code>`i64 16`</code>,
+   <code>`i64 24`</code>, <code>`i64 32`</code>, which assume 8-byte fields) and rejects any target with no
+   runtime archive, naming the one that exists. <code>`kode build --target linux-x86_64`</code>
+   fails before writing IR.
+</p>
+<ul>
+<li><strong>*<em>*The runtime layout is a compiler input.*</em>*</strong> <code>`LIST_LEN_OFFSET`</code>,</li>
+</ul>
+<p>
+  <code>`LIST_CAP_OFFSET`</code>, <code>`LIST_DATA_OFFSET`</code> and <code>`LIST_LAYOUT_REV`</code> live beside
+   <code>`RUNTIME_ABI`</code> in this crate. The emitter's inlined offsets and <code>`kode doctor`</code>'s
+   report read the same constants, so a change to the runtime's list header cannot
+   quietly disagree with the code that indexes it.
+</p>
+<h2>Consequences</h2>
+<p>
+The IR for a native build changed: it now names <code>`arm64-apple-macosx11.0.0`</code> and
+ the arm64 layout instead of claiming an x86_64 one. Measured on Darwin arm64 with
+ Apple clang 21.0.0, hello world went from 404,040 to 404,048 bytes — the triple
+ string, and nothing else.
+</p>
+<p>
+A native LLVM toolchain now exists and is measured but not shipped. Phase 4 built
+ LLVM 21.1.0 and LLD from source (no Clang, no tools, X86+AArch64), wrote a 52 KB
+ C code generator (<code>`kode-codegen`</code>), and packaged all four runtime packs into a
+ verified installed SDK at <code>`/tmp/packs_test_out`</code> (127,406,748 B on disk and
+ 25,932,840 B compressed (<code>`tar.xz`</code>); its <code>`VERSION`</code> file records <code>`llvm 21.1.0`</code>,
+ <code>`lld 21.1.0`</code> and the pinned LLVM sha256, and its <code>`SHA256SUMS`</code> lists per-file
+ checksums). <code>`kode doctor`</code> on that SDK with an empty environment reports bundled
+ <code>`kode-codegen`</code> 21.1.0 and <code>`ld64.lld`</code> 21.1.0 and exits 0; through it the
+ conformance suite is 248/248, 37 suites, 0 failures. The macOS SDK's stubs are
+ newer than LLVM 21 (they list <code>`arm64e.x1-macos`</code>), so the linker reads a filtered
+ copy of the SDK's <code>`.tbd`</code> stubs through <code>`-syslibroot`</code> and passes no
+ <code>`-undefined dynamic_lookup`</code>; the machine still needs its own SDK or CLT. A native-only install is 78.3 MiB
+ installed and 18.9 MiB compressed; the all-packs compressed installer is 24.73 MiB.
+ Stable doc: <code>`docs/guides/toolchain.md`</code>.
+</p>
+<p>
+Cross-compiling is still not available: only <code>`macos-aarch64`</code> carries a runtime
+ archive, and every other row is refused with a message that says so. Adding one
+ is a new archive plus a row, not a new code path.
+</p>
+<p>
+An unlisted host keeps working through a spec with an empty triple, which leaves
+ the two module header lines out and lets the backend answer for them as it did
+ before this ADR.
+</p>
+</article>
+<footer class="footer">
+    <strong>Kode</strong> · Programming Language Documentation
+    <br>
+    Technical documentation for developers.
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+</script>
+
+</body>
+</html>
