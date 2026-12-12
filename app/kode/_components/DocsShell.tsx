@@ -325,7 +325,7 @@ export function DocsShell({
                 </span>
               </Link>
               <span className="hidden rounded-[4px] border border-[#E4E4E7] bg-[#F4F4F5] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#52525B] sm:inline-block dark:border-[#262930] dark:bg-[#1C1F24] dark:text-[#9CA3AF]">
-                v0.3.11
+                v0.3.12
               </span>
             </div>
 
@@ -486,7 +486,7 @@ export function DocsShell({
 
             {/* Minimal Developer Footer */}
             <footer className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#E4E4E7] pt-6 text-xs text-[#71717A] dark:border-[#262930] dark:text-[#8B949E]">
-              <span>Kode v0.3.11 · Runtime ABI 0006 · Apache-2.0</span>
+              <span>Kode v0.3.12 · Runtime ABI 0006 · Apache-2.0</span>
               <span>
                 Developed by{" "}
                 <Link href="/" className="underline underline-offset-4 hover:text-[#09090B] dark:hover:text-[#ECEEF2]">

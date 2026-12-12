@@ -19,8 +19,8 @@ import {
 
 /**
  * Kode landing page sections below hero.tsx.
- * Updated for Kode v0.3.11 (beta, ABI 0006, Apache-2.0) with beginner tour,
- * benchmarks, v0.3.11 downloads, beta limitations, and links to /kode/guide.
+ * Updated for Kode v0.3.12 (beta, ABI 0006, Apache-2.0) with beginner tour,
+ * benchmarks, v0.3.12 downloads, beta limitations, and links to /kode/guide.
  */
 
 const sans = Figtree({ subsets: ["latin"], display: "swap" });
@@ -28,7 +28,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap" });
 
 const GH = "https://github.com/ecocee/Kode";
 const DOC = `${GH}/blob/main/docs`;
-const VERSION = "0.3.11";
+const VERSION = "0.3.12";
 
 const wrap = "mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10";
 const h2 = "text-[clamp(1.9rem,3.6vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.03em]";
@@ -547,7 +547,7 @@ export function Agents() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. Install, Setup & Release v0.3.11 Downloads                       */
+/* 6. Install, Setup & Release v0.3.12 Downloads                       */
 /* ------------------------------------------------------------------ */
 
 type Platform = "mac" | "linux" | "windows";
@@ -893,7 +893,7 @@ export function Roadmap() {
     {
       tag: "Beta (Current)",
       version: `v${VERSION}`,
-      body: "Works today on macOS arm64 and Linux x86-64. Windows preview builds run in CI; features may change before 1.0.",
+      body: "MIR ownership verifier (cross-block dataflow + ABI contract test), ASan/UBSan/TSan via KODE_SANITIZE, PostgreSQL moved to official-package design (docs/database.md), and restructured docs.",
       current: true,
     },
     {
@@ -918,9 +918,20 @@ export function Roadmap() {
             Where Kode is today.
           </h2>
         </div>
-        <Link href="/kode/guide/generics-and-advanced#beta-limits" className={`${mono.className} shrink-0 text-xs uppercase tracking-wider ${link}`}>
-          Read all limits
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <a
+            href={`${DOC}/planning/PRODUCTION_READINESS.md`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackGithubClick("kode")}
+            className={`${mono.className} shrink-0 text-xs uppercase tracking-wider ${link}`}
+          >
+            Production readiness
+          </a>
+          <Link href="/kode/guide/generics-and-advanced#beta-limits" className={`${mono.className} shrink-0 text-xs uppercase tracking-wider ${link}`}>
+            Read all limits
+          </Link>
+        </div>
       </div>
 
       <p className={lead}>
@@ -980,11 +991,11 @@ export function KodeFAQ() {
     },
     {
       q: "Is Kode production-ready or still in beta?",
-      a: "Kode is in beta (v0.3.11). The language and tooling work today on macOS arm64 and Linux x86-64; Windows builds run in CI and have not yet been verified by hand, and the self-hosted compiler is front-end only.",
+      a: "Kode is in beta (v0.3.12, Runtime ABI 0006, 57 exported extern \"C\" functions, < 1 MB stripped binary). macOS arm64 and Linux x86-64 are tested; Windows is a preview target, and the self-hosted compiler is front-end only.",
     },
     {
       q: "What are the current limitations?",
-      a: "int is 64-bit signed with wrapping arithmetic, reference-counted cycles currently leak (weak is designed, not implemented), there is no DWARF debug info or C FFI, and package dependencies are path-only. See the full list in the Language Guide.",
+      a: "No JIT or shared runtime, reference counting with weak for cycles, wrapping integer overflow, no C FFI ownership boundary, no DWARF or backtraces, self-hosted compiler is front-end only, Windows is a preview target, and PostgreSQL ships as an official-package design (docs/database.md). See docs/planning/PRODUCTION_READINESS.md.",
     },
     {
       q: "What license is Kode under?",

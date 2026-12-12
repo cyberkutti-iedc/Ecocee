@@ -30,7 +30,7 @@ Ecocee partners with SMEs, industrial teams, and enterprises to take ideas from 
 
 Kode is a statically typed, ahead-of-time compiled programming language developed by Ecocee. It compiles through LLVM to a single native binary (~295 KB baseline) with deterministic reference counting, no garbage collector, and structured `--json` compiler diagnostics for coding agents.
 
-- Version: 0.3.11 (beta, Runtime ABI 0006, Apache-2.0)
+- Version: 0.3.12 (beta, Runtime ABI 0006, Apache-2.0)
 - Install (macOS / Linux): `curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh`
 - Install (Windows preview): `irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex` or `https://github.com/ecocee/Kode/releases/latest/download/Kode-Setup.exe`
 - Overview: https://ecocee.in/kode

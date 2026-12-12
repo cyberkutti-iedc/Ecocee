@@ -19,7 +19,7 @@ export async function generateMetadata({
     return { title: "Not Found | Kode Docs" };
   }
 
-  const title = `${topic.title} — Kode Documentation (v0.3.11) | Ecocee`;
+  const title = `${topic.title} — Kode Documentation (v0.3.12) | Ecocee`;
   const url = `https://ecocee.in/kode/guide/${topic.slug}`;
 
   return {
