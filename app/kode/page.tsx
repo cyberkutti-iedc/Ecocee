@@ -60,14 +60,14 @@ export const metadata: Metadata = {
     type: "website",
     url: CANONICAL,
     siteName: "Kode",
-    title: "Kode Programming Language — Ship native.",
+    title: "Kode Programming Language — Write. Compile. Ship.",
     description:
       "Statically typed, ahead-of-time compiled via LLVM to single native executables with deterministic reference counting and structured JSON diagnostics.",
     images: [{ url: "/kode/logo.png", alt: "Kode Programming Language" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kode Programming Language — Ship native.",
+    title: "Kode Programming Language — Write. Compile. Ship.",
     description:
       "Statically typed, ahead-of-time compiled via LLVM to single native executables with deterministic reference counting.",
     images: ["/kode/logo.png"],
@@ -175,9 +175,11 @@ export default async function KodeHomePage() {
                   className="kode-launch-h1 kode-text-ink font-bold text-[var(--kode-ink)]"
                   style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
                 >
-                  Ship
+                  Write.
                   <br />
-                  <span className="kode-accent-gradient-text">native.</span>
+                  Compile.
+                  <br />
+                  <span className="kode-accent-gradient-text">Ship.</span>
                 </h1>
               </div>
 
