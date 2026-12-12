@@ -1,0 +1,115 @@
+{
+  "capturedWith": "kode 0.3.12",
+  "capturedAt": "2026-12-12",
+  "helloRun": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": "kode: `/Users/sreeraj/Projects/Personal/Kode/kode-sdk/bin/kode-codegen` rejected the generated LLVM IR (signal: 6 (SIGABRT)):\ndyld[8923]: Library not loaded: @rpath/libLLVM.dylib\n  Referenced from: <DCC30D84-8A7D-3EB0-B3E2-D2975B45301A> /Users/sreeraj/Projects/Personal/Kode/kode-sdk/bin/kode-codegen\n  Reason: tried: '/private/tmp/llvm-hdr-build/lib/libLLVM.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/llvm-hdr-build/lib/libLLVM.dylib' (no such file), '/private/tmp/llvm-hdr-build/lib/libLLVM.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/llvm-hdr-build/lib/libLLVM.dylib' (no such file)"
+  },
+  "explainE0220": {
+    "exitCode": 0,
+    "stdout": "E0220: value may be none and cannot be used directly\n\nA value that may be none cannot be used directly.\n\nExample that fails:\n\n    fn f(a: A?) -> int {\n        return a.x\n    }\n\nFixed:\n\n    return a!.x\n    // or: a?.name ?? \"?\"",
+    "stderr": ""
+  },
+  "doctor": {
+    "exitCode": 1,
+    "stdout": "kode 0.3.12 — toolchain check\nok  compiler  kode 0.3.12\nok    target  macos-aarch64 (arm64-apple-macosx11.0.0)\nno   backend  /Users/sreeraj/Projects/Personal/Kode/kode-sdk/bin/kode-codegen (bundled): dyld[8927]: Library not loaded: @rpath/libLLVM.dylib\nok    linker  /Users/sreeraj/Projects/Personal/Kode/kode-sdk/bin/ld64.lld (bundled): LLD 21.1.0\nok   runtime  core+net 8569 KB embedded, ABI 0006 and layout list-v1 verified\nno   compile  `/Users/sreeraj/Projects/Personal/Kode/kode-sdk/bin/kode-codegen` rejected the generated LLVM IR (signal: 6 (SIGABRT)): dyld[8931]: Library not loaded: @rpath/libLLVM.dylib   Referenced from: <DCC30D84-8A7D-3EB0-B3E2-D2975B45301A> /Users/sreeraj/Projects/Personal/Kode/kode-sdk/bin/kode-codegen   Reason: tried: '/private/tmp/llvm-hdr-build/lib/libLLVM.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/llvm-hdr-build/lib/libLLVM.dylib' (no such file), '/private/tmp/llvm-hdr-build/lib/libLLVM.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/llvm-hdr-build/lib/libLLVM.dylib' (no such file)\nok   package  no kode.toml here (fine for a single file)\nok   install  no installation recorded at /Users/sreeraj/.local/share/kode (fine for a source build)\nok      path  /Users/sreeraj/.local/bin is on PATH\nthe backend needs clang 15 or newer: `xcode-select --install` (macOS), `apt install clang` (Debian/Ubuntu), or point `KODE_CLANG` at it",
+    "stderr": ""
+  },
+  "mutations": [
+    {
+      "id": "valid",
+      "label": "Valid program",
+      "summary": "Compiles cleanly with zero diagnostics.",
+      "filename": "app.kode",
+      "code": "class User {\n    name: string\n}\n\nfn greet(u: User?) -> string {\n    return u?.name ?? \"guest\"\n}\n\nprint(greet(User(name: \"Asha\")))",
+      "textCheck": {
+        "exitCode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "jsonCheck": {
+        "exitCode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "runValid": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "kode: `/Users/sreeraj/Projects/Personal/Kode/kode-sdk/bin/kode-codegen` rejected the generated LLVM IR (signal: 6 (SIGABRT)):\ndyld[8964]: Library not loaded: @rpath/libLLVM.dylib\n  Referenced from: <DCC30D84-8A7D-3EB0-B3E2-D2975B45301A> /Users/sreeraj/Projects/Personal/Kode/kode-sdk/bin/kode-codegen\n  Reason: tried: '/private/tmp/llvm-hdr-build/lib/libLLVM.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/llvm-hdr-build/lib/libLLVM.dylib' (no such file), '/private/tmp/llvm-hdr-build/lib/libLLVM.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/llvm-hdr-build/lib/libLLVM.dylib' (no such file)"
+      }
+    },
+    {
+      "id": "e0220",
+      "label": "Unchecked optional (.)",
+      "summary": "Remove ?. and access u.name directly on User?.",
+      "filename": "app.kode",
+      "code": "class User {\n    name: string\n}\n\nfn greet(u: User?) -> string {\n    return u.name\n}\n\nprint(greet(none))",
+      "textCheck": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "error[E0220]: this may be none, so `.` is not allowed\n --> app.kode:6:12\n  |\n6 |     return u.name\n  |            ^\n  = help: use `?.`, `x ?? default` or `x!`"
+      },
+      "jsonCheck": {
+        "exitCode": 1,
+        "stdout": "[{\"severity\":\"error\",\"code\":\"E0220\",\"message\":\"this may be none, so `.` is not allowed\",\"file\":\"app.kode\",\"line\":6,\"column\":12,\"end_column\":13,\"help\":\"use `?.`, `x ?? default` or `x!`\"}]",
+        "stderr": ""
+      },
+      "runValid": null
+    },
+    {
+      "id": "e0210",
+      "label": "Mixed int + float",
+      "summary": "Add an int and a float without explicit conversion.",
+      "filename": "app.kode",
+      "code": "total = 1 + 2.5\nprint(total)",
+      "textCheck": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "error[E0210]: cannot mix an int and a float with `+`\n --> app.kode:1:9\n  |\n1 | total = 1 + 2.5\n  |         ^^^^^^^\n  = help: convert one side: float(x) or int(x)\n\nerror[E0201]: unknown variable `total`\n --> app.kode:2:7\n  |\n2 | print(total)\n  |       ^^^^^\n  = help: create it first with `total = ...` on an earlier line"
+      },
+      "jsonCheck": {
+        "exitCode": 1,
+        "stdout": "[{\"severity\":\"error\",\"code\":\"E0210\",\"message\":\"cannot mix an int and a float with `+`\",\"file\":\"app.kode\",\"line\":1,\"column\":9,\"end_column\":16,\"help\":\"convert one side: float(x) or int(x)\"},{\"severity\":\"error\",\"code\":\"E0201\",\"message\":\"unknown variable `total`\",\"file\":\"app.kode\",\"line\":2,\"column\":7,\"end_column\":12,\"help\":\"create it first with `total = ...` on an earlier line\"}]",
+        "stderr": ""
+      },
+      "runValid": null
+    },
+    {
+      "id": "e0202",
+      "label": "Reassign different type",
+      "summary": "Store a string into an inferred int variable.",
+      "filename": "app.kode",
+      "code": "count = 1\ncount = \"one\"\nprint(count)",
+      "textCheck": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "error[E0202]: the value for `count` should be an int, found a string\n --> app.kode:2:9\n  |\n2 | count = \"one\"\n  |         ^^^^^"
+      },
+      "jsonCheck": {
+        "exitCode": 1,
+        "stdout": "[{\"severity\":\"error\",\"code\":\"E0202\",\"message\":\"the value for `count` should be an int, found a string\",\"file\":\"app.kode\",\"line\":2,\"column\":9,\"end_column\":14,\"help\":null}]",
+        "stderr": ""
+      },
+      "runValid": null
+    },
+    {
+      "id": "e0224",
+      "label": "Non-exhaustive match",
+      "summary": "Match on an int without a wildcard _ => arm.",
+      "filename": "app.kode",
+      "code": "status = 200\nmatch status {\n    200 => print(\"ok\")\n}",
+      "textCheck": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "error[E0224]: this `match` does not cover every case\n --> app.kode:2:1\n  |\n2 | match status {\n  | ^^^^^\n  = help: add a `_ =>` arm for all other values"
+      },
+      "jsonCheck": {
+        "exitCode": 1,
+        "stdout": "[{\"severity\":\"error\",\"code\":\"E0224\",\"message\":\"this `match` does not cover every case\",\"file\":\"app.kode\",\"line\":2,\"column\":1,\"end_column\":6,\"help\":\"add a `_ =>` arm for all other values\"}]",
+        "stderr": ""
+      },
+      "runValid": null
+    }
+  ]
+}
