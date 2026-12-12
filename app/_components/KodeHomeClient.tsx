@@ -1,154 +1,163 @@
 "use client";
 
-import React, { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Check, Copy, ExternalLink } from "lucide-react";
 
-const GH = "https://github.com/ecocee/Kode";
+type OSKey = "macos" | "linux" | "windows";
 
-type OsKey = "mac" | "linux" | "windows";
+interface InstallOption {
+  id: OSKey;
+  label: string;
+  statusNote: string;
+  command: string;
+  prerequisites: string;
+  secondaryLabel: string;
+  secondaryHref: string;
+}
 
-const INSTALL_TABS: Record<
-  OsKey,
+const INSTALL_OPTIONS: InstallOption[] = [
   {
-    label: string;
-    status: string;
-    command: string;
-    requirements: string;
-    verify: string;
-  }
-> = {
-  mac: {
+    id: "macos",
     label: "macOS",
-    status: "Supported (arm64 prebuilt; Intel from source)",
+    statusNote: "Tested on Apple Silicon (arm64); Intel builds from source.",
     command: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
-    requirements:
-      "Prebuilt release does not require Rust. Requires Xcode Command Line Tools (clang) on PATH. Building from source requires Rust 1.91+ and clang 15+.",
-    verify: "kode doctor",
+    prerequisites:
+      "Prebuilt arm64 archive avoids needing Rust. Building from source requires Rust 1.91+ and clang 15+.",
+    secondaryLabel: "Browse latest releases",
+    secondaryHref: "https://github.com/ecocee/Kode/releases/latest",
   },
-  linux: {
+  {
+    id: "linux",
     label: "Linux",
-    status: "Supported (x86-64 tarball & .deb; arm64 from source)",
+    statusNote: "Tested on x86-64 (glibc tarball & .deb); arm64 builds from source.",
     command: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
-    requirements:
-      "Prebuilt release does not require Rust. Requires clang 15+ or gcc on PATH. Building from source requires Rust 1.91+ and clang 15+.",
-    verify: "kode doctor",
+    prerequisites:
+      "Prebuilt x86-64 tarball and .deb avoid needing Rust. Source builds require Rust 1.91+ and clang 15+ or gcc.",
+    secondaryLabel: "Browse latest releases",
+    secondaryHref: "https://github.com/ecocee/Kode/releases/latest",
   },
-  windows: {
+  {
+    id: "windows",
     label: "Windows (Preview)",
-    status: "Preview (CI builds; not yet verified by hand)",
+    statusNote: "Preview: builds in CI, not yet verified by hand on a Windows machine.",
     command: "irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex",
-    requirements:
-      "Prebuilt release does not require Rust. setup.ps1 and Kode-Setup.exe offer LLVM clang and MinGW-w64 gcc via winget, set KODE_CLANG/KODE_CC, and run kode doctor.",
-    verify: "kode doctor",
+    prerequisites:
+      "setup.ps1 and Kode-Setup.exe install the compiler, offer LLVM clang and MinGW-w64 gcc via winget, and run kode doctor.",
+    secondaryLabel: "Download Kode-Setup.exe (latest)",
+    secondaryHref: "https://github.com/ecocee/Kode/releases/latest/download/Kode-Setup.exe",
   },
-};
+];
 
 export function InstallTabs({ version }: { version: string }) {
-  const [os, setOs] = useState<OsKey>("mac");
+  const [selected, setSelected] = useState<OSKey>("macos");
   const [copied, setCopied] = useState(false);
-  const active = INSTALL_TABS[os];
+
+  useEffect(() => {
+    if (typeof navigator === "undefined") return;
+    const ua = navigator.userAgent.toLowerCase();
+    if (ua.includes("win")) setSelected("windows");
+    else if (ua.includes("linux")) setSelected("linux");
+    else setSelected("macos");
+  }, []);
+
+  const currentIdx = INSTALL_OPTIONS.findIndex((o) => o.id === selected);
+  const current = INSTALL_OPTIONS[currentIdx] ?? INSTALL_OPTIONS[0];
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(active.command);
+      await navigator.clipboard.writeText(current.command);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
+      window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard unavailable
+      // Clipboard API unavailable
     }
   };
 
   return (
-    <div className="rounded-[6px] border border-[#E4E4E7] bg-[#FFFFFF]">
-      <div
-        role="tablist"
-        aria-label="Operating system install instructions"
-        className="flex flex-wrap border-b border-[#E4E4E7] bg-[#FAFAFA] px-4 pt-2"
-      >
-        {(["mac", "linux", "windows"] as OsKey[]).map((key) => {
-          const selected = os === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => {
-                setOs(key);
-                setCopied(false);
-              }}
-              className={`min-h-[44px] border-b-2 px-4 text-sm font-medium transition-colors ${
-                selected
-                  ? "border-[#1D4ED8] text-[#1D4ED8]"
-                  : "border-transparent text-[#52525B] hover:text-[#09090B]"
-              }`}
-            >
-              {INSTALL_TABS[key].label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div role="tabpanel" className="space-y-4 p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#52525B]">
-          <span>Status: <strong className="font-medium text-[#09090B]">{active.status}</strong></span>
-          <span>Target release: <code className="font-mono">v{version}</code></span>
+    <div className="overflow-hidden rounded-[10px] border border-[var(--kode-border)] bg-[var(--kode-surface)] shadow-[0_10px_30px_-15px_rgba(11,13,16,0.08)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--kode-border)] bg-[var(--kode-surface-raised)] px-3 py-2">
+        <div
+          role="tablist"
+          aria-label="Operating system install commands"
+          className="relative grid grid-cols-3 rounded-[6px] border border-[var(--kode-border)] bg-[var(--kode-surface)] p-1"
+        >
+          <span
+            aria-hidden="true"
+            className="kode-tab-pill pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-[4px] bg-[#0B0D10] dark:bg-[#FF5B1F]"
+            style={{
+              transform: `translate3d(${currentIdx * 100}%, 0, 0)`,
+            }}
+          />
+          {INSTALL_OPTIONS.map((opt) => {
+            const isSelected = opt.id === selected;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => {
+                  setSelected(opt.id);
+                  setCopied(false);
+                }}
+                className={`relative z-10 min-h-[38px] px-3 py-1.5 text-xs font-semibold transition-colors sm:px-4 ${
+                  isSelected
+                    ? "text-white dark:text-[#0B0D10]"
+                    : "text-[var(--kode-muted)] hover:text-[var(--kode-text)]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-[4px] border border-[#E4E4E7] bg-[#18181B] px-4 py-3 text-xs text-[#F4F4F5] sm:text-[13px]">
-          <code className="overflow-x-auto whitespace-nowrap font-mono">
-            {active.command}
+        <span className="px-2 font-mono text-xs text-[var(--kode-muted)]">
+          Target: v{version}
+        </span>
+      </div>
+
+      <div className="p-5 sm:p-6">
+        <div className="flex flex-col gap-3 rounded-[8px] border border-[#252A34] bg-[#0B0D10] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <code className="overflow-x-auto font-mono text-[13px] leading-6 text-[#F4F5F7] whitespace-nowrap">
+            {current.command}
           </code>
           <button
             type="button"
             onClick={handleCopy}
             aria-label="Copy install command"
-            className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-[4px] border border-white/20 bg-white/5 px-3 text-xs font-medium text-white hover:bg-white/15"
+            className="kode-press inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[6px] bg-[#FF5B1F] px-4 text-xs font-semibold text-[#0B0D10] hover:bg-[#FF733F]"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[#4ADE80]" />
+                <Check className="h-4 w-4" />
                 <span>Copied</span>
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5" />
+                <Copy className="h-4 w-4" />
                 <span>Copy</span>
               </>
             )}
           </button>
         </div>
 
-        <p className="text-sm leading-relaxed text-[#52525B]">{active.requirements}</p>
-
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E4E4E7] pt-4 text-xs text-[#52525B]">
-          <span>
-            Verify toolchain after install:{" "}
-            <code className="rounded-[3px] border border-[#E4E4E7] bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[#09090B]">
-              {active.verify}
-            </code>
-          </span>
-          <div className="flex flex-wrap gap-4">
-            <a
-              href={`${GH}/releases/latest`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-[#1D4ED8] hover:underline"
-            >
-              All release archives &amp; SHA256SUMS.txt
-            </a>
-            {os === "windows" && (
-              <a
-                href={`${GH}/releases/latest/download/Kode-Setup.exe`}
-                className="font-medium text-[#1D4ED8] hover:underline"
-              >
-                Download Kode-Setup.exe
-              </a>
-            )}
+        <div className="mt-4 flex flex-col gap-2 text-sm text-[var(--kode-muted)] sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-medium text-[var(--kode-text)]">{current.statusNote}</p>
+            <p className="mt-0.5 text-xs leading-5">{current.prerequisites}</p>
           </div>
+          <a
+            href={current.secondaryHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-medium text-[var(--kode-ember-text)] hover:underline"
+          >
+            <span>{current.secondaryLabel}</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
         </div>
       </div>
     </div>
   );
 }
-

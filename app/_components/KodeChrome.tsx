@@ -10,11 +10,14 @@ const GH_KODE = "https://github.com/ecocee/Kode";
 export function KodeHeader({
   version,
   active,
+  variant = "default",
 }: {
   version: string;
   active?: "home" | "guide" | "examples" | "errors" | "reference" | "decisions" | "status" | "benchmarks" | "showcase";
+  variant?: "default" | "ember";
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const isEmber = variant === "ember";
 
   const navItems: { id: NonNullable<typeof active>; label: string; href: string }[] = [
     { id: "guide", label: "Guide", href: "/kode/guide" },
@@ -27,23 +30,41 @@ export function KodeHeader({
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E4E4E7] bg-[#FFFFFF]">
+    <header
+      className={
+        isEmber
+          ? "sticky top-0 z-40 border-b border-[var(--kode-border)] bg-[var(--kode-surface)]/95 backdrop-blur-xs"
+          : "sticky top-0 z-40 border-b border-[#E4E4E7] bg-[#FFFFFF]"
+      }
+    >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <Link href="/kode" className="flex min-h-[44px] items-center gap-2.5">
             <Image
-              src="/kode/logo.png"
+              src={isEmber ? "/kode/logo-ember.svg" : "/kode/logo.png"}
               alt="Kode"
               width={32}
               height={32}
-              className="h-8 w-8 rounded-[4px] object-contain"
+              className="h-8 w-8 rounded-[6px] object-contain"
               priority
               unoptimized
             />
-            <span className="text-[17px] font-semibold tracking-tight text-[#09090B]">
+            <span
+              className={
+                isEmber
+                  ? "text-[17px] font-semibold tracking-tight text-[var(--kode-text)]"
+                  : "text-[17px] font-semibold tracking-tight text-[#09090B]"
+              }
+            >
               Kode
             </span>
-            <span className="rounded-[4px] border border-[#E4E4E7] bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#52525B]">
+            <span
+              className={
+                isEmber
+                  ? "rounded-[4px] border border-[var(--kode-border)] bg-[var(--kode-surface-raised)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--kode-muted)]"
+                  : "rounded-[4px] border border-[#E4E4E7] bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#52525B]"
+              }
+            >
               v{version}
             </span>
           </Link>
@@ -56,7 +77,11 @@ export function KodeHeader({
                 aria-current={active === item.id ? "page" : undefined}
                 className={`min-h-[44px] inline-flex items-center transition-colors ${
                   active === item.id
-                    ? "font-medium text-[#1D4ED8]"
+                    ? isEmber
+                      ? "font-medium text-[var(--kode-ember-text)]"
+                      : "font-medium text-[#1D4ED8]"
+                    : isEmber
+                    ? "text-[var(--kode-muted)] hover:text-[var(--kode-text)]"
                     : "text-[#52525B] hover:text-[#09090B]"
                 }`}
               >
@@ -67,7 +92,11 @@ export function KodeHeader({
               href={GH_KODE}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center text-[#52525B] transition-colors hover:text-[#09090B]"
+              className={
+                isEmber
+                  ? "inline-flex min-h-[44px] items-center text-[var(--kode-muted)] transition-colors hover:text-[var(--kode-text)]"
+                  : "inline-flex min-h-[44px] items-center text-[#52525B] transition-colors hover:text-[#09090B]"
+              }
             >
               GitHub
             </a>
@@ -77,7 +106,11 @@ export function KodeHeader({
         <div className="flex items-center gap-3">
           <Link
             href="/kode#install"
-            className="hidden min-h-[44px] items-center rounded-[4px] bg-[#1D4ED8] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1E40AF] sm:inline-flex"
+            className={
+              isEmber
+                ? "kode-press hidden min-h-[44px] items-center rounded-[6px] bg-[#0B0D10] px-4 text-sm font-medium text-white hover:bg-[#1E222B] dark:bg-[#FF5B1F] dark:text-[#0B0D10] dark:hover:bg-[#FF733F] sm:inline-flex"
+                : "hidden min-h-[44px] items-center rounded-[4px] bg-[#1D4ED8] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1E40AF] sm:inline-flex"
+            }
           >
             Install
           </Link>
@@ -87,7 +120,11 @@ export function KodeHeader({
             onClick={() => setMenuOpen((v) => !v)}
             aria-expanded={menuOpen}
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-[#E4E4E7] text-[#3F3F46] lg:hidden"
+            className={
+              isEmber
+                ? "inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--kode-border)] text-[var(--kode-text)] lg:hidden"
+                : "inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-[#E4E4E7] text-[#3F3F46] lg:hidden"
+            }
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -97,16 +134,32 @@ export function KodeHeader({
       {menuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-[#E4E4E7] bg-[#FFFFFF] px-4 py-3 lg:hidden"
+          className={
+            isEmber
+              ? "border-t border-[var(--kode-border)] bg-[var(--kode-surface)] px-4 py-3 lg:hidden"
+              : "border-t border-[#E4E4E7] bg-[#FFFFFF] px-4 py-3 lg:hidden"
+          }
         >
-          <div className="flex flex-col divide-y divide-[#E4E4E7]">
+          <div
+            className={
+              isEmber
+                ? "flex flex-col divide-y divide-[var(--kode-border)]"
+                : "flex flex-col divide-y divide-[#E4E4E7]"
+            }
+          >
             {navItems.map((item) => (
               <Link
                 key={item.id}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
                 className={`py-3 text-sm font-medium ${
-                  active === item.id ? "text-[#1D4ED8]" : "text-[#09090B]"
+                  active === item.id
+                    ? isEmber
+                      ? "text-[var(--kode-ember-text)]"
+                      : "text-[#1D4ED8]"
+                    : isEmber
+                    ? "text-[var(--kode-text)]"
+                    : "text-[#09090B]"
                 }`}
               >
                 {item.label}
@@ -117,7 +170,11 @@ export function KodeHeader({
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMenuOpen(false)}
-              className="py-3 text-sm font-medium text-[#09090B]"
+              className={
+                isEmber
+                  ? "py-3 text-sm font-medium text-[var(--kode-text)]"
+                  : "py-3 text-sm font-medium text-[#09090B]"
+              }
             >
               GitHub
             </a>
