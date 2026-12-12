@@ -13,6 +13,7 @@ import { StackSection } from "@/components/layout/sections/stack";
 import { WhyNowSection } from "@/components/layout/sections/why-now";
 import { LabsSection } from "@/components/layout/sections/labs";
 import { AboutSection } from "@/components/layout/sections/about";
+import { FAQSection, FAQList } from "@/components/layout/sections/faq";
 import { ClientsSection } from "@/components/layout/sections/clients";
 import { CTASection } from "@/components/layout/sections/cta";
 import { FooterSection } from "@/components/layout/sections/footer";
@@ -86,6 +87,18 @@ export default function Home() {
             localBusinessSchema,
             websiteSchema,
             serviceCatalogSchema,
+            {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: FAQList.map((f) => ({
+                "@type": "Question",
+                name: f.question,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: f.answer,
+                },
+              })),
+            },
           ]),
         }}
       />
@@ -101,6 +114,7 @@ export default function Home() {
         <LabsSection />
         <StackSection />
         <AboutSection />
+        <FAQSection />
         <CTASection />
       </main>
 

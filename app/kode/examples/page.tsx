@@ -17,6 +17,20 @@ export const metadata: Metadata = {
     siteName: "Kode by Ecocee",
     title: TITLE,
     description: DESC,
+    images: [
+      {
+        url: "https://ecocee.in/og-banner.webp",
+        width: 1200,
+        height: 630,
+        alt: "Kode programming language examples",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESC,
+    images: ["https://ecocee.in/og-banner.webp"],
   },
   robots: { index: true, follow: true },
 };

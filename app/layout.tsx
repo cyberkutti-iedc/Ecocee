@@ -80,19 +80,13 @@ export const metadata: Metadata = {
     { name: "Sreeraj V Rajesh", url: "https://ecocee.in/about#team" },
     { name: "Ecocee Team", url: "https://ecocee.in/about" },
   ],
-  publisher: "Ecocee Technologies",
+  publisher: "Ecocee",
   applicationName: "Ecocee",
   appleWebApp: {
     title: "Ecocee",
     statusBarStyle: "default",
   },
   metadataBase: new URL("https://ecocee.in"),
-  other: {
-    "geo.region": "IN-KL",
-    "geo.placename": "Kodungallur, Thrissur, Kochi, Ernakulam, Kerala",
-    "geo.position": "10.2326;76.1951",
-    ICBM: "10.2326, 76.1951",
-  },
 };
 
 export default function RootLayout({

@@ -7,6 +7,15 @@ export function proxy(req: NextRequest) {
   const pathname = url.pathname;
   const hostname = req.headers.get("host") || "";
 
+  // Permanent 301 redirect: old ecocee.in/kode/* URLs -> kode.ecocee.in/*
+  if (hostname === "ecocee.in" || hostname === "www.ecocee.in") {
+    if (pathname === "/kode" || pathname.startsWith("/kode/")) {
+      const rest = pathname === "/kode" ? "" : pathname.slice("/kode".length);
+      const target = `https://kode.ecocee.in${rest === "" ? "/" : rest}`;
+      return NextResponse.redirect(target, 301);
+    }
+  }
+
   if (pathname.startsWith("/docs") || pathname.startsWith("/kode/docs")) {
     return NextResponse.redirect(new URL("https://github.com/ecocee/Kode/tree/main/docs"));
   }
