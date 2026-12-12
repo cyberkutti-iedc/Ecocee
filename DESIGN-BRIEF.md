@@ -1,84 +1,52 @@
 # Kode Landing Page Design Brief (`DESIGN-BRIEF.md`)
 
 **Target**: `https://kode.ecocee.in/` (`app/kode/page.tsx` — home landing page only)  
-**Source of truth**: `ecocee/Kode` (`v0.3.12`, Runtime ABI `0006`, Apache-2.0, `docs/site/status.json`, `benchmarks/report.md`, `Cargo.toml`)
+**Source of truth**: `github.com/ecocee/Kode` (`v0.3.12`, Runtime ABI `0006`, Apache-2.0, `benchmarks/report.md`, `docs/site/status.json`, `examples/`)
 
 ---
 
 ## 1. Three Hero Concepts
 
-### Concept A — "The Live Compile Pipeline Stage" (Selected)
-Above a crisp off-white canvas (`#F8F9FA`), a massive `84px–104px` tight-tracked `Space Grotesk` / `Inter` headline (`Write. Compile. Ship.`) anchors the left/center alongside a one-sentence definition, primary `Install Kode` + secondary `Read the guide` buttons, and an honest beta status strip (`Beta v0.3.12 · Runtime ABI 0006 · macOS arm64 & Linux x86-64 · Windows preview`). Below or beside it sits a deep `#0B0D10` dark "stage" framing an interactive 5-step compile pipeline (`Source (.kode)` → `Type Checker` → `MIR` → `LLVM IR` → `Native Binary · 983,376 B`), explicitly labeled **"How `kode build` works (pipeline walkthrough)"**—clicking or auto-stepping highlights the exact transformation from `examples/basics/hello.kode` to a standalone native executable, framed by a subtle cursor-reactive glyph/grid field in Ember `#FF5B1F` and Sun `#FFC233` (with a visible Pause/Play toggle).
+### Concept A — "Giant Type + Cursor-Tracking Owl + Scroll-Compressed Binary" (Selected)
+A full-bleed **Paper (`#FAF7F2`)** hero opens with a **120px–168px** tight-tracked `Space Grotesk` headline (`Ship native.`) breaking across the grid, paired with an interactive SVG owl (`owl-proposal.svg`, flagged for owner approval) whose pupils track the pointer smoothly via `framer-motion` springs. Below/beside the headline, a scroll-linked `useScroll` + `useTransform` transformation takes a real multi-line Kode program (`examples/web/api.kode` / `hello.kode`) and visually compresses it through the real compiler stages (`Source` → `Type Check` → `MIR` → `LLVM IR`) into a single native binary card whose SSR-seeded counter lands on the real measured size: **`295 KB` (`301,928 B`)** from `benchmarks/report.md`. Zero eyebrow labels, zero dot-grid canvas, zero auto-advancing tabs.
 
 ```text
 +------------------------------------------------------------------------------+
-| [Kode]  v0.3.12    Guide  Examples  Errors  Reference  Status    [Install]   |
+| [Owl] Kode  v0.3.12    Guide  Examples  Errors  Reference  Status  [Install] |
 +------------------------------------------------------------------------------+
-|  BETA v0.3.12 · ABI 0006 · MACOS ARM64 & LINUX X86-64 · WINDOWS PREVIEW      |
+|                                                                  [Owl SVG]   |
+|  Ship                                                        (eyes track     |
+|  native.                                                      mouse cursor)  |
 |                                                                              |
-|  Write. Compile. Ship.                        [ Install Kode ] [ Read guide ] |
-|  One .kode file in, one native binary out.                                   |
-|  No runtime. No GC. Reference-counted memory.                                |
+|  Statically typed. LLVM AOT. No GC.           [ Install Kode ] [ Guide ]     |
 |                                                                              |
+|  +-- SCROLL-LINKED COMPRESSION STAGE (Ink #0B0D10) -----------------------+  |
+|  |  hello.kode  -->  kode-sema  -->  MIR  -->  LLVM  -->  295 KB (301,928 B) |
 |  +------------------------------------------------------------------------+  |
-|  | DARK STAGE (#0B0D10) · HOW `kode build` WORKS     [Pause motion]       |  |
-|  | [1 Source] -> [2 Checker] -> [3 MIR] -> [4 LLVM IR] -> [5 Binary <1MB] |  |
-|  |------------------------------------------------------------------------|  |
-|  |  1  // examples/basics/hello.kode          $ kode build hello.kode     |  |
-|  |  2  print("hello, world")                  -> hello (983,376 bytes)    |  |
-|  +------------------------------------------------------------------------+  |
-+------------------------------------------------------------------------------+
++==============================================================================+
+| FULL-BLEED EMBER (#FF5B1F) INSTALL BAND                                     |
 ```
 
-**Why Concept A wins**: It combines Antigravity's big, confident scale and interactive stage with Bun/Deno's immediate developer clarity. It makes Kode's core differentiator (ahead-of-time LLVM compilation to one `< 1 MB` native binary with no GC) tangible in 3 seconds without faking live compilation or using purple/AI tropes.
+**Why Concept A wins**: It delivers Antigravity-grade typographic scale, JetBrains/Android-grade color blocking (Paper `#FAF7F2` → Ink `#0B0D10` → Ember `#FF5B1F`), a living brand mascot (cursor-tracking owl), and a scroll-driven transformation tied directly to Kode's real `295 KB` (`301,928 B`) binary artifact.
 
-### Concept B — "Split Terminal + Benchmark Race"
-A 50/50 split hero: left column holds the `76px` headline, OS-tabbed install snippet (`macOS / Linux` / `Windows`), and primary CTAs; right column holds a dark terminal replaying `kode run` alongside an animated `loop_mod` / `mandel` bar comparison.
-*Rejected as primary hero*: Putting benchmarks in the hero forces `fib`/`sieve` methodology caveats into the first screen and leaves the compilation pipeline (source → checker → MIR → LLVM → native binary) unexplained above the fold. Benchmarks work much better in their dedicated section with full methodology and unfavorable `sieve` results visible.
+### Concept B — "Split Sun-Yellow Stage + Live Break-It Hero"
+Opens on a full-bleed **Sun (`#FFC233`)** hero with `136px` black type on the left and the interactive "Break it" mutation switcher on the right.
+*Rejected*: Putting compiler error mutations in the hero frames Kode around errors before showing what a compiled binary delivers. "Break it" works better as its own dedicated color-blocked interactive section after the scale story.
 
-### Concept C — "Full-Screen Dark Monolith"
-A full-bleed `#0B0D10` hero with centered `112px` typography and a single oversized code editor window overlapping the fold, transitioning to light sections below.
-*Rejected*: Starting full-dark makes the sticky light navigation bar feel disconnected and reduces contrast for the primary `Install` action; a light architectural top canvas dropping into an intentional `#0B0D10` hardware/compiler stage creates stronger rhythm and depth.
-
----
-
-## 2. Visual Identity & Palette Evaluation (Zero Hues in 240°–320°)
-
-### Option 1 — **Ember & Ink** (Selected)
-- `--kode-ink`: `#0B0D10` (hue ~216°, cool charcoal-black)
-- `--kode-surface`: `#FFFFFF`
-- `--kode-surface-raised`: `#F4F5F7`
-- `--kode-stage`: `#0B0D10` (dark code/terminal stage), `--kode-stage-raised`: `#14171D`
-- `--kode-border`: `#E2E4E9` (light) / `#252A34` (dark stage)
-- `--kode-text`: `#0B0D10` (light) / `#F4F5F7` (dark stage)
-- `--kode-muted`: `#525866` (light, 7.1:1 on `#FFFFFF`) / `#9CA3AF` (dark stage, 7.6:1 on `#0B0D10`)
-- `--kode-accent`: `#FF5B1F` ("Ember" orange, hue `16°`) — text-safe variant `#D93E07` (`4.75:1` on `#FFFFFF`, `4.54:1` on `#F4F5F7`) for small text/links; `#FF5B1F` on `#0B0D10` is `6.3:1` (passes AA large & normal!).
-- `--kode-accent-secondary`: `#FFC233` ("Sun" amber-yellow, hue `42°`, `12.1:1` on `#0B0D10` dark stage)
-- `--kode-success`: `#15803D` (light) / `#4ADE80` (dark)
-- `--kode-warning`: `#B45309` (light) / `#FBBF24` (dark)
-- `--kode-error`: `#DC2626` (light) / `#F87171` (dark)
-
-### Option 2 — Signal Red & Slate
-- Ink `#0F1115`, surface `#FFFFFF`, primary `#E11D48` (rose-red, `347°`), secondary `#F59E0B` (`38°`).
-- *Rejected*: Crimson/rose reads as error/alert state on compiler diagnostics.
-
-### Option 3 — Cobalt & Brass
-- Ink `#0A0E14`, primary `#0055FF` (`220°`), secondary `#D97706` (`32°`).
-- *Rejected*: `#0055FF` sits too close to standard SaaS blue and lacks the distinctive warmth of Ember `#FF5B1F` + Sun `#FFC233`.
-
-### Logo Strategy (Flagged for Owner Approval)
-- The existing `public/kode/logo.png` (purple/violet 3D owl) is **left completely untouched** in `public/kode/logo.png` and in the navbar if desired, or paired with two new CSS-filtered / SVG site variants in `public/kode/`:
-  1. **Monochrome Ink/White** (`logo-mono.svg` already exists; we will add a clean ink `#0B0D10` / white `#FFFFFF` treatment for the header/footer).
-  2. **Ember variant** (optional CSS/badge accent for the landing page, **flagged for owner approval** before replacing any brand mark).
+### Concept C — "Full-Bleed Ink Monolith"
+Starts full-bleed **Ink (`#0B0D10`)** with `160px` Ember type and a pinned 3-second peak-memory race right above the fold.
+*Rejected*: Starting full-bleed dark hides the warm Paper (`#FAF7F2`) editorial contrast and puts benchmarks ahead of installation and language identity.
 
 ---
 
-## 3. Typography & Motion Architecture
-- **Display**: `Space Grotesk` (`72px–104px` hero `<h1>`, `-0.035em` tracking) — geometric, technical, expressive.
-- **Body**: `Inter` (`17px–18px` body copy, `1.6` line-height).
-- **Code**: `JetBrains Mono` (`13.5px–14px`).
-- **Motion tokens** (`lib/kode-motion.ts` + `app/kode/kode-landing.css`):
-  - Durations: `120ms` (`fast`), `200ms` (`base`), `320ms` (`medium`), `600ms` (`slow`), `1000ms` (`choreo`).
-  - Easings: `emphasized: cubic-bezier(0.2, 0, 0, 1)`, `decelerate: cubic-bezier(0.05, 0.7, 0.1, 1)`, `accelerate: cubic-bezier(0.3, 0, 0.8, 0.15)`.
-  - Stagger: `45ms`.
-  - Strict rules: `transform` and `opacity` only, IntersectionObserver + `document.visibilityState` pausing for offscreen/hidden animations, visible Pause toggle on hero background field, full `prefers-reduced-motion` static fallback, 100% SSR HTML content.
+## 2. Color-Blocked Palette & Contrast Verification (Zero Hues 240°–320°)
+
+- **Paper**: `#FAF7F2` (warm off-white) with Ink `#0B0D10` text (`18.4:1` contrast) and muted `#44403C` (`9.6:1`).
+- **Ink**: `#0B0D10` (deep cool-black) with Paper `#FAF7F2` text (`18.4:1`) and warm gray `#A8A29E` (`7.9:1`).
+- **Ember**: `#FF5B1F` (hue `16°`) — used as full-bleed section surface with **Ink `#0B0D10`** text (`6.3:1` AA normal & large!) and `#1C1917` code blocks.
+- **Sun**: `#FFC233` (hue `42°`) — used as full-bleed accent/feature band with **Ink `#0B0D10`** text (`12.1:1` AAA!).
+- **Deep Warm Neutral**: `#1C1917` (stone-900) with `#FAF7F2` text (`16.7:1`) for tooling / status contrast.
+
+## 3. Mascot & Proposal Flag
+- Navbar retains `/kode/logo-ember.svg` (unchanged from `KodeChrome`).
+- Hero features a new interactive SVG owl (`public/kode/owl-proposal.svg` / inline React wrapper `KodeHeroOwl`) with cursor-tracking pupils, **flagged for owner approval** in the final report.

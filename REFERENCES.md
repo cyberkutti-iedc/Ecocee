@@ -1,92 +1,26 @@
-# Reference Study (`REFERENCES.md`)
+# MNC Reference Study (`REFERENCES.md`)
 
-Inspected live in headless Chromium at desktop (`1280x800`, scrolled to hero and ~35% scroll) and mobile (`390x844`) widths. Screenshots and raw DOM/computed-style measurements are stored in `scratch/refs/` (`metrics.json`, `*-desktop-hero.png`, `*-desktop-mid.png`, `*-mobile.png`).
+Inspected live in headless Chromium at `1440x900` (hero + 35% scroll) and `390x844` mobile widths. Screenshots and measurements are saved in `scratch/refs-mnc/` (`metrics.json`, `*-1440-hero.png`, `*-1440-mid.png`, `*-390.png`).
 
 ---
 
-## 1. Google Antigravity (`https://antigravity.google/`) — Primary Reference
-- **Type scale & hierarchy**: Desktop `<h1>` at `80px` (`Google Sans Flex`) vs `16px` body (5:1 scale ratio), scaling down to `37.6px` on mobile (`390px`).
-- **Hero staging**: Full-viewport white canvas with generous negative space, a single centered `<h1>`, two pill CTAs (`Open web app` + solid dark `Download`), and an interactive `<canvas>` particle/motion field (`canvasCount: 1`).
-- **Motion & pacing**: Long-form scroll storytelling (`10,101px` height, `12.6x` viewport aspect) with embedded video demos (`videoCount: 2`) that break up text into scannable chapters.
-- **Mobile discipline**: Zero horizontal overflow (`overflowX: false`); header collapses cleanly into a compact top bar without crowding the hero.
+## 1. Google Antigravity (`antigravity.google` — Home, Product, Use Cases, Pricing)
+1. **Zero eyebrow clutter & bold scale**: The home hero centers an `80px` `Google Sans Flex` headline directly above two pill CTAs without any small mono label or pill badge stacked above it; `/use-cases` opens with a `54px` (`-0.95px` tracking) statement.
+2. **High-contrast rounded product stages**: Instead of uniform bordered cards, `/home` and `/product` alternate open light editorial space with full-width dark rounded (`~28px`) product frames showing real terminal diffs and agent workflows (`antigravity-home-1440-mid.png`).
+3. **Interactive hero + embedded motion**: Home uses a full-viewport `<canvas>` interaction field plus `2` embedded videos (`6` videos on `/product`) so product behavior is demonstrated rather than described.
+4. **Long-form editorial pacing**: `10,621px` on home and `6,419px` on `/product` give each capability a full viewport-height stage (`900px–1,249px` per band) rather than cramming 6 tiles into one row.
+5. **Distinct page compositions**: `/home`, `/product`, `/use-cases`, and `/pricing` share the same typography and pill CTA tokens (`#0B0D10` / `#F8F9FC`) while each page uses a different layout tailored to its job.
 
-## 2. Linear (`https://linear.app/`)
-- **Dark-stage precision**: Deep near-black surface (`#08090A` / `#0B0D10`) with razor-thin `1px` hairline borders and layered product windows receding in depth.
-- **Type & tracking**: Tight negative tracking (`-0.44px` on `44px` hero `<h1>`, `24px` mobile) paired with `16px` body (`Inter Variable`).
-- **Interactive depth**: Overlapping foreground/background product panes create clear Z-axis separation without heavy drop shadows or blur.
-- **Pacing**: `8,731px` height with alternating full-width feature showcases and tight 2–3 column capability grids.
+## 2. Android (`android.com`)
+1. **Hero product bleed**: A centered `60px` (`-1.5px` tracking) headline sits above pill CTAs while real hardware devices bleed across the bottom edge of the `1440x900` viewport (`android-1440-hero.png`).
+2. **Full-bleed color-blocked bands**: Sections span `1,064px–1,131px` in height with distinct full-bleed surface shifts rather than alternating thin white/gray strips.
+3. **Pinned scroll choreography**: Uses `sticky` containers (`stickyCount: 2`) paired with `10` auto-playing `<video>` product moments that swap cleanly as you scroll.
+4. **Zero-template section variety**: Every band has its own visual focal point—device strip, split feature showcase, interactive carousel—with zero repeated "eyebrow + h2 + 3 cards" blocks.
+5. **Responsive parity**: Scales cleanly to `390x844` without horizontal overflow while keeping primary actions large and thumb-friendly.
 
-## 3. Vercel (`https://vercel.com/`)
-- **Architectural grid**: Crisp `1px` neutral borders (`#EAEAEA` on `#FAFAFA`) frame every section into a visible structural grid.
-- **Tight display typography**: `64px` `GeistSans` with aggressive `-3.84px` (`-0.06em`) tracking gives two-word headlines immediate authority.
-- **Scroll pinning**: Uses sticky sections (`stickyCount: 2`) to anchor explanations while visuals update alongside.
-- **Restraint**: Monochrome surface hierarchy lets interactive product previews carry the visual weight.
-
-## 4. Framer (`https://www.framer.com/`)
-- **High-contrast rhythm**: Dark canvas (`rgb(0,0,0)`) with `54px` tight-tracked display headings (`-2.16px`) and `36px` mobile headings.
-- **Motion density**: `18` active Web Animations in the viewport plus sticky scroll choreography (`stickyCount: 1`) and embedded product video.
-- **Bento & showcase**: Alternates wide editorial statements with multi-tile feature grids that reveal interactive controls on hover.
-- **Pacing**: Deep vertical journey (`12,438px`) that alternates hero statements, interactive UI cards, and proof points.
-
-## 5. Stripe (`https://stripe.com/`)
-- **Layered canvas depth**: Uses a dedicated `<canvas>` gradient/mesh layer (`canvasCount: 1`) behind crisp dark typography rather than flat CSS blobs.
-- **Scale & rhythm**: `48px` (`-0.96px` tracking) hero `<h1>` with high-contrast inline emphasis and a sticky product-storytelling band (`stickyCount: 1`).
-- **Scroll choreography**: `14,691px` long-form layout where interactive UI mockups stay anchored while developer/business copy scrolls past.
-- **Micro-precision**: Every CTA and card uses crisp borders and subtle elevation transitions without heavy shadows.
-
-## 6. Zed (`https://zed.dev/`)
-- **Editorial serif + mono contrast**: Pairs `plexSerif` (`44.8px`, `-0.896px` tracking) for headlines with technical UI chrome (`4` `<canvas>` elements, `stickyCount: 1`).
-- **Editor as hero**: Puts the actual code editor / collaboration surface front and center instead of abstract marketing graphics.
-- **Compact pacing**: `6,025px` height (`7.5x` viewport) keeps the narrative tight and developer-focused.
-- **Mobile**: Cleanly adapts `44.8px` -> `41.75px` with zero horizontal overflow.
-
-## 7. Warp (`https://warp.dev/`)
-- **Mono-display identity**: Uses `azeretSemiMono` (`54px`) for the hero `<h1>`, signaling a terminal/systems tool immediately.
-- **Terminal-first staging**: Interactive terminal/workflow canvas (`canvasCount: 1`, `stickyCount: 1`) sits directly in the primary visual slot.
-- **Scroll storytelling**: `9,899px` journey stepping from prompt/CLI ergonomics to team/cloud workflows.
-- **Clear visual contrast**: Crisp dark terminal surfaces framed against light/neutral editorial sections.
-
-## 8. Ghostty (`https://ghostty.org/`)
-- **Minimal dark focus**: Single-viewport (`800px`) dark surface (`rgb(15, 15, 17)`) that lets the terminal window speak for itself.
-- **Zero clutter**: Minimal chrome, high text contrast (`#FFFFFF` on `#0F0F11`), and direct download/install affordances.
-- **Systems credibility**: Feels engineered rather than marketed—no filler paragraphs.
-
-## 9. Bun (`https://bun.sh/`)
-- **Hero install + proof**: `76.3px` (`Archivo`, `-1.14px` tracking) headline paired side-by-side with an OS-tabbed install command (`macOS & Linux` / `Windows`) AND a live animated benchmark bar race with a `"replay in real time"` trigger.
-- **High-energy contrast**: Crisp `#FFFFFF` background, `#0A0A0A` ink, and a bold non-purple accent color give unmistakable identity.
-- **Sticky feature sections**: `stickyCount: 2` across `9,822px` height to walk through runtime, bundler, and test runner capabilities.
-- **Mobile**: Hero stacks cleanly (`49.7px` `<h1>`, `overflowX: false`) with install command staying immediately usable.
-
-## 10. Deno (`https://deno.com/`)
-- **Light header + dark hero stage**: Clean light navigation bar above a dark hero stage (`70.4px` `Inter`, `-1.76px` tracking).
-- **Interactive capability wheel**: Right side of the hero cycles/highlights real toolchain commands (`compiler`, `test runner`, `formatter`, `linter`, `type checker`).
-- **Sticky choreography**: `stickyCount: 3` across `15,511px` with `canvas` + `video` support.
-- **Direct comparison & honest framing**: Leads with concrete capabilities rather than vague slogans.
-
-## 11. Astro (`https://astro.build/`)
-- **Expressive display type**: `Obviously` (`48px`) paired with `ui-sans-serif` body gives strong personality while keeping docs/content legible.
-- **Bento & ecosystem**: Alternates dark starry/technical stages with crisp feature cards and real framework metrics.
-- **Zero overflow on mobile**: Scales `48px` -> `30px` cleanly at `390px`.
-
-## 12. Go (`https://go.dev/`)
-- **Information clarity**: Compact `3,840px` (`4.8x` viewport) page with `39.2px` heading, clear "Get Started" / "Download" actions, and an interactive playground/snippet switcher right in the hero.
-- **Credibility**: Zero hype, plain language, clear standard library and tooling links.
-
-## 13. Rust (`https://www.rust-lang.org/`)
-- **Bold typographic identity**: `96px` display `<h1>` (`Alfa Slab One`) vs `18px` body (`Fira Sans`)—a 5.3:1 scale jump that feels iconic and unmistakable.
-- **Readable body size**: `18px` body text makes technical explanations effortless to scan.
-- **Compact & honest**: `3,490px` total height, clear domain cards (CLI, WebAssembly, Networking, Embedded), direct install and book links.
-
-## 14. Zig (`https://ziglang.org/`)
-- **Radical honesty**: Plain-spoken systems language positioning, upfront status, direct download/release links, and minimal `3,602px` layout.
-- **Code-first proof**: Shows real language semantics and compiler guarantees without marketing padding.
-
-## 15. Material Design 3 Motion (`https://m3.material.io/styles/motion`)
-- **Physics & easing**: M3 emphasizes spatial springs/emphasized curves (`cubic-bezier(0.2, 0, 0, 1)` for emphasized settle, `cubic-bezier(0.3, 0, 0.8, 0.15)` for accelerate/exit, `cubic-bezier(0.05, 0.7, 0.1, 1)` for decelerate/enter) over linear timing.
-- **Duration tiers**:
-  - `120ms` (micro state changes: button press, icon swap, focus)
-  - `200ms` (standard UI transitions: tab indicator, copy confirmation, tooltip)
-  - `320ms` (container/panel transitions: bento expand, pipeline step highlight)
-  - `600ms` (emphasized hero/stage entrance, benchmark bar fill)
-  - `1000ms` (slow ambient/choreographed sequence only when non-blocking)
-- **Choreography**: Stagger related siblings (`40ms–60ms` step) along one reading direction; animate `transform` and `opacity` only; respect `prefers-reduced-motion` by jumping directly to final resting states.
+## 3. JetBrains (`jetbrains.com`)
+1. **Sticky progress-tracked storytelling**: Uses `4` sticky scroll-pinned sections (`jetbrains-1440-mid.png`) with a vertical left-edge progress indicator that fills as you scroll while real IDE UI/theme menus swap on the right.
+2. **Real product UI as art**: Showcases authentic editor syntax, theme pickers, and stacked IDE frames rather than generic icons or abstract illustrations.
+3. **Deep dark staging with high-saturation accents**: Anchors sections on `#000000` with oversized `2,496px–4,100px` multi-beat chapters (`12,575px` total height) and sharp color-block transitions.
+4. **Expressive display pairing**: Combines `JetBrains Sans` display typography with crisp monospace product labels inside the IDE frames.
+5. **Pacing & focus**: Each section focuses on one workflow (`For devs`, `For teams`, `For orgs`, `Customizable`) before transitioning to the next color/surface block.
