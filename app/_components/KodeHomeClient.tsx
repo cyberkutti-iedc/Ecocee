@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Check, Copy, ExternalLink } from "lucide-react";
+import { KODE_MOTION } from "../../lib/kode-motion";
 
 type OSKey = "macos" | "linux" | "windows";
 
@@ -51,6 +53,7 @@ const INSTALL_OPTIONS: InstallOption[] = [
 export function InstallTabs({ version }: { version: string }) {
   const [selected, setSelected] = useState<OSKey>("macos");
   const [copied, setCopied] = useState(false);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     if (typeof navigator === "undefined") return;
@@ -60,8 +63,7 @@ export function InstallTabs({ version }: { version: string }) {
     else setSelected("macos");
   }, []);
 
-  const currentIdx = INSTALL_OPTIONS.findIndex((o) => o.id === selected);
-  const current = INSTALL_OPTIONS[currentIdx] ?? INSTALL_OPTIONS[0];
+  const current = INSTALL_OPTIONS.find((o) => o.id === selected) ?? INSTALL_OPTIONS[0];
 
   const handleCopy = async () => {
     try {
@@ -74,20 +76,13 @@ export function InstallTabs({ version }: { version: string }) {
   };
 
   return (
-    <div className="overflow-hidden rounded-[10px] border border-[var(--kode-border)] bg-[var(--kode-surface)] shadow-[0_10px_30px_-15px_rgba(11,13,16,0.08)]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--kode-border)] bg-[var(--kode-surface-raised)] px-3 py-2">
+    <div className="overflow-hidden rounded-[12px] border border-[#0B0D10] bg-[#FAF7F2] text-[#0B0D10]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E2D8] px-4 py-3">
         <div
           role="tablist"
           aria-label="Operating system install commands"
-          className="relative grid grid-cols-3 rounded-[6px] border border-[var(--kode-border)] bg-[var(--kode-surface)] p-1"
+          className="inline-flex flex-wrap gap-1 rounded-[8px] border border-[#E7E2D8] bg-white p-1"
         >
-          <span
-            aria-hidden="true"
-            className="kode-tab-pill pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-[4px] bg-[#0B0D10] dark:bg-[#FF5B1F]"
-            style={{
-              transform: `translate3d(${currentIdx * 100}%, 0, 0)`,
-            }}
-          />
           {INSTALL_OPTIONS.map((opt) => {
             const isSelected = opt.id === selected;
             return (
@@ -100,33 +95,40 @@ export function InstallTabs({ version }: { version: string }) {
                   setSelected(opt.id);
                   setCopied(false);
                 }}
-                className={`relative z-10 min-h-[38px] px-3 py-1.5 text-xs font-semibold transition-colors sm:px-4 ${
-                  isSelected
-                    ? "text-white dark:text-[#0B0D10]"
-                    : "text-[var(--kode-muted)] hover:text-[var(--kode-text)]"
+                className={`relative min-h-[40px] rounded-[6px] px-4 text-xs font-semibold transition-colors ${
+                  isSelected ? "text-[#FAF7F2]" : "text-[#44403C] hover:text-[#0B0D10]"
                 }`}
               >
-                {opt.label}
+                {isSelected && (
+                  <motion.span
+                    layoutId="install-os-pill"
+                    transition={KODE_MOTION.spring.snappy}
+                    className="absolute inset-0 rounded-[6px] bg-[#0B0D10]"
+                  />
+                )}
+                <span className="relative z-10">{opt.label}</span>
               </button>
             );
           })}
         </div>
 
-        <span className="px-2 font-mono text-xs text-[var(--kode-muted)]">
+        <span className="font-mono text-xs font-medium text-[#44403C]">
           Target: v{version}
         </span>
       </div>
 
-      <div className="p-5 sm:p-6">
-        <div className="flex flex-col gap-3 rounded-[8px] border border-[#252A34] bg-[#0B0D10] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <code className="overflow-x-auto font-mono text-[13px] leading-6 text-[#F4F5F7] whitespace-nowrap">
+      <div className="p-5 sm:p-7">
+        <div className="flex flex-col gap-3 rounded-[10px] bg-[#0B0D10] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <code className="overflow-x-auto font-mono text-[13px] leading-6 text-[#FAF7F2] whitespace-nowrap">
             {current.command}
           </code>
-          <button
+          <motion.button
             type="button"
+            whileTap={reduced ? undefined : { scale: 0.96 }}
+            transition={KODE_MOTION.spring.press}
             onClick={handleCopy}
             aria-label="Copy install command"
-            className="kode-press inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[6px] bg-[#FF5B1F] px-4 text-xs font-semibold text-[#0B0D10] hover:bg-[#FF733F]"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[8px] bg-[#FFC233] px-5 text-xs font-bold text-[#0B0D10] hover:bg-[#FFD05C]"
           >
             {copied ? (
               <>
@@ -139,19 +141,19 @@ export function InstallTabs({ version }: { version: string }) {
                 <span>Copy</span>
               </>
             )}
-          </button>
+          </motion.button>
         </div>
 
-        <div className="mt-4 flex flex-col gap-2 text-sm text-[var(--kode-muted)] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-2 text-sm text-[#44403C] sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-medium text-[var(--kode-text)]">{current.statusNote}</p>
+            <p className="font-semibold text-[#0B0D10]">{current.statusNote}</p>
             <p className="mt-0.5 text-xs leading-5">{current.prerequisites}</p>
           </div>
           <a
             href={current.secondaryHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-medium text-[var(--kode-ember-text)] hover:underline"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-[#C23600] hover:underline"
           >
             <span>{current.secondaryLabel}</span>
             <ExternalLink className="h-3.5 w-3.5" />

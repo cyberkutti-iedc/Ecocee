@@ -3,20 +3,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./kode-landing.css";
+import cliFixtures from "../../content/kode-cli-fixtures.json";
 import { KodeHeader, KodeFooter } from "../_components/KodeChrome";
 import { InstallTabs } from "../_components/KodeHomeClient";
+import { KodeHeroOwl } from "../_components/KodeHeroOwl";
 import { KodeHeroStage } from "../_components/KodeHeroStage";
+import { KodeScaleStory } from "../_components/KodeScaleStory";
+import { KodeBreakIt, type BreakItMutation } from "../_components/KodeBreakIt";
 import {
   KodeLanguageScrollStory,
   KodeToolingScrollStory,
 } from "../_components/KodeScrollStories";
 import { KodeBenchmarksSection } from "../_components/KodeBenchmarksSection";
 import { AnimatedStatNumber } from "../_components/KodeMotionPrimitives";
+import { MagneticWrap } from "../_components/motion-primitives";
 import {
-  getKodeAdrs,
   getKodeBenchmarks,
-  getKodeErrors,
-  getKodeSpecChapters,
   getKodeStatus,
   getKodeVersion,
 } from "../../lib/kode-repo";
@@ -50,7 +52,7 @@ export const metadata: Metadata = {
     absolute: "Kode Programming Language — Statically Typed, Native Binaries",
   },
   description:
-    "Kode is a statically typed, ahead-of-time compiled programming language by Ecocee. One .kode file compiles via LLVM to a standalone native executable with reference-counted memory and no garbage collector.",
+    "Kode is a statically typed, ahead-of-time compiled programming language by Ecocee. One .kode file compiles via LLVM to a 295 KB native executable with reference-counted memory and no garbage collector.",
   alternates: {
     canonical: CANONICAL,
   },
@@ -58,17 +60,17 @@ export const metadata: Metadata = {
     type: "website",
     url: CANONICAL,
     siteName: "Kode",
-    title: "Kode Programming Language — Write. Compile. Ship.",
+    title: "Kode Programming Language — Ship native.",
     description:
       "Statically typed, ahead-of-time compiled via LLVM to single native executables with deterministic reference counting and structured JSON diagnostics.",
-    images: [{ url: "/kode/logo.png", alt: "Kode Programming Language" }],
+    images: [{ url: "/kode/logo-ember.svg", alt: "Kode Programming Language" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kode Programming Language — Write. Compile. Ship.",
+    title: "Kode Programming Language — Ship native.",
     description:
       "Statically typed, ahead-of-time compiled via LLVM to single native executables with deterministic reference counting.",
-    images: ["/kode/logo.png"],
+    images: ["/kode/logo-ember.svg"],
   },
 };
 
@@ -103,10 +105,11 @@ export default async function KodeHomePage() {
   const version = getKodeVersion();
   const status = getKodeStatus();
   const benchmarks = getKodeBenchmarks();
-  const errorCount = getKodeErrors().length;
-  const specCount = getKodeSpecChapters().length;
-  const adrCount = getKodeAdrs().length;
   const showcaseProjects = await fetchApprovedShowcaseProjects();
+
+  const mutations = cliFixtures.mutations as BreakItMutation[];
+  const failingE0220 = mutations.find((m) => m.id === "e0220") ?? mutations[1];
+  const validFix = mutations.find((m) => m.id === "valid") ?? mutations[0];
 
   const jsonLd = [
     {
@@ -148,45 +151,6 @@ export default async function KodeHomePage() {
     },
   ];
 
-  const bentoTiles = [
-    {
-      eyebrow: "Single binary",
-      title: "983,376 bytes stripped",
-      body: "Measured on examples/basics/hello.kode in Cargo.toml (< 1 MB). Zero external runtime or VM required at deploy time.",
-      snippet: `$ kode build hello.kode\n$ ls -lh hello\n-rwxr-xr-x  960K  hello`,
-    },
-    {
-      eyebrow: "No GC",
-      title: "Deterministic reference counting",
-      body: "Cross-block MIR ownership verification inserts retains and releases statically without stop-the-world pauses.",
-      snippet: `// Reclaimed deterministically on scope exit\nu = User(name: "Asha")\nprint(u.greet())`,
-    },
-    {
-      eyebrow: "Stable diagnostics",
-      title: `${errorCount} indexed error codes`,
-      body: "Every compiler error has a stable E0xxx code you can look up offline with kode explain or on the web.",
-      snippet: `$ kode explain E0220\nE0220: A value that may be none cannot be used directly.`,
-    },
-    {
-      eyebrow: "Concurrency",
-      title: "Tasks and typed channels",
-      body: "Spawn lightweight tasks and pass typed messages across Channel<T> with await and idempotent close.",
-      snippet: `jobs: Channel<int> = channel()\nt = spawn produce(jobs)\nprint(recv(jobs)); await t`,
-    },
-    {
-      eyebrow: "Web & Data",
-      title: "Built-in HTTP · kode-pg package",
-      body: "HTTP server and JSON helpers ship in the standard library; PostgreSQL moved to the official kode-pg package design in v0.3.12.",
-      snippet: `import "std/http"\n// PostgreSQL: official package design (docs/database.md)`,
-    },
-    {
-      eyebrow: "Agent-ready",
-      title: "Machine-readable --format=json",
-      body: "kode check --format=json and kode lsp give editors and coding agents exact spans, codes, and fix hints.",
-      snippet: `[{"severity":"error","code":"E0220","line":2,"column":12}]`,
-    },
-  ];
-
   return (
     <div
       className={`kode-landing-root min-h-screen ${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
@@ -202,133 +166,126 @@ export default async function KodeHomePage() {
       <KodeHeader version={version} active="home" variant="ember" />
 
       <main>
-        {/* 1. HERO + INTERACTIVE PIPELINE STAGE */}
-        <section className="kode-grid-bg border-b border-[var(--kode-border)] pt-12 pb-20 sm:pt-16 sm:pb-24">
+        {/* 1. PAPER (#FAF7F2) HERO + OWL + SCROLL-COMPRESSED BINARY */}
+        <section className="bg-[#FAF7F2] pt-12 pb-20 text-[#0B0D10] sm:pt-16 sm:pb-28">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-            {/* Honest beta status bar */}
-            <div className="kode-hero-stagger-1 inline-flex flex-wrap items-center gap-2 rounded-[6px] border border-[var(--kode-border)] bg-[var(--kode-surface)] px-3 py-1.5 font-mono text-xs text-[var(--kode-muted)]">
-              <span className="inline-block h-2 w-2 rounded-full bg-[#FF5B1F]" aria-hidden="true" />
-              <span className="font-semibold text-[var(--kode-text)]">Beta v{version}</span>
-              <span aria-hidden="true">·</span>
-              <span>Runtime ABI 0006</span>
-              <span aria-hidden="true">·</span>
-              <span>macOS arm64 &amp; Linux x86-64</span>
-              <span aria-hidden="true">·</span>
-              <span>Windows x86-64 (preview)</span>
+            <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-start">
+              <div>
+                <h1
+                  className="kode-launch-h1 font-bold text-[#0B0D10]"
+                  style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
+                >
+                  Ship
+                  <br />
+                  <span className="text-[#C23600]">native.</span>
+                </h1>
+              </div>
+
+              <div className="flex items-center gap-4 lg:pt-3">
+                <KodeHeroOwl className="h-24 w-24 shrink-0 sm:h-28 sm:w-28" />
+              </div>
             </div>
 
-            <div className="mt-6 grid gap-8 lg:grid-cols-[1.35fr_0.9fr] lg:items-end">
-              <h1
-                className="kode-hero-h1 kode-hero-stagger-2 font-bold text-[var(--kode-text)]"
-                style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
-              >
-                Write.
-                <br />
-                Compile.
-                <br />
-                <span className="text-[var(--kode-ember-text)]">Ship native.</span>
-              </h1>
+            <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+              <p className="max-w-2xl text-xl leading-[1.55] text-[#44403C] sm:text-2xl">
+                Kode is a statically typed language by{" "}
+                <a
+                  href="https://ecocee.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#0B0D10] underline decoration-[#FF5B1F] decoration-2 underline-offset-4"
+                >
+                  Ecocee
+                </a>{" "}
+                that compiles via LLVM into one small native binary—reference-counted memory, no
+                garbage collector, and JSON diagnostics built in.
+              </p>
 
-              <div className="kode-hero-stagger-3 space-y-5">
-                <p className="text-[17px] leading-[1.65] text-[var(--kode-muted)] sm:text-[18px]">
-                  Kode is a statically typed language by{" "}
-                  <a
-                    href="https://ecocee.in/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-[var(--kode-text)] underline decoration-[var(--kode-border)] underline-offset-4 hover:decoration-[#FF5B1F]"
-                  >
-                    Ecocee
-                  </a>{" "}
-                  that compiles via LLVM into one small native executable—reference-counted memory,
-                  no garbage collector, and structured JSON diagnostics.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 lg:justify-end">
+                <MagneticWrap>
                   <a
                     href="#install"
-                    className="kode-press inline-flex min-h-[48px] items-center justify-center rounded-[8px] bg-[#0B0D10] px-6 text-sm font-semibold text-white hover:bg-[#1E222B] dark:bg-[#FF5B1F] dark:text-[#0B0D10] dark:hover:bg-[#FF733F]"
+                    className="inline-flex min-h-[52px] items-center justify-center rounded-[10px] bg-[#0B0D10] px-7 text-sm font-semibold text-[#FAF7F2] transition-colors hover:bg-[#1C1917]"
                   >
                     Install Kode
                   </a>
+                </MagneticWrap>
+                <MagneticWrap>
                   <Link
                     href="/kode/guide"
-                    className="kode-press inline-flex min-h-[48px] items-center justify-center rounded-[8px] border border-[var(--kode-border)] bg-[var(--kode-surface)] px-6 text-sm font-semibold text-[var(--kode-text)] hover:border-[#0B0D10] dark:hover:border-[#FF5B1F]"
+                    className="inline-flex min-h-[52px] items-center justify-center rounded-[10px] border border-[#0B0D10] bg-transparent px-7 text-sm font-semibold text-[#0B0D10] transition-colors hover:bg-[#0B0D10] hover:text-[#FAF7F2]"
                   >
                     Read the guide
                   </Link>
-                </div>
+                </MagneticWrap>
               </div>
             </div>
 
-            {/* Interactive 5-stage pipeline */}
-            <div className="kode-hero-stagger-4">
-              <KodeHeroStage />
-            </div>
+            <p className="mt-6 text-sm text-[#44403C]">
+              Beta v{version} · Runtime ABI 0006 · Supported on macOS arm64 and Linux x86-64 ·
+              Windows x86-64 preview · Apache-2.0
+            </p>
 
-            {/* Server-rendered key facts strip (smooth count-up enhancement) */}
-            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <div className="rounded-[8px] border border-[var(--kode-border)] bg-[var(--kode-surface)] p-4">
+            <KodeHeroStage />
+
+            {/* Developer-measured metrics (from benchmarks/report.md) */}
+            <div className="mt-10 grid grid-cols-2 gap-6 border-t border-[#E7E2D8] pt-8 sm:grid-cols-4">
+              <div>
                 <div
-                  className="text-2xl font-bold text-[var(--kode-text)] sm:text-3xl"
+                  className="text-3xl font-bold text-[#0B0D10] sm:text-4xl"
                   style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
                 >
-                  <AnimatedStatNumber target={errorCount} />
+                  <AnimatedStatNumber target={295} suffix=" KB" />
                 </div>
-                <div className="mt-1 font-mono text-xs text-[var(--kode-muted)]">
-                  Indexed error codes
-                </div>
+                <p className="mt-1 text-sm text-[#44403C]">
+                  Stripped hello binary (301,928 bytes)
+                </p>
               </div>
-              <div className="rounded-[8px] border border-[var(--kode-border)] bg-[var(--kode-surface)] p-4">
+              <div>
                 <div
-                  className="text-2xl font-bold text-[var(--kode-text)] sm:text-3xl"
+                  className="text-3xl font-bold text-[#0B0D10] sm:text-4xl"
                   style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
                 >
-                  <AnimatedStatNumber target={specCount} />
+                  1.7 ms
                 </div>
-                <div className="mt-1 font-mono text-xs text-[var(--kode-muted)]">
-                  Spec chapters
-                </div>
+                <p className="mt-1 text-sm text-[#44403C]">Median binary start-up time</p>
               </div>
-              <div className="rounded-[8px] border border-[var(--kode-border)] bg-[var(--kode-surface)] p-4">
+              <div>
                 <div
-                  className="text-2xl font-bold text-[var(--kode-text)] sm:text-3xl"
+                  className="text-3xl font-bold text-[#0B0D10] sm:text-4xl"
                   style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
                 >
-                  <AnimatedStatNumber target={adrCount} />
+                  <AnimatedStatNumber target={1776} suffix=" KB" />
                 </div>
-                <div className="mt-1 font-mono text-xs text-[var(--kode-muted)]">
-                  Published ADRs
-                </div>
+                <p className="mt-1 text-sm text-[#44403C]">Peak RSS on loop_mod (~1.7 MB)</p>
               </div>
-              <div className="rounded-[8px] border border-[var(--kode-border)] bg-[var(--kode-surface)] p-4">
+              <div>
                 <div
-                  className="text-2xl font-bold text-[var(--kode-text)] sm:text-3xl"
+                  className="text-3xl font-bold text-[#0B0D10] sm:text-4xl"
                   style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
                 >
-                  <AnimatedStatNumber target={57} />
+                  <AnimatedStatNumber target={75} suffix=" ms" />
                 </div>
-                <div className="mt-1 font-mono text-xs text-[var(--kode-muted)]">
-                  Runtime ABI 0006 exports
-                </div>
+                <p className="mt-1 text-sm text-[#44403C]">Release build time on loop_mod</p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 2. OS-AWARE INSTALL */}
-        <section id="install" className="bg-[var(--kode-surface)] py-20">
+        {/* 2. EMBER (#FF5B1F) FULL-BLEED INSTALL */}
+        <section id="install" className="bg-[#FF5B1F] py-24 text-[#0B0D10] sm:py-28">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <div className="max-w-2xl">
-              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--kode-ember-text)]">
-                Installation
-              </p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--kode-text)] sm:text-4xl">
-                Install Kode v{version} in one command
+              <h2
+                className="kode-section-h2 font-bold text-[#0B0D10]"
+                style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
+              >
+                Install Kode v{version}.
               </h2>
-              <p className="mt-3 text-base leading-7 text-[var(--kode-muted)]">
-                Prebuilt binaries ship for macOS arm64, Linux x86-64, and Windows x86-64 (preview).
-                Verify with <code className="font-mono text-sm">kode doctor</code> after install.
+              <p className="mt-4 text-[17px] leading-[1.65] text-[#0B0D10]">
+                Prebuilt archives install without Rust. Building from source requires Rust 1.91+
+                and a C compiler (clang 15+ or gcc). Verify with{" "}
+                <code className="font-mono text-sm font-semibold">kode doctor</code>.
               </p>
             </div>
 
@@ -338,287 +295,220 @@ export default async function KodeHomePage() {
           </div>
         </section>
 
-        {/* 3. BENTO GRID: WHY KODE */}
-        <section
-          id="why"
-          className="border-t border-[var(--kode-border)] bg-[var(--kode-surface-raised)] py-20"
-        >
-          <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-            <div className="max-w-2xl">
-              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--kode-ember-text)]">
-                Why Kode
-              </p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--kode-text)] sm:text-4xl">
-                Native speed with zero runtime overhead
-              </h2>
-            </div>
+        {/* 3. INK (#0B0D10) SCALE STORY: PEAK MEMORY */}
+        <KodeScaleStory />
 
-            <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {bentoTiles.map((tile) => (
-                <article
-                  key={tile.eyebrow}
-                  className="kode-bento-card flex flex-col justify-between rounded-[10px] border border-[var(--kode-border)] bg-[var(--kode-surface)] p-6"
-                >
-                  <div>
-                    <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--kode-ember-text)]">
-                      {tile.eyebrow}
-                    </span>
-                    <h3 className="mt-2 text-xl font-semibold tracking-tight text-[var(--kode-text)]">
-                      {tile.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-6 text-[var(--kode-muted)]">
-                      {tile.body}
-                    </p>
-                  </div>
-                  <pre className="mt-5 overflow-x-auto rounded-[6px] border border-[#252A34] bg-[#0B0D10] p-3.5 font-mono text-xs leading-5 text-[#F4F5F7]">
-                    <code>{tile.snippet}</code>
-                  </pre>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* 4. SUN (#FFC233) "BREAK IT" INTERACTIVE DIAGNOSTICS */}
+        <KodeBreakIt mutations={mutations} capturedWith={cliFixtures.capturedWith} />
 
-        {/* 4. SCROLL STORY 1: LANGUAGE IN REAL CODE */}
+        {/* 5. PAPER (#FAF7F2) PINNED LANGUAGE TOUR */}
         <KodeLanguageScrollStory />
 
-        {/* 5. SCROLL STORY 2: TOOLING FOR HUMANS & AGENTS */}
-        <KodeToolingScrollStory />
+        {/* 6. DEEP WARM NEUTRAL (#1C1917) AGENTS & TOOLING SPLIT-SCREEN */}
+        <KodeToolingScrollStory
+          capturedWith={cliFixtures.capturedWith}
+          failingCode={failingE0220.code}
+          failingJson={failingE0220.jsonCheck.stdout || failingE0220.jsonCheck.stderr}
+          fixedCode={validFix.code}
+          fixedOutput={validFix.runValid?.stdout || "guest / Asha"}
+          explainOutput={cliFixtures.explainE0220.stdout}
+        />
 
-        {/* 6. BENCHMARKS (ANIMATED + HONEST METHODOLOGY) */}
+        {/* 7. INK (#0B0D10) HONEST BENCHMARKS */}
         <KodeBenchmarksSection
           rows={benchmarks.medianRows}
           environment={benchmarks.environment}
         />
 
-        {/* 7. STATUS & LIMITS */}
-        <section
-          id="status"
-          className="border-t border-[var(--kode-border)] bg-[var(--kode-surface-raised)] py-20"
-        >
+        {/* 8. PAPER (#FAF7F2) STATUS, LIMITS & REAL SHOWCASE */}
+        <section id="status" className="bg-[#FAF7F2] py-24 text-[#0B0D10] sm:py-28">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div className="max-w-2xl">
-                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--kode-ember-text)]">
-                  Honest status
-                </p>
-                <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--kode-text)] sm:text-4xl">
-                  What works today and where the limits are
+            <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+              <div>
+                <h2
+                  className="kode-section-h2 font-bold text-[#0B0D10]"
+                  style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
+                >
+                  Honest beta status.
                 </h2>
-                <p className="mt-3 text-base leading-7 text-[var(--kode-muted)]">
-                  Generated from <code className="font-mono text-sm">docs/site/status.json</code>.
-                  Kode is beta software; these boundaries are intentional in v{version}.
+                <p className="mt-4 text-[17px] leading-[1.65] text-[#44403C]">
+                  Sourced from <code className="font-mono text-sm">docs/site/status.json</code>.
+                  These limits are deliberate in v{version}.
                 </p>
-              </div>
-              <Link
-                href="/kode/status"
-                className="inline-flex min-h-[44px] items-center text-sm font-medium text-[var(--kode-ember-text)] hover:underline"
-              >
-                Full status &amp; platform matrix →
-              </Link>
-            </div>
 
-            <div className="mt-10 grid gap-6 lg:grid-cols-2">
-              {/* Platform & Implemented summary */}
-              <div className="rounded-[10px] border border-[var(--kode-border)] bg-[var(--kode-surface)] p-6">
-                <h3 className="text-base font-semibold text-[var(--kode-text)]">
-                  Platform matrix
-                </h3>
-                <div className="mt-4 overflow-x-auto">
+                <div className="mt-8 overflow-x-auto rounded-[12px] border border-[#E7E2D8] bg-white">
                   <table className="w-full border-collapse text-left text-sm">
-                    <thead className="border-b border-[var(--kode-border)] font-mono text-xs text-[var(--kode-muted)]">
+                    <thead className="border-b border-[#E7E2D8] font-mono text-xs text-[#44403C]">
                       <tr>
-                        <th className="py-2 pr-3">OS</th>
-                        <th className="py-2 pr-3">Arch</th>
-                        <th className="py-2">Status</th>
+                        <th className="px-4 py-3">OS</th>
+                        <th className="px-4 py-3">Arch</th>
+                        <th className="px-4 py-3">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--kode-border)]">
+                    <tbody className="divide-y divide-[#E7E2D8]">
                       {status.platforms.map((p) => (
                         <tr key={`${p.os}-${p.architecture}`}>
-                          <td className="py-2.5 pr-3 font-medium">{p.os}</td>
-                          <td className="py-2.5 pr-3 font-mono text-xs text-[var(--kode-muted)]">
+                          <td className="px-4 py-3 font-semibold">{p.os}</td>
+                          <td className="px-4 py-3 font-mono text-xs text-[#44403C]">
                             {p.architecture}
                           </td>
-                          <td className="py-2.5 text-xs">{p.status}</td>
+                          <td className="px-4 py-3 text-xs">{p.status}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-              </div>
 
-              {/* Known limits */}
-              <div className="rounded-[10px] border border-[var(--kode-border)] bg-[var(--kode-surface)] p-6">
-                <h3 className="text-base font-semibold text-[var(--kode-text)]">
-                  Known limits in v{version}
-                </h3>
-                <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--kode-muted)]">
+                <ul className="mt-6 list-disc space-y-2 pl-5 text-sm leading-6 text-[#44403C]">
                   {status.limits.map((lim) => (
                     <li key={lim}>{lim}</li>
                   ))}
                 </ul>
-              </div>
-            </div>
-          </div>
-        </section>
 
-        {/* 8. BUILT WITH KODE (REAL SHOWCASE PROJECTS) */}
-        <section
-          id="showcase"
-          className="border-t border-[var(--kode-border)] bg-[var(--kode-surface)] py-20"
-        >
-          <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div className="max-w-2xl">
-                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--kode-ember-text)]">
-                  Community showcase
-                </p>
-                <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--kode-text)] sm:text-4xl">
-                  Built with Kode
-                </h2>
-                <p className="mt-3 text-base leading-7 text-[var(--kode-muted)]">
-                  Approved projects from{" "}
-                  <a
-                    href="https://github.com/ecocee/kode-showcase"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[var(--kode-ember-text)] underline underline-offset-4"
+                <div className="mt-6">
+                  <Link
+                    href="/kode/status"
+                    className="text-sm font-semibold text-[#C23600] hover:underline"
                   >
-                    ecocee/kode-showcase
-                  </a>
-                  .
-                </p>
+                    Full status &amp; platform matrix →
+                  </Link>
+                </div>
               </div>
-              <Link
-                href="/kode/showcase"
-                className="inline-flex min-h-[44px] items-center text-sm font-medium text-[var(--kode-ember-text)] hover:underline"
-              >
-                Open showcase →
-              </Link>
-            </div>
 
-            {showcaseProjects.length > 0 ? (
-              <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {showcaseProjects.slice(0, 3).map((proj) => (
-                  <article
-                    key={proj.id}
-                    className="kode-bento-card flex flex-col justify-between rounded-[10px] border border-[var(--kode-border)] bg-[var(--kode-surface-raised)] p-6"
+              {/* Built with Kode Showcase */}
+              <div className="rounded-[14px] border border-[#E7E2D8] bg-white p-7">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3
+                    className="text-2xl font-bold text-[#0B0D10]"
+                    style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--kode-muted)]">
-                        <span>{proj.category}</span>
-                        <span>Kode {proj.kodeVersion}</span>
-                      </div>
-                      <h3 className="mt-2 text-lg font-semibold text-[var(--kode-text)]">
-                        {proj.name}
-                      </h3>
-                      <p className="mt-2 text-sm leading-6 text-[var(--kode-muted)]">
-                        {proj.description}
-                      </p>
-                    </div>
-                    <div className="mt-5 flex items-center justify-between border-t border-[var(--kode-border)] pt-4 text-xs">
-                      <span className="font-mono text-[var(--kode-muted)]">
-                        by {proj.contributor.name}
-                      </span>
-                      <a
-                        href={proj.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-[var(--kode-ember-text)] hover:underline"
+                    Built with Kode
+                  </h3>
+                  <Link
+                    href="/kode/showcase"
+                    className="text-sm font-semibold text-[#C23600] hover:underline"
+                  >
+                    View showcase →
+                  </Link>
+                </div>
+
+                {showcaseProjects.length > 0 ? (
+                  <div className="mt-6 space-y-4">
+                    {showcaseProjects.slice(0, 3).map((proj) => (
+                      <article
+                        key={proj.id}
+                        className="rounded-[10px] border border-[#E7E2D8] bg-[#FAF7F2] p-5"
                       >
-                        GitHub →
-                      </a>
-                    </div>
-                  </article>
-                ))}
+                        <div className="flex items-center justify-between font-mono text-xs text-[#44403C]">
+                          <span>{proj.category}</span>
+                          <span>Kode {proj.kodeVersion}</span>
+                        </div>
+                        <h4 className="mt-1.5 text-lg font-semibold text-[#0B0D10]">
+                          {proj.name}
+                        </h4>
+                        <p className="mt-1.5 text-sm leading-6 text-[#44403C]">
+                          {proj.description}
+                        </p>
+                        <div className="mt-3 flex items-center justify-between text-xs">
+                          <span className="font-mono text-[#44403C]">
+                            by {proj.contributor.name}
+                          </span>
+                          <a
+                            href={proj.repoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-[#C23600] hover:underline"
+                          >
+                            GitHub →
+                          </a>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-4 text-sm leading-6 text-[#44403C]">
+                    No approved projects are currently synced from{" "}
+                    <code className="font-mono text-xs">ecocee/kode-showcase</code>.
+                  </p>
+                )}
               </div>
-            ) : (
-              <div className="mt-8 rounded-[10px] border border-dashed border-[var(--kode-border)] bg-[var(--kode-surface-raised)] p-8">
-                <p className="text-sm text-[var(--kode-muted)]">
-                  No approved projects are currently returned from{" "}
-                  <code className="font-mono text-xs">ecocee/kode-showcase</code>. Submit a Pull
-                  Request with your project metadata and screenshot to be featured.
-                </p>
-              </div>
-            )}
+            </div>
           </div>
         </section>
 
-        {/* 9. FAQ (ALL ANSWERS IN SSR HTML) + CLOSING INSTALL CTA */}
-        <section
-          id="faq"
-          className="border-t border-[var(--kode-border)] bg-[var(--kode-surface-raised)] py-20"
-        >
+        {/* 9. INK (#0B0D10) FAQ + CLOSING CTA */}
+        <section id="faq" className="bg-[#0B0D10] py-24 text-[#FAF7F2] sm:py-28">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <div className="grid gap-12 lg:grid-cols-[0.8fr_1.4fr]">
               <div>
-                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--kode-ember-text)]">
-                  FAQ
-                </p>
-                <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--kode-text)]">
-                  Direct answers
+                <h2
+                  className="kode-section-h2 font-bold text-[#FAF7F2]"
+                  style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
+                >
+                  Direct answers.
                 </h2>
-                <p className="mt-3 text-sm leading-6 text-[var(--kode-muted)]">
+                <p className="mt-4 text-base leading-7 text-[#A8A29E]">
                   Explore the{" "}
-                  <Link href="/kode/guide" className="text-[var(--kode-ember-text)] underline">
-                    language guide
+                  <Link href="/kode/guide" className="text-[#FFC233] underline">
+                    guide
                   </Link>
                   ,{" "}
-                  <Link href="/kode/reference" className="text-[var(--kode-ember-text)] underline">
-                    specification
+                  <Link href="/kode/reference" className="text-[#FFC233] underline">
+                    language specification
                   </Link>
-                  , or{" "}
-                  <Link href="/kode/decisions" className="text-[var(--kode-ember-text)] underline">
+                  , and{" "}
+                  <Link href="/kode/decisions" className="text-[#FFC233] underline">
                     ADRs
                   </Link>
                   .
                 </p>
               </div>
 
-              <dl className="divide-y divide-[var(--kode-border)] rounded-[10px] border border-[var(--kode-border)] bg-[var(--kode-surface)] px-6">
+              <dl className="divide-y divide-[#292524] rounded-[12px] border border-[#292524] bg-[#1C1917] px-6">
                 {FAQ_ITEMS.map((item) => (
                   <div key={item.q} className="py-5">
-                    <dt className="text-base font-semibold text-[var(--kode-text)]">{item.q}</dt>
-                    <dd className="mt-2 text-sm leading-6 text-[var(--kode-muted)]">{item.a}</dd>
+                    <dt className="text-base font-semibold text-[#FAF7F2]">{item.q}</dt>
+                    <dd className="mt-2 text-sm leading-6 text-[#D6D3D1]">{item.a}</dd>
                   </div>
                 ))}
               </dl>
             </div>
 
-            {/* Closing CTA */}
-            <div className="mt-16 flex flex-col items-start justify-between gap-6 rounded-[12px] border border-[#252A34] bg-[#0B0D10] p-8 text-[#F4F5F7] sm:flex-row sm:items-center sm:p-10">
+            <div className="mt-16 flex flex-col items-start justify-between gap-6 rounded-[14px] bg-[#FF5B1F] p-8 text-[#0B0D10] sm:flex-row sm:items-center sm:p-10">
               <div>
                 <h2
-                  className="text-2xl font-bold text-white sm:text-3xl"
+                  className="text-3xl font-bold text-[#0B0D10] sm:text-4xl"
                   style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
                 >
-                  Ready to compile your first binary?
+                  Compile your first binary.
                 </h2>
-                <p className="mt-2 text-sm text-[#9CA3AF]">
-                  Install Kode v{version} or walk through the Getting Started guide.
+                <p className="mt-2 text-sm font-medium text-[#1C1917]">
+                  Install Kode v{version} or browse all official programs.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <a
-                  href="#install"
-                  className="kode-press inline-flex min-h-[44px] items-center justify-center rounded-[8px] bg-[#FF5B1F] px-5 text-sm font-semibold text-[#0B0D10] hover:bg-[#FF733F]"
-                >
-                  Install v{version}
-                </a>
-                <Link
-                  href="/kode/examples"
-                  className="kode-press inline-flex min-h-[44px] items-center justify-center rounded-[8px] border border-[#252A34] bg-[#14171D] px-5 text-sm font-semibold text-white hover:border-[#FF5B1F]"
-                >
-                  Browse examples
-                </Link>
+                <MagneticWrap>
+                  <a
+                    href="#install"
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-[8px] bg-[#0B0D10] px-6 text-sm font-semibold text-[#FAF7F2] hover:bg-[#1C1917]"
+                  >
+                    Install v{version}
+                  </a>
+                </MagneticWrap>
+                <MagneticWrap>
+                  <Link
+                    href="/kode/examples"
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-[8px] border border-[#0B0D10] bg-[#FAF7F2] px-6 text-sm font-semibold text-[#0B0D10] hover:bg-white"
+                  >
+                    Browse examples
+                  </Link>
+                </MagneticWrap>
               </div>
             </div>
           </div>
         </section>
       </main>
 
-      {/* 10. FOOTER */}
       <KodeFooter version={version} />
     </div>
   );

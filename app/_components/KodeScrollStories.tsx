@@ -2,8 +2,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion, useScroll } from "framer-motion";
 import { RotateCcw } from "lucide-react";
-import { usePrefersReducedMotion } from "./KodeMotionPrimitives";
+import { KODE_MOTION } from "../../lib/kode-motion";
 
 interface TourStep {
   id: string;
@@ -21,156 +22,57 @@ const TOUR_STEPS: TourStep[] = [
     summary:
       "64-bit int and float, bool, string, bytes. Types are inferred when unambiguous; numbers never convert silently.",
     filename: "types.kode",
-    code: `n: int = 42
-f = 3.5                  // inferred float
-name = "Asha"
-print("\${name} is \${n}, ratio \${float(n) / f}")`,
-    output: "Asha is 42, ratio 12.0",
+    code: `n: int = 42\nf = 3.5                  // inferred float\nname = "Asha"\nprint("\${name} is \${n}")`,
+    output: "Asha is 42",
   },
   {
     id: "optionals",
     title: "Optionals & narrowing",
     summary:
-      "Use T? for values that may be none. Check with != none to narrow safely, or provide defaults with ??.",
+      "Use T? for values that may be none. Narrow with != none or supply defaults with ??.",
     filename: "optionals.kode",
-    code: `score: int? = none
-score = 5
-print(score ?? 0)
-if score != none {
-    print(score + 1)     // narrowed to int
-}`,
+    code: `score: int? = none\nscore = 5\nprint(score ?? 0)\nif score != none {\n    print(score + 1)\n}`,
     output: "5\n6",
   },
   {
     id: "classes",
     title: "Classes & interfaces",
     summary:
-      "Reference types with default field values, named arguments, and explicit interface implementation instead of inheritance.",
+      "Reference types with default field values, named arguments, and explicit interface implementation.",
     filename: "classes.kode",
-    code: `interface Greeter {
-    fn greet() -> string
-}
-
-class User implements Greeter {
-    name: string
-    fn greet() -> string => "hi \${name}"
-}
-
-u = User(name: "Asha")
-print(u.greet())`,
+    code: `interface Greeter {\n    fn greet() -> string\n}\n\nclass User implements Greeter {\n    name: string\n    fn greet() -> string => "hi \${name}"\n}\n\nu = User(name: "Asha")\nprint(u.greet())`,
     output: "hi Asha",
   },
   {
-    id: "concurrency",
+    id: "web",
+    title: "Built-in HTTP routing",
+    summary:
+      "Router, Request, Response, and serve() are built in—no extra import needed (from examples/web/api.kode).",
+    filename: "examples/web/api.kode",
+    code: `fn health(req: Request) -> Response {\n    return Response.text("ok")\n}\n\nroutes = Router()\nroutes.get("/health", health)\nserve(8080, routes)`,
+    output: "listening on http://localhost:8080",
+  },
+  {
+    id: "channels",
     title: "Tasks & channels",
     summary:
-      "Spawn concurrent tasks and pass typed messages across Channel<T> with deterministic close and await.",
+      "Spawn concurrent tasks and pass typed messages across Channel<T> with await.",
     filename: "channels.kode",
-    code: `fn produce(out: Channel<int>) {
-    for i in 0..3 { send(out, i) }
-}
-
-jobs: Channel<int> = channel()
-t = spawn produce(jobs)
-print(recv(jobs), recv(jobs), recv(jobs))
-await t`,
+    code: `fn produce(out: Channel<int>) {\n    for i in 0..3 { send(out, i) }\n}\n\njobs: Channel<int> = channel()\nt = spawn produce(jobs)\nprint(recv(jobs), recv(jobs), recv(jobs))\nawait t`,
     output: "0 1 2",
-  },
-  {
-    id: "errors",
-    title: "Errors as values",
-    summary:
-      "Throw structured Error(message, code) values and handle them with try/catch/finally or inline catch expressions.",
-    filename: "errors.kode",
-    code: `fn parse_port(raw: int) -> int {
-    if raw <= 0 { throw Error(message: "invalid port", code: 400) }
-    return raw
-}
-
-port = parse_port(-1) catch e { 8080 }
-print("listening on", port)`,
-    output: "listening on 8080",
-  },
-];
-
-interface RecordedCommand {
-  id: string;
-  label: string;
-  command: string;
-  summary: string;
-  lines: string[];
-}
-
-const RECORDED_COMMANDS: RecordedCommand[] = [
-  {
-    id: "run",
-    label: "kode run",
-    command: "kode run examples/basics/hello.kode",
-    summary: "Compiles via LLVM and executes the native binary directly.",
-    lines: [
-      "$ kode run examples/basics/hello.kode",
-      "hello, world",
-    ],
-  },
-  {
-    id: "check-json",
-    label: "kode check --format=json",
-    command: "kode check bad_opt.kode --format=json",
-    summary:
-      "Stable machine-readable diagnostic schema for editors, CI scripts, and coding agents.",
-    lines: [
-      "$ kode check bad_opt.kode --format=json",
-      "[",
-      "  {",
-      '    "severity": "error",',
-      '    "code": "E0220",',
-      '    "message": "this may be none, so `.` is not allowed",',
-      '    "file": "bad_opt.kode",',
-      '    "line": 2,',
-      '    "column": 12,',
-      '    "end_column": 15,',
-      '    "help": "use `a?.x` or check `if a != none` first"',
-      "  }",
-      "]",
-    ],
-  },
-  {
-    id: "explain",
-    label: "kode explain E0220",
-    command: "kode explain E0220",
-    summary:
-      "Offline compiler explanation built into the binary from crates/kode-cli/src/explain.rs.",
-    lines: [
-      "$ kode explain E0220",
-      "E0220: A value that may be none cannot be used directly.",
-      "",
-      "Example that fails:",
-      "  fn f(a: A?) -> int {",
-      "      return a.x",
-      "  }",
-      "",
-      "How it looks fixed:",
-      "  return a!.x",
-      '  // or: a?.name ?? "?"',
-    ],
-  },
-  {
-    id: "lsp",
-    label: "kode lsp",
-    command: "kode lsp",
-    summary:
-      "Language server over stdio powering diagnostics, hover, and completion in ECOCEE.kode for VS Code.",
-    lines: [
-      "$ kode lsp",
-      "kode-lsp ready on stdio (v0.3.12 · ABI 0006)",
-      "-> textDocument/publishDiagnostics: 0 errors",
-    ],
   },
 ];
 
 export function KodeLanguageScrollStory() {
   const [activeIdx, setActiveIdx] = useState(0);
+  const containerRef = useRef<HTMLElement | null>(null);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const reduced = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start center", "end center"],
+  });
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -195,24 +97,32 @@ export function KodeLanguageScrollStory() {
 
   return (
     <section
+      ref={containerRef}
       id="tour"
-      className="border-t border-[var(--kode-border)] bg-[var(--kode-surface)] py-20"
+      className="bg-[#FAF7F2] py-24 text-[#0B0D10] sm:py-28"
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div className="max-w-2xl">
-          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--kode-ember-text)]">
-            Language tour
-          </p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--kode-text)] sm:text-4xl">
-            Small enough to hold in your head
+          <h2
+            className="kode-section-h2 font-bold text-[#0B0D10]"
+            style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
+          >
+            A small language that fits in your head.
           </h2>
-          <p className="mt-3 text-base leading-7 text-[var(--kode-muted)]">
-            Scroll through the five core building blocks of Kode—or select any step directly.
-          </p>
         </div>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:items-start">
-          {/* Left: Step cards (scroll triggers) */}
+        <div className="mt-12 grid gap-10 lg:grid-cols-[20px_1fr_1.15fr] lg:items-start">
+          {/* Vertical scroll progress rail */}
+          <div className="hidden h-full py-2 lg:block">
+            <div className="sticky top-28 h-64 w-[3px] overflow-hidden rounded-full bg-[#E7E2D8]">
+              <motion.div
+                className="h-full w-full origin-top bg-[#FF5B1F]"
+                style={reduced ? { scaleY: 1 } : { scaleY: scrollYProgress }}
+              />
+            </div>
+          </div>
+
+          {/* Step selector */}
           <div className="space-y-4">
             {TOUR_STEPS.map((step, idx) => {
               const isActive = idx === activeIdx;
@@ -226,51 +136,35 @@ export function KodeLanguageScrollStory() {
                   <button
                     type="button"
                     onClick={() => setActiveIdx(idx)}
-                    className={`kode-press w-full rounded-[8px] border p-5 text-left ${
+                    className={`w-full rounded-[12px] border p-5 text-left transition-colors ${
                       isActive
-                        ? "border-[#FF5B1F] bg-[var(--kode-surface-raised)]"
-                        : "border-[var(--kode-border)] bg-[var(--kode-surface)] hover:border-[#9CA3AF]"
+                        ? "border-[#0B0D10] bg-white shadow-[0_12px_30px_-15px_rgba(11,13,16,0.16)]"
+                        : "border-[#E7E2D8] bg-transparent hover:border-[#0B0D10]/40"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <span className="font-mono text-xs font-semibold text-[var(--kode-ember-text)]">
-                        0{idx + 1}
-                      </span>
-                      <span className="font-mono text-xs text-[var(--kode-muted)]">
-                        {step.filename}
-                      </span>
+                      <h3 className="text-lg font-semibold text-[#0B0D10]">{step.title}</h3>
+                      <span className="font-mono text-xs text-[#44403C]">{step.filename}</span>
                     </div>
-                    <h3 className="mt-1.5 text-lg font-semibold text-[var(--kode-text)]">
-                      {step.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-6 text-[var(--kode-muted)]">
-                      {step.summary}
-                    </p>
+                    <p className="mt-2 text-sm leading-6 text-[#44403C]">{step.summary}</p>
                   </button>
                 </div>
               );
             })}
           </div>
 
-          {/* Right: Sticky dark code stage */}
+          {/* Sticky code stage */}
           <div className="lg:sticky lg:top-24">
-            <div className="overflow-hidden rounded-[10px] border border-[#252A34] bg-[#0B0D10] text-[#F4F5F7] shadow-[0_20px_50px_-20px_rgba(11,13,16,0.4)]">
-              <div className="flex items-center justify-between border-b border-[#252A34] bg-[#14171D] px-4 py-3">
-                <span className="font-mono text-xs font-medium text-white">
-                  {active.filename}
-                </span>
-                <span className="rounded-[4px] border border-[#252A34] bg-[#0B0D10] px-2 py-0.5 font-mono text-[11px] text-[#FFC233]">
-                  Expected output
-                </span>
+            <div className="overflow-hidden rounded-[14px] border border-[#0B0D10] bg-[#0B0D10] text-[#FAF7F2]">
+              <div className="flex items-center justify-between border-b border-[#292524] px-5 py-3.5 font-mono text-xs">
+                <span className="text-[#FAF7F2]">{active.filename}</span>
+                <span className="text-[#FFC233]">Expected output</span>
               </div>
-              <pre className="overflow-x-auto p-5 font-mono text-[13.5px] leading-6 text-[#F4F5F7]">
+              <pre className="overflow-x-auto p-6 font-mono text-[13.5px] leading-6">
                 <code>{active.code}</code>
               </pre>
-              <div className="border-t border-[#252A34] bg-[#14171D] px-5 py-3.5">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#9CA3AF]">
-                  Output
-                </p>
-                <pre className="mt-1 font-mono text-[13px] leading-6 text-[#4ADE80]">
+              <div className="border-t border-[#292524] bg-[#1C1917] px-6 py-4">
+                <pre className="font-mono text-[13px] leading-6 text-[#4ADE80]">
                   <code>{active.output}</code>
                 </pre>
               </div>
@@ -282,167 +176,155 @@ export function KodeLanguageScrollStory() {
   );
 }
 
-export function KodeToolingScrollStory() {
-  const [activeCmdIdx, setActiveCmdIdx] = useState(0);
-  const [visibleLines, setVisibleLines] = useState<number>(999);
-  const reduced = usePrefersReducedMotion();
-  const cmdRefs = useRef<(HTMLDivElement | null)[]>([]);
+export function KodeToolingScrollStory({
+  capturedWith,
+  failingCode,
+  failingJson,
+  fixedCode,
+  fixedOutput,
+  explainOutput,
+}: {
+  capturedWith: string;
+  failingCode: string;
+  failingJson: string;
+  fixedCode: string;
+  fixedOutput: string;
+  explainOutput: string;
+}) {
+  const [showExplain, setShowExplain] = useState(false);
+  const [visibleLines, setVisibleLines] = useState(999);
+  const reduced = useReducedMotion();
 
-  const current = RECORDED_COMMANDS[activeCmdIdx];
+  const prettyJson = (() => {
+    try {
+      return JSON.stringify(JSON.parse(failingJson), null, 2);
+    } catch {
+      return failingJson;
+    }
+  })();
 
-  const replayLines = (lineCount: number) => {
+  const jsonLines = prettyJson.split("\n");
+
+  const replayJson = () => {
     if (reduced) {
-      setVisibleLines(lineCount);
+      setVisibleLines(jsonLines.length);
       return;
     }
     setVisibleLines(1);
   };
 
   useEffect(() => {
-    if (reduced || visibleLines >= current.lines.length) return;
-    const t = window.setTimeout(() => {
-      setVisibleLines((v) => v + 1);
-    }, 90);
+    if (reduced || visibleLines >= jsonLines.length) return;
+    const t = window.setTimeout(() => setVisibleLines((v) => v + 1), 65);
     return () => window.clearTimeout(t);
-  }, [visibleLines, current.lines.length, reduced]);
-
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const observers: IntersectionObserver[] = [];
-
-    cmdRefs.current.forEach((el, idx) => {
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            setActiveCmdIdx(idx);
-          }
-        },
-        { rootMargin: "-35% 0px -45% 0px", threshold: 0.1 }
-      );
-      obs.observe(el);
-      observers.push(obs);
-    });
-
-    return () => observers.forEach((o) => o.disconnect());
-  }, []);
+  }, [visibleLines, jsonLines.length, reduced]);
 
   return (
-    <section
-      id="tooling"
-      className="border-t border-[#252A34] bg-[#0B0D10] py-20 text-[#F4F5F7]"
-    >
+    <section id="agents" className="bg-[#1C1917] py-24 text-[#FAF7F2] sm:py-28">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        <div className="max-w-2xl">
-          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#FFC233]">
-            Tooling for humans &amp; coding agents
-          </p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            Structured JSON diagnostics and offline error lookup
-          </h2>
-          <p className="mt-3 text-base leading-7 text-[#9CA3AF]">
-            One binary ships the compiler, formatter, test runner, offline{" "}
-            <code className="font-mono text-sm text-white">explain</code> database, and{" "}
-            <code className="font-mono text-sm text-white">lsp</code> server.
-          </p>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <h2
+              className="kode-section-h2 font-bold text-[#FAF7F2]"
+              style={{ fontFamily: "var(--font-kode-display), sans-serif" }}
+            >
+              Built for humans and coding agents.
+            </h2>
+            <p className="mt-4 text-[17px] leading-[1.65] text-[#D6D3D1]">
+              Split-screen recorded output from{" "}
+              <code className="font-mono text-sm text-[#FFC233]">{capturedWith}</code>: structured{" "}
+              <code className="font-mono text-sm text-[#FAF7F2]">--format=json</code> diagnostics on
+              the left, the verified fix and run output on the right.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={replayJson}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[8px] border border-[#44403C] bg-[#0B0D10] px-4 font-mono text-xs font-medium text-[#FAF7F2] hover:border-[#FF5B1F]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Replay JSON</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowExplain((v) => !v)}
+              className="inline-flex min-h-[44px] items-center rounded-[8px] bg-[#FF5B1F] px-4 font-mono text-xs font-semibold text-[#0B0D10] hover:bg-[#FF733F]"
+            >
+              {showExplain ? "Show JSON fix" : "Show kode explain E0220"}
+            </button>
+          </div>
         </div>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-start">
-          {/* Left: Tooling steps */}
-          <div className="space-y-4">
-            {RECORDED_COMMANDS.map((cmd, idx) => {
-              const active = idx === activeCmdIdx;
-              return (
-                <div
-                  key={cmd.id}
-                  ref={(el) => {
-                    cmdRefs.current[idx] = el;
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveCmdIdx(idx);
-                      replayLines(cmd.lines.length);
-                    }}
-                    className={`kode-press w-full rounded-[8px] border p-5 text-left ${
-                      active
-                        ? "border-[#FF5B1F] bg-[#14171D]"
-                        : "border-[#252A34] bg-[#0B0D10] hover:border-[#4B5563]"
-                    }`}
-                  >
-                    <code className="font-mono text-sm font-semibold text-[#FFC233]">
-                      {cmd.label}
-                    </code>
-                    <p className="mt-1.5 text-sm leading-6 text-[#D1D5DB]">
-                      {cmd.summary}
-                    </p>
-                  </button>
-                </div>
-              );
-            })}
-
-            {/* Honest TODO placeholder for real VS Code extension screenshot */}
-            <div className="rounded-[8px] border border-dashed border-[#374151] bg-[#14171D]/60 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs font-semibold text-[#F4F5F7]">
-                  VS Code Extension · ECOCEE.kode
-                </span>
-                <a
-                  href="https://marketplace.visualstudio.com/items?itemName=ECOCEE.kode"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-mono text-xs text-[#FFC233] underline underline-offset-4"
-                >
-                  Marketplace →
-                </a>
-              </div>
-              <p className="mt-2 text-xs leading-5 text-[#9CA3AF]">
-                {/* TODO: capture real screenshot of ECOCEE.kode extension running in VS Code */}
-                Real editor screenshot pending capture (`TODO`: add `public/kode/vscode-extension.png` once captured from VS Code running `ECOCEE.kode`).
-              </p>
+        {/* Split-screen recorded JSON vs Recorded Fix */}
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+          <div className="overflow-hidden rounded-[12px] border border-[#292524] bg-[#0B0D10]">
+            <div className="flex items-center justify-between border-b border-[#292524] px-5 py-3 font-mono text-xs">
+              <span className="text-[#FFC233]">$ kode check --format=json app.kode</span>
+              <span className="text-[#A8A29E]">Recorded ({capturedWith})</span>
+            </div>
+            <pre className="min-h-[260px] overflow-x-auto p-5 font-mono text-[13px] leading-6 text-[#FAF7F2]">
+              <code>
+                {jsonLines
+                  .slice(0, reduced ? jsonLines.length : visibleLines)
+                  .join("\n")}
+              </code>
+            </pre>
+            <div className="border-t border-[#292524] bg-[#141210] px-5 py-3 font-mono text-xs text-[#A8A29E]">
+              Failing line in app.kode: <code className="text-[#FF5B1F]">return u.name</code>
             </div>
           </div>
 
-          {/* Right: Sticky recorded terminal replay */}
-          <div className="lg:sticky lg:top-24">
-            <div className="overflow-hidden rounded-[10px] border border-[#252A34] bg-[#14171D]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252A34] bg-[#0B0D10] px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-medium text-[#F4F5F7]">
-                    {current.command}
-                  </span>
-                  <span className="rounded-[4px] border border-[#252A34] bg-[#14171D] px-2 py-0.5 font-mono text-[10px] text-[#9CA3AF]">
-                    Recorded output (v0.3.12)
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => replayLines(current.lines.length)}
-                  className="kode-press inline-flex min-h-[32px] items-center gap-1.5 rounded-[4px] border border-[#252A34] bg-[#14171D] px-2.5 py-1 font-mono text-xs text-[#D1D5DB] hover:border-[#FF5B1F] hover:text-white"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>Replay</span>
-                </button>
-              </div>
-              <pre className="min-h-[260px] overflow-x-auto p-5 font-mono text-[13px] leading-6 text-[#F4F5F7]">
-                <code>
-                  {current.lines
-                    .slice(0, reduced ? current.lines.length : visibleLines)
-                    .join("\n")}
-                </code>
+          <div className="overflow-hidden rounded-[12px] border border-[#292524] bg-[#0B0D10]">
+            <div className="flex items-center justify-between border-b border-[#292524] px-5 py-3 font-mono text-xs">
+              <span className="text-[#4ADE80]">
+                {showExplain ? "$ kode explain E0220" : "Recorded fix -> kode run app.kode"}
+              </span>
+              <span className="text-[#A8A29E]">Recorded ({capturedWith})</span>
+            </div>
+            {showExplain ? (
+              <pre className="min-h-[260px] overflow-x-auto p-5 font-mono text-[13px] leading-6 text-[#FAF7F2] whitespace-pre-wrap">
+                <code>{explainOutput}</code>
               </pre>
-            </div>
-            <div className="mt-3 flex items-center justify-between text-xs text-[#9CA3AF]">
-              <span>Full diagnostic database available on-site</span>
-              <Link href="/kode/errors" className="text-[#FFC233] hover:underline">
-                Browse all error codes →
-              </Link>
-            </div>
+            ) : (
+              <>
+                <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-6 text-[#FAF7F2]">
+                  <code>{fixedCode}</code>
+                </pre>
+                <div className="border-t border-[#292524] bg-[#141210] px-5 py-4 font-mono text-xs text-[#4ADE80]">
+                  $ kode run app.kode → {fixedOutput}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Honest TODO for real VS Code extension screenshot */}
+        <div className="mt-6 flex flex-col gap-3 rounded-[12px] border border-dashed border-[#44403C] bg-[#0B0D10]/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="text-sm text-[#D6D3D1]">
+            <strong className="text-[#FAF7F2]">VS Code extension (ECOCEE.kode)</strong> — powered
+            by <code className="font-mono text-xs text-[#FFC233]">kode lsp</code> over stdio.{" "}
+            {/* TODO: capture real screenshot of ECOCEE.kode in VS Code */}
+            <span className="font-mono text-xs text-[#A8A29E]">
+              (TODO: add real editor screenshot asset)
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-4 text-sm">
+            <a
+              href="https://marketplace.visualstudio.com/items?itemName=ECOCEE.kode"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#FFC233] hover:underline"
+            >
+              VS Code Marketplace →
+            </a>
+            <Link href="/kode/errors" className="font-medium text-[#FAF7F2] hover:underline">
+              Error index →
+            </Link>
           </div>
         </div>
       </div>
     </section>
   );
 }
-
