@@ -117,12 +117,3 @@ export const teamData: TeamMember[] = [
   // }
 ];
 
-export const departments = [
-  "All",
-  "Executive",
-  "Engineering",
-  "Product",
-  "Quality"
-] as const;
-
-export type Department = typeof departments[number];

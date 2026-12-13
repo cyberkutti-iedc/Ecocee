@@ -8,7 +8,7 @@ export type ShowcaseCategory =
   | "cli-utilities"
   | "experiments";
 
-export interface ShowcaseContributor {
+interface ShowcaseContributor {
   name: string;
   githubUsername: string;
   githubUrl: string;
@@ -30,7 +30,7 @@ export interface ShowcaseProject {
   submittedAt: string;
 }
 
-export interface ShowcaseFeed {
+interface ShowcaseFeed {
   repository: string;
   updatedAt: string;
   projects: ShowcaseProject[];
@@ -46,7 +46,7 @@ export const SHOWCASE_CATEGORIES: { id: ShowcaseCategory; label: string }[] = [
 ];
 
 export const SHOWCASE_REPO_URL = "https://github.com/ecocee/kode-showcase";
-export const SHOWCASE_RAW_BASE =
+const SHOWCASE_RAW_BASE =
   "https://raw.githubusercontent.com/ecocee/kode-showcase/main";
 
 function normalizeProject(project: ShowcaseProject): ShowcaseProject {
@@ -56,7 +56,7 @@ function normalizeProject(project: ShowcaseProject): ShowcaseProject {
   return { ...project, screenshotUrl };
 }
 
-export function getApprovedShowcaseProjects(): ShowcaseProject[] {
+function getApprovedShowcaseProjects(): ShowcaseProject[] {
   const raw = showcaseData as ShowcaseFeed;
   if (!Array.isArray(raw.projects)) return [];
   return raw.projects.map(normalizeProject);

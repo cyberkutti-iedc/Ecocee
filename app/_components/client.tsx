@@ -1,21 +1,8 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, Reorder, motion, useReducedMotion } from "framer-motion";
 import { trackInstallCopy } from "@/lib/analytics";
 import { ExpandingCopyButton, SPRING_PRESS, SPRING_SNAPPY } from "./motion-primitives";
-
-export function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setOn(true), io.disconnect()), { threshold: 0.15 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return <div ref={ref} className={`reveal ${on ? "in" : ""} ${className}`}>{children}</div>;
-}
 
 const TABS = [
   {

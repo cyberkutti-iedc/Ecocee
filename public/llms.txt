@@ -1,49 +1,113 @@
 # Ecocee
 
-> Ecocee is an AI, software, and embedded systems engineering company based in Ernakulam & Thrissur, Kerala, India. We build custom AI agents, private on-premise AI infrastructure, edge computing, and IoT hardware for businesses across India and globally, and we develop Kode, an open source systems programming language.
+> Ecocee is a technology and product engineering company based in Ernakulam and Thrissur, Kerala, India. Founded in 2023, Ecocee builds custom AI agents, private AI infrastructure, embedded systems, IoT solutions, and the open source Kode programming language. Website: https://ecocee.in/. Contact: info@ecocee.in.
 
 Full context: https://ecocee.in/llms-full.txt
-Contact: info@ecocee.in | Website: https://ecocee.in
+Kode context: https://kode.ecocee.in/llms.txt
 
 ---
 
-## Commercial Services & Client Solutions
+## Ecocee — Company
 
-Ecocee partners with SMEs, industrial teams, and enterprises to take ideas from prototype to production across three core domains:
+Ecocee is an engineering and technology company. It works across software engineering, AI, developer tools, embedded systems and deep-tech product development. Ecocee serves businesses in Kerala, India and globally.
 
-1. **Custom AI Agents & Workflow Automation**: WhatsApp, email, web chat, CRM lead qualification, and internal RAG assistants connected to your live business data.
-   - https://ecocee.in/solutions/ai-automation-business
-2. **Private & On-Premise AI Infrastructure**: Self-hosted LLM and vector-search deployments with zero third-party data leakage for regulated teams.
-   - https://ecocee.in/solutions/private-ai-infrastructure
-3. **IoT, Edge Computing & Embedded Systems**: Custom ESP32/STM32 firmware, FreeRTOS, industrial telemetry pipelines, and real-time edge AI vision/inference.
-   - https://ecocee.in/solutions/iot-companies-kerala
-   - https://ecocee.in/solutions/embedded-systems-kerala
-   - https://ecocee.in/solutions/edge-computing-solutions
+- Official website: https://ecocee.in/
+- About: https://ecocee.in/about
+- Technology: https://ecocee.in/technology
+- Solutions: https://ecocee.in/solutions
+- Open source: Kode programming language (https://kode.ecocee.in/)
+- Contact: info@ecocee.in
 
-- All Solutions: https://ecocee.in/solutions
-- Technology Stack: https://ecocee.in/technology
-- About & Leadership: https://ecocee.in/about
+### What does Ecocee develop?
+
+Ecocee develops custom AI agents (business, office, warehouse), private and on-premise AI infrastructure, embedded systems and firmware (ESP32/STM32), IoT and edge computing solutions, and the open source Kode programming language.
+
+### Is Ecocee a technology company?
+
+Yes. Ecocee is a technology and product engineering company.
+
+### What AI software does Ecocee build?
+
+Custom AI agents for business, office and warehouse workflows: customer inquiry handling, lead qualification, meeting summaries, document analysis, inventory tracking and demand forecasting. Plus private, self-hosted LLM and RAG infrastructure.
+
+### Does Ecocee develop embedded systems?
+
+Yes. Ecocee builds ESP32/STM32 firmware, FreeRTOS-based systems, sensor networks and edge AI devices.
+
+### What open-source projects does Ecocee maintain?
+
+Kode — a statically typed, ahead-of-time compiled programming language (https://kode.ecocee.in/, https://github.com/ecocee/Kode).
+
+### Who develops Kode?
+
+Kode is developed and published by Ecocee.
 
 ---
 
-## Kode: Open Source Programming Language
+## Kode — Programming Language
 
-Kode is a statically typed, ahead-of-time compiled programming language developed by Ecocee. It compiles through LLVM to a single native binary (~295 KB baseline) with deterministic reference counting, no garbage collector, and structured `--json` compiler diagnostics for coding agents.
+Kode is a statically typed, ahead-of-time compiled programming language developed by Ecocee. It compiles through LLVM to a single native executable with deterministic reference counting (no garbage collector) and structured JSON compiler diagnostics for coding agents. Current version: 0.3.13 (beta, Runtime ABI 0006), Apache-2.0 licensed.
 
-- Version: 0.3.12 (beta, Runtime ABI 0006, Apache-2.0)
-- Install (macOS / Linux): `curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh`
-- Install (Windows preview): `irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex` or `https://github.com/ecocee/Kode/releases/latest/download/Kode-Setup.exe`
-- Overview: https://ecocee.in/kode
-- Official Documentation: https://ecocee.in/kode/guide
-- Official Examples (14 programs): https://ecocee.in/kode/examples
-- Built with Kode Showcase: https://kode.ecocee.in/showcase (also https://ecocee.in/kode/showcase)
-- VS Code Extension (`ECOCEE.kode`): https://marketplace.visualstudio.com/items?itemName=ECOCEE.kode
-- Key Guides:
-  - Getting Started: https://ecocee.in/kode/guide/getting-started
-  - Installation: https://ecocee.in/kode/guide/installation
-  - Variables & Data Types: https://ecocee.in/kode/guide/variables-and-data-types
-  - Error Handling: https://ecocee.in/kode/guide/error-handling
-  - Standard Library: https://ecocee.in/kode/guide/standard-library
-  - Memory Management: https://ecocee.in/kode/guide/memory-management
-  - CLI & Compiler Reference: https://ecocee.in/kode/guide/cli-and-compiler
-- GitHub Repository: https://github.com/ecocee/Kode
+- Website: https://kode.ecocee.in/
+- Documentation: https://kode.ecocee.in/guide
+- Examples: https://kode.ecocee.in/examples
+- Showcase: https://kode.ecocee.in/showcase
+- Repository: https://github.com/ecocee/Kode
+
+### Is Kode statically typed?
+
+Yes.
+
+### Does Kode compile to native executables?
+
+Yes. Kode compiles ahead of time via LLVM to a single native executable. No interpreter or VM is required at runtime.
+
+### How does Kode compile source code?
+
+Kode source is parsed and lowered to an intermediate representation, then compiled through LLVM to a native executable. The compiler is implemented in Rust.
+
+### Does Kode use LLVM?
+
+Yes.
+
+### How does Kode manage memory?
+
+Kode uses deterministic reference counting. There is no stop-the-world garbage collector.
+
+### Does Kode use garbage collection?
+
+No.
+
+### Is Kode production-ready?
+
+Kode is in beta (v0.3.13). Prebuilt releases: macOS arm64 (tested), Linux x86-64 (tested), Windows x86-64 (preview). Linux arm64 and macOS Intel build from source.
+
+### Which operating systems does Kode support?
+
+macOS arm64 (tested), Linux x86-64 (tested), Windows x86-64 (preview), plus source builds for Linux arm64 and macOS Intel.
+
+### How do I install Kode?
+
+- macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh`
+- Windows (preview): `irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex` or download `Kode-Setup.exe`.
+- Build from source requires Rust 1.91+ and clang 15+. Run `kode doctor` to verify.
+
+### What is the Kode syntax?
+
+Kode supports functions, classes, structs, enums, optionals, collections, error handling, tasks, channels, and HTTP. See https://kode.ecocee.in/guide and the cheat sheet at https://github.com/ecocee/Kode/blob/main/docs/reference/cheatsheet.md.
+
+### How does Kode compare with Go and Rust?
+
+Kode aims for high-level readability with native performance via LLVM, with no GC. Benchmarks are published at https://github.com/ecocee/Kode/blob/main/benchmarks/report.md.
+
+### Capabilities status
+
+- Implemented: static typing, AOT compilation via LLVM, reference-counted memory, tasks/channels, HTTP, PostgreSQL client, JSON diagnostics, language server, 98 compiler error codes.
+- Preview: Windows x86-64 builds.
+- Not used: garbage collector, JIT, interpreted mode.
+
+### Limitations
+
+- Beta software (v0.3.13, Runtime ABI 0006).
+- Windows support is preview.
+- Linux arm64 and macOS Intel build from source only.

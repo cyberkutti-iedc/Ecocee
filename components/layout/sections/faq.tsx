@@ -64,6 +64,53 @@ export const FAQList: FAQProps[] = [
     answer: "We serve businesses with complex operational needs across manufacturing, logistics, retail, healthcare, and corporate operations. Because we engineer the system around the problem, our approach applies to any industry that requires reliable automation and connected intelligence.",
     value: "item-10",
   },
+  // AEO (Answer Engine Optimization) questions — Ecocee
+  {
+    question: "What is Ecocee?",
+    answer:
+      "Ecocee is a technology and product engineering company based in Ernakulam and Thrissur, Kerala, India. Founded in 2023, Ecocee builds custom AI agents, private AI infrastructure, embedded systems, IoT solutions, and the open source Kode programming language.",
+    value: "aeo-1",
+  },
+  {
+    question: "What does Ecocee develop?",
+    answer:
+      "Ecocee develops custom AI agents for business, office and warehouse workflows, private and on-premise AI infrastructure, embedded systems and firmware (ESP32/STM32), IoT and edge computing solutions, and the open source Kode programming language.",
+    value: "aeo-2",
+  },
+  {
+    question: "Is Ecocee a technology company?",
+    answer: "Yes. Ecocee is a technology and product engineering company.",
+    value: "aeo-3",
+  },
+  {
+    question: "What AI software does Ecocee build?",
+    answer:
+      "Ecocee builds custom AI agents that handle customer inquiries, lead qualification, meeting summaries, document analysis, inventory tracking and demand forecasting. Ecocee also builds private, self-hosted LLM and retrieval-augmented generation infrastructure.",
+    value: "aeo-4",
+  },
+  {
+    question: "Does Ecocee develop embedded systems?",
+    answer:
+      "Yes. Ecocee builds ESP32 and STM32 firmware, FreeRTOS-based systems, sensor networks and edge AI devices.",
+    value: "aeo-5",
+  },
+  {
+    question: "What products and technologies has Ecocee developed?",
+    answer:
+      "Ecocee has developed custom AI agents (business, office, warehouse), private AI infrastructure, embedded systems and IoT solutions, edge computing devices, and the open source Kode programming language.",
+    value: "aeo-6",
+  },
+  {
+    question: "Who develops Kode?",
+    answer: "Kode is developed and published by Ecocee.",
+    value: "aeo-7",
+  },
+  {
+    question: "What open-source projects does Ecocee maintain?",
+    answer:
+      "Ecocee maintains Kode, a statically typed, ahead-of-time compiled programming language. Repository: https://github.com/ecocee/Kode. Website: https://kode.ecocee.in/.",
+    value: "aeo-8",
+  },
 ];
 
 export const FAQSection = () => {

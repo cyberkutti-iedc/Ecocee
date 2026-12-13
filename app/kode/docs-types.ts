@@ -1,6 +1,6 @@
 export type DocLanguage = "kode" | "bash" | "powershell" | "toml" | "text";
 
-export interface DocCodeExample {
+interface DocCodeExample {
   filename?: string;
   language: DocLanguage;
   code: string;
@@ -8,18 +8,18 @@ export interface DocCodeExample {
   showLineNumbers?: boolean;
 }
 
-export interface DocCallout {
+interface DocCallout {
   variant: "note" | "tip" | "warning";
   title: string;
   body: string;
 }
 
-export interface DocTable {
+interface DocTable {
   headers: string[];
   rows: string[][];
 }
 
-export interface DocSection {
+interface DocSection {
   id: string;
   title: string;
   paragraphs?: string[];

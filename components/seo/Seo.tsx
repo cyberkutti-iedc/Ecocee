@@ -33,11 +33,6 @@ export default function Seo({
         <meta name="keywords" content={keywords.join(", ")} />
       )}
       {canonical && <link rel="canonical" href={canonical} />}
-      {/* Regional targeting to boost local SEO */}
-      <meta name="geo.region" content="IN-KL" />
-      <meta name="geo.placename" content="Kodungallur, Thrissur, Kochi, Ernakulam, Kerala" />
-      <meta name="geo.position" content="10.2326;76.1951" />
-      <meta name="ICBM" content="10.2326, 76.1951" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content={type} />

@@ -1,6 +1,6 @@
 /** @type {import('next-sitemap').IConfig} */
 const config = {
-  siteUrl: 'https://ecocee.in',
+  siteUrl: 'https://kode.ecocee.in',
   generateRobotsTxt: false,
   generateIndexSitemap: true,
   exclude: [
@@ -11,43 +11,56 @@ const config = {
     '/internship-certificate',
     '/docs',
     '/docs/*',
-    '/kode/docs',
-    '/kode/docs/*',
     '/dotpaper',
     '/dotpaper/*',
     '/mero',
     '/mero/*',
     '/privacy-policy',
     '/privacy-policy/*',
-    '/terms-and-conditions',
-    '/terms-and-conditions/*',
     '/apple-icon.png',
     '/icon.png',
     '/icon.svg',
     '/manifest.json',
+    // Ecocee agency-only routes (served on ecocee.in, not the Kode subdomain)
+    '/',
+    '/about',
+    '/about/*',
+    '/careers',
+    '/careers/*',
+    '/kuttai',
+    '/kuttai/*',
+    '/legal',
+    '/legal/*',
+    '/privacy',
+    '/privacy/*',
+    '/showcase',
+    '/showcase/*',
+    '/solutions',
+    '/solutions/*',
+    '/technology',
+    '/technology/*',
+    '/terms',
+    '/terms/*',
   ],
   transform: async (config, path) => {
+    // Normalize Kode routes: strip the /kode prefix so they map to the subdomain root
+    let normalized = path;
+    if (normalized === '/kode') normalized = '/';
+    else if (normalized.startsWith('/kode/')) normalized = normalized.slice('/kode'.length);
+
+    // Skip anything not under /kode
+    if (path !== '/kode' && !path.startsWith('/kode/')) return null;
+
     const exactPriorities = {
       '/': 1.0,
-      '/kode': 0.9,
-      '/kode/guide': 0.85,
-      '/kode/examples': 0.85,
-      '/kode/showcase': 0.85,
+      '/guide': 0.9,
+      '/examples': 0.85,
       '/showcase': 0.85,
-      '/solutions': 0.9,
-      '/technology': 0.8,
-      '/about': 0.8,
-      '/careers': 0.6,
-      '/privacy': 0.5,
-      '/terms': 0.5,
-      '/legal': 0.5,
     };
 
-    let priority = exactPriorities[path];
+    let priority = exactPriorities[normalized];
     if (priority === undefined) {
-      if (path.startsWith('/solutions/')) {
-        priority = 0.85;
-      } else if (path.startsWith('/kode/guide/')) {
+      if (normalized.startsWith('/guide/')) {
         priority = 0.8;
       } else {
         priority = 0.5;
@@ -55,8 +68,8 @@ const config = {
     }
 
     return {
-      loc: path,
-      changefreq: path === '/' ? 'weekly' : 'monthly',
+      loc: normalized,
+      changefreq: normalized === '/' ? 'weekly' : 'monthly',
       priority,
       lastmod: new Date().toISOString(),
     };

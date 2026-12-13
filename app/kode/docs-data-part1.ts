@@ -21,7 +21,7 @@ export const DOC_TOPICS_PART_1: DocTopic[] = [
         table: {
           headers: ["Property", "Specification"],
           rows: [
-            ["Current release", "v0.3.12 (Beta)"],
+            ["Current release", "v0.3.13 (Beta)"],
             ["Runtime ABI", "0006 (57 exported extern \"C\" functions)"],
             ["Memory model", "Deterministic reference counting (no GC)"],
             ["Compilation target", "Native executable via LLVM (< 1 MB stripped)"],
@@ -64,10 +64,26 @@ print(greet("Ecocee"))`,
         ],
       },
       {
+        id: "new-in-0313",
+        title: "New in v0.3.13",
+        paragraphs: [
+          "Kode v0.3.13 adds UTF-8-safe string and encoding helpers and fixes several runtime crashes, while keeping Runtime ABI 0006 (57 exported extern \"C\" functions) and < 1 MB stripped native binaries unchanged.",
+        ],
+        bullets: [
+          "Encoding decoders: `std/encoding` gains `base64_decode`, `base64_index`, and `url_decode`. Decoded bytes are checked as UTF-8, so invalid sequences are a catchable error.",
+          "String helpers count characters, not bytes: `reverse`, `capitalize`, `left`, `right`, `substring`, `truncate`, and `truncate_with` now handle multibyte UTF-8 text.",
+          "`s.repeat(n)` and `bytes(n)` report a runtime error instead of aborting on overflow or allocation failure.",
+          "`hex_value` and `base64_index` reject an empty argument with a catchable error.",
+          "Non-UTF-8 program arguments no longer crash: `kode check` exits 2 with a usage error, and invalid bytes in `args()` become U+FFFD.",
+          "Documentation examples compile again; two rejected examples were corrected.",
+          "Standard-library test outputs end with a newline, so `cargo test` and `scripts/test-std.sh` agree.",
+        ],
+      },
+      {
         id: "beta-status",
         title: "Beta status and platform support",
         paragraphs: [
-          "Kode v0.3.12 is in active beta. The language, standard library, and CLI tooling are tested on macOS arm64 and Linux x86-64. Windows x86-64 builds are available in preview, while Linux arm64 and macOS Intel can be built from source.",
+          "Kode v0.3.13 is in active beta. The language, standard library, and CLI tooling are tested on macOS arm64 and Linux x86-64. Windows x86-64 builds are available in preview, while Linux arm64 and macOS Intel can be built from source.",
         ],
         callout: {
           variant: "note",
@@ -97,7 +113,7 @@ print(greet("Ecocee"))`,
           filename: "Terminal",
           language: "bash",
           code: `curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh`,
-          output: `Downloading kode-v0.3.12...
+          output: `Downloading kode-v0.3.13...
 Installed kode to ~/.local/bin/kode
 Run 'kode doctor' to verify your toolchain.`,
         },
@@ -117,7 +133,7 @@ Run 'kode doctor' to verify your toolchain.`,
           filename: "PowerShell",
           language: "powershell",
           code: `irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex`,
-          output: `Installing Kode v0.3.12...
+          output: `Installing Kode v0.3.13...
 Configured KODE_CLANG and KODE_CC
 Run 'kode doctor' to verify your environment.`,
         },
@@ -138,7 +154,7 @@ Run 'kode doctor' to verify your environment.`,
           language: "bash",
           code: `kode --version
 kode doctor`,
-          output: `kode 0.3.12 (abi 0006)
+          output: `kode 0.3.13 (abi 0006)
 [ok] kode compiler: ~/.local/bin/kode
 [ok] linker: clang 17.0.0
 [ok] runtime abi: 0006`,
@@ -226,9 +242,9 @@ hello, world`,
     return "\${project} v\${version} ready"
 }
 
-message = format_banner("Kode", "0.3.12")
+message = format_banner("Kode", "0.3.13")
 print(message)`,
-          output: `Kode v0.3.12 ready`,
+          output: `Kode v0.3.13 ready`,
           showLineNumbers: true,
         },
       },
