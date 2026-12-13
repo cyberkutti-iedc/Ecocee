@@ -3,6 +3,8 @@ import "./kode.css";
 import { Hero } from "../_components/hero";
 import { Why, Code, Speed, Inside, Agents, Roadmap, Start, KodeFAQ, Footer } from "../_components/sections";
 import { OwlGame } from "../_components/OwlGame";
+import { Pipeline } from "../_components/pipeline";
+import { MemoryModel } from "../_components/memory-model";
 
 const URL = "https://kode.ecocee.in";
 const TITLE = "Kode — Compiled Language for Cloud & AI | Ecocee";
@@ -176,6 +178,8 @@ export default function Page() {
       <Why />
       <Code />
       <Speed />
+      <Pipeline />
+      <MemoryModel />
       <Inside />
       <Agents />
       <OwlGame />
