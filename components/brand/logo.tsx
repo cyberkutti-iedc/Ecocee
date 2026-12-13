@@ -2,11 +2,10 @@
 
 import React, { useEffect, useState } from 'react';
 
-export const LOGO_SRC = '/mero/logo.svg';
 
 // The artwork's own bounding box inside the 1024x1024 viewBox. Cropping to
 // this region removes the empty margin so the mark fills the container.
-export const LOGO_VIEW_BOX = { x: 0, y: 0, width: 1024, height: 1024 };
+const LOGO_VIEW_BOX = { x: 0, y: 0, width: 1024, height: 1024 };
 
 interface LogoProps {
   /** Rendered width/height in px (the mark is square). */

@@ -1,4 +1,4 @@
-export interface SolutionFAQ {
+interface SolutionFAQ {
   question: string;
   answer: string;
 }

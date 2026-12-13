@@ -108,7 +108,7 @@ export const webPageSchema = (title: string, description: string, url: string, f
   } : {}),
 });
 
-export const aiAgentSchemas = [
+const aiAgentSchemas = [
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -162,7 +162,7 @@ export const aiAgentSchemas = [
   },
 ];
 
-export const serviceSchema = {
+const serviceSchema = {
   "@context": "https://schema.org",
   "@type": "Service",
   serviceType: "AI and Embedded Systems Solutions",
@@ -214,7 +214,7 @@ export const serviceSchema = {
   },
 };
 
-export const faqSchema = (faqs: Array<{ question: string; answer: string }>) => ({
+const faqSchema = (faqs: Array<{ question: string; answer: string }>) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: faqs.map((faq, index) => ({
@@ -239,7 +239,7 @@ export const breadcrumbSchema = (items: Array<{ name: string; url: string }>) =>
   })),
 });
 
-export const speakableSchema = {
+const speakableSchema = {
   "@context": "https://schema.org",
   "@type": "WebPage",
   name: "Ecocee — AI Agents & Edge Computing Kerala",

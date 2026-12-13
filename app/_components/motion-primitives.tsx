@@ -176,25 +176,6 @@ export function SpotlightCell({
 }
 
 /**
- * SSR-safe AnimatePresence wrapper (prevents framer-motion v12 Math.random() during Next.js 16 prerender).
- */
-export function ClientPresence({
-  children,
-  initial = false,
-}: {
-  children: React.ReactNode;
-  initial?: boolean;
-}) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return <>{children}</>;
-  return <AnimatePresence initial={initial}>{children}</AnimatePresence>;
-}
-
-/**
  * 7. Icon morphing — smoothly transitions one icon into the next.
  */
 export function MorphIcon({
