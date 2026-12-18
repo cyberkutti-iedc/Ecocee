@@ -26,20 +26,13 @@ export const metadata: Metadata = {
     siteName: "Kode by Ecocee",
     title: TITLE,
     description: DESC,
-    images: [
-      {
-        url: "https://ecocee.in/og-banner.webp",
-        width: 1200,
-        height: 630,
-        alt: "Built with Kode — Community Showcase",
-      },
-    ],
+    images: [{ url: "https://ecocee.in/kode/opengraph-image.png", width: 1200, height: 630, alt: "Built with Kode — Community Showcase" }],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESC,
-    images: ["https://ecocee.in/og-banner.webp"],
+    images: ["https://ecocee.in/kode/twitter-image.png"],
   },
   robots: { index: true, follow: true },
 };

@@ -40,7 +40,7 @@ export const metadata: Metadata = {
       "A complete edge computing appliance for local AI, automation, data processing, and connected systems. Compute locally. Keep control.",
     url: "https://ecocee.in/mero",
     siteName: "Ecocee",
-    images: [{ url: "https://ecocee.in/og-banner.webp", width: 1200, height: 630, alt: "Mero Edge Computing Appliance" }],
+    images: [{ url: "https://ecocee.in/opengraph-image.png", width: 1200, height: 630, alt: "Mero Edge Computing Appliance" }],
     locale: "en_IN",
     type: "website",
   },
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     title: "Mero — Edge Computing Appliance",
     description:
       "A complete edge computing appliance for local AI, automation, data processing, and connected systems.",
-    images: ["https://ecocee.in/og-banner.webp"],
+    images: ["https://ecocee.in/twitter-image.png"],
   },
   robots: {
     index: false,
@@ -62,7 +62,7 @@ const meroProductSchema = {
   "@context": "https://schema.org/",
   "@type": "Product",
   name: "Mero Edge Computing Appliance",
-  image: ["https://ecocee.in/og-banner.webp"],
+  image: ["https://ecocee.in/opengraph-image.png"],
   description:
     "A complete edge computing appliance for local AI, automation, data processing, and connected systems.",
   brand: {
@@ -85,7 +85,7 @@ export default function MeroPage() {
         title="Mero — Edge Computing Appliance for Local AI & Automation"
         description="A complete edge computing appliance for local AI, automation, data processing, and connected systems."
         canonical="https://ecocee.in/mero"
-        image="https://ecocee.in/og-banner.webp"
+        image="https://ecocee.in/opengraph-image.png"
         twitterHandle="@Ecocee"
         siteName="Ecocee"
         structuredData={structuredData}

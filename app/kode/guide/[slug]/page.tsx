@@ -32,20 +32,13 @@ export async function generateMetadata({
       siteName: "Kode by Ecocee",
       title,
       description: topic.description,
-      images: [
-        {
-          url: "https://ecocee.in/og-banner.webp",
-          width: 1200,
-          height: 630,
-          alt: `${topic.title} — Kode Documentation`,
-        },
-      ],
+      images: [{ url: "https://ecocee.in/kode/opengraph-image.png", width: 1200, height: 630, alt: `${topic.title} — Kode Documentation` }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: topic.description,
-      images: ["https://ecocee.in/og-banner.webp"],
+      images: ["https://ecocee.in/kode/twitter-image.png"],
     },
     robots: { index: true, follow: true },
   };

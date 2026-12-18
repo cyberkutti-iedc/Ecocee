@@ -46,14 +46,6 @@ export const metadata: Metadata = {
       "AI, software and product engineering for ideas built for production.",
     url: "https://ecocee.in",
     siteName: "Ecocee",
-    images: [
-      {
-        url: "https://ecocee.in/og-banner.webp",
-        width: 1200,
-        height: 630,
-        alt: "Ecocee",
-      },
-    ],
     locale: "en_IN",
     type: "website",
   },
@@ -62,7 +54,6 @@ export const metadata: Metadata = {
     title: "Ecocee — Technology That Moves Ideas Forward",
     description:
       "AI, software and product engineering for ideas built for production.",
-    images: ["https://ecocee.in/og-banner.webp"],
   },
   robots: {
     index: true,

@@ -14,13 +14,13 @@ export const metadata: Metadata = {
     url: "https://ecocee.in/technology",
     siteName: "Ecocee",
     type: "website",
-    images: [{ url: "https://ecocee.in/og-banner.webp", width: 1200, height: 630, alt: "Ecocee Technology Stack" }],
+    images: [{ url: "https://ecocee.in/opengraph-image.png", width: 1200, height: 630, alt: "Ecocee Technology Stack" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Technology — Ecocee | AI, Software & Product Engineering",
     description: "Explore Ecocee's technology stack across AI, software, embedded systems, and cloud infrastructure.",
-    images: ["https://ecocee.in/og-banner.webp"],
+    images: ["https://ecocee.in/twitter-image.png"],
   },
 };
 

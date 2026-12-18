@@ -42,14 +42,6 @@ export const metadata: Metadata = {
     siteName: "Ecocee",
     locale: "en_IN",
     countryName: "India",
-    images: [
-      {
-        url: "https://ecocee.in/og-banner.webp",
-        width: 1200,
-        height: 630,
-        alt: "Ecocee AI Agents & Edge Computing",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -58,7 +50,6 @@ export const metadata: Metadata = {
     description:
       "Custom AI agents, private AI infrastructure, and embedded systems. Built in Kerala.",
     site: "@Ecocee",
-    images: ["https://ecocee.in/og-banner.webp"],
   },
   alternates: {
     canonical: "https://ecocee.in",

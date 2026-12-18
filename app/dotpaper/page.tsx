@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     description:
       "Customizable business software connecting customers, services, inventory, and financials in one workspace.",
     url: "https://ecocee.in/dotpaper",
-    images: [{ url: "https://ecocee.in/og-banner.webp", width: 1200, height: 630 }],
+    images: [{ url: "https://ecocee.in/opengraph-image.png", width: 1200, height: 630 }],
   },
   robots: {
     index: false,
