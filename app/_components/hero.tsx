@@ -71,6 +71,7 @@ const PLATFORM_INFO: Record<
 const NAV = [
   { label: "Why Kode", href: "#why" },
   { label: "Docs", href: "/kode/guide" },
+  { label: "Playground", href: "/kode/playground" },
   { label: "Showcase", href: "/kode/showcase" },
   { label: "Examples", href: "#code" },
   { label: "Benchmarks", href: "#footprint" },

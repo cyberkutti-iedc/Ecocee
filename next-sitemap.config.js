@@ -54,6 +54,7 @@ const config = {
     const exactPriorities = {
       '/': 1.0,
       '/guide': 0.9,
+      '/playground': 0.85,
       '/examples': 0.85,
       '/showcase': 0.85,
     };

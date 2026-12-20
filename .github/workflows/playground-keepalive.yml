@@ -1,0 +1,32 @@
+name: Kode Playground Keep-Alive
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kode-playground-keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Ping Playground Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping keep-alive URL
+        env:
+          KODE_PLAYGROUND_KEEPALIVE_URL: ${{ vars.KODE_PLAYGROUND_KEEPALIVE_URL }}
+        run: |
+          if [ -z "$KODE_PLAYGROUND_KEEPALIVE_URL" ]; then
+            echo "::error::Repository variable KODE_PLAYGROUND_KEEPALIVE_URL is not set."
+            exit 1
+          fi
+          curl -fsS --max-time 10 --retry 2 --retry-delay 2 "$KODE_PLAYGROUND_KEEPALIVE_URL"
+          echo ""
+          echo "Keep-alive ping succeeded."
+
