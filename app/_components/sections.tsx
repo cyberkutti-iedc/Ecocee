@@ -571,7 +571,7 @@ const PLATFORMS: Record<
   mac: {
     label: "macOS",
     note: "Tested on Apple Silicon (arm64). Intel Macs build from source. Compiler-only installer: install.sh.",
-    installCmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
+    installCmd: "curl -fsSL https://kode.ecocee.in/setup.sh | sh",
     prereqTitle: "Check your setup",
     prereqCmd: "kode doctor",
     prereqDesc: "If clang/cc is missing, run xcode-select --install, then verify with kode doctor.",
@@ -579,7 +579,7 @@ const PLATFORMS: Record<
   linux: {
     label: "Linux",
     note: "Tested on x86-64 (.tar.gz and .deb available below). ARM64 builds from source.",
-    installCmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
+    installCmd: "curl -fsSL https://kode.ecocee.in/setup.sh | sh",
     prereqTitle: "Check your setup",
     prereqCmd: "kode doctor",
     prereqDesc: "Requires clang 15+ or gcc on PATH. Run kode doctor to verify your compiler and linker.",
@@ -587,7 +587,7 @@ const PLATFORMS: Record<
   windows: {
     label: "Windows (Preview)",
     note: "Preview: builds run in CI, not yet verified by hand. Installs compiler + LLVM + MinGW-w64.",
-    installCmd: "irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex",
+    installCmd: "irm https://kode.ecocee.in/setup.ps1 | iex",
     prereqTitle: "Or use Kode-Setup.exe",
     prereqCmd: "kode doctor",
     prereqDesc: "Kode-Setup.exe installs Kode, offers LLVM clang & MinGW-w64 gcc via winget, sets KODE_CLANG/KODE_CC, and runs kode doctor.",
@@ -992,7 +992,7 @@ export function KodeFAQ() {
     },
     {
       q: "How do I install Kode on macOS, Linux, or Windows?",
-      a: "On macOS and Linux, run curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh. On Windows (preview), run irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex or download Kode-Setup.exe.",
+      a: "On macOS and Linux, run curl -fsSL https://kode.ecocee.in/setup.sh | sh. On Windows (preview), run irm https://kode.ecocee.in/setup.ps1 | iex or download Kode-Setup.exe.",
     },
     {
       q: "Is Kode production-ready or still in beta?",

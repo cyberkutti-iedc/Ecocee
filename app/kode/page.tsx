@@ -125,7 +125,7 @@ const faqPageSchema = {
       name: "How do I install Kode?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "On macOS or Linux, run curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh. On Windows (preview), run irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex or download Kode-Setup.exe from GitHub Releases. All downloads are verified against SHA256SUMS.txt.",
+        text: "On macOS or Linux, run curl -fsSL https://kode.ecocee.in/setup.sh | sh. On Windows (preview), run irm https://kode.ecocee.in/setup.ps1 | iex or download Kode-Setup.exe from GitHub Releases. All downloads are verified against SHA256SUMS.txt.",
       },
     },
     {

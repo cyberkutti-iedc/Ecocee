@@ -50,21 +50,21 @@ const PLATFORM_INFO: Record<
     downloadLabel: "Download for macOS",
     downloadHref: `${REL}/kode-v0.3.14-macos-arm64.tar.gz`,
     prompt: "$",
-    cmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
+    cmd: "curl -fsSL https://kode.ecocee.in/setup.sh | sh",
   },
   linux: {
     label: "Linux",
     downloadLabel: "Download for Linux",
     downloadHref: `${REL}/kode-v0.3.14-linux-x86_64.tar.gz`,
     prompt: "$",
-    cmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
+    cmd: "curl -fsSL https://kode.ecocee.in/setup.sh | sh",
   },
   windows: {
     label: "Windows",
     downloadLabel: "Download Kode-Setup.exe",
     downloadHref: `${REL}/Kode-Setup.exe`,
     prompt: "PS>",
-    cmd: "irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex",
+    cmd: "irm https://kode.ecocee.in/setup.ps1 | iex",
   },
 };
 

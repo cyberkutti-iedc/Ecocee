@@ -112,7 +112,7 @@ print(greet("Ecocee"))`,
         code: {
           filename: "Terminal",
           language: "bash",
-          code: `curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh`,
+          code: `curl -fsSL https://kode.ecocee.in/setup.sh | sh`,
           output: `Downloading kode-v0.3.14...
 Installed kode to ~/.local/bin/kode
 Run 'kode doctor' to verify your toolchain.`,
@@ -132,7 +132,7 @@ Run 'kode doctor' to verify your toolchain.`,
         code: {
           filename: "PowerShell",
           language: "powershell",
-          code: `irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex`,
+          code: `irm https://kode.ecocee.in/setup.ps1 | iex`,
           output: `Installing Kode v0.3.14...
 Configured KODE_CLANG and KODE_CC
 Run 'kode doctor' to verify your environment.`,
