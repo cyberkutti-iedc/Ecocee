@@ -167,7 +167,7 @@ export async function serveKodeInstallerScript(
     status: 200,
     headers: {
       "Content-Type": config.contentType,
-      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+      "Cache-Control": "private, no-store, max-age=0",
       "X-Content-Type-Options": "nosniff",
       "X-Kode-Upstream": config.upstreamUrl,
     },
