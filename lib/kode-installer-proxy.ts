@@ -77,6 +77,9 @@ async function trackInstallerDownload(
   const clientTool = detectClientTool(userAgent);
   const platformHint = detectPlatformHint(userAgent, secChPlatform, defaultPlatform);
 
+  const measurementId = process.env.GA4_MEASUREMENT_ID || "G-HR9GWR3ZW5";
+  const apiSecret = process.env.GA4_API_SECRET;
+
   console.info(
     JSON.stringify({
       event: "kode_installer_download",
@@ -86,12 +89,12 @@ async function trackInstallerDownload(
       country,
       region,
       host,
+      ga4_configured: Boolean(apiSecret),
+      measurement_id: measurementId,
       ts: new Date().toISOString(),
     })
   );
 
-  const measurementId = process.env.GA4_MEASUREMENT_ID || "G-HR9GWR3ZW5";
-  const apiSecret = process.env.GA4_API_SECRET;
   if (!apiSecret) return;
 
   const endpoint = `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(
@@ -105,6 +108,8 @@ async function trackInstallerDownload(
       {
         name: "kode_installer_download",
         params: {
+          engagement_time_msec: 100,
+          session_id: String(Math.floor(Date.now() / 1000)),
           script_name: scriptName,
           client_tool: clientTool,
           platform_hint: platformHint,
@@ -117,14 +122,28 @@ async function trackInstallerDownload(
   };
 
   try {
-    await fetch(endpoint, {
+    const gaRes = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(1500),
     });
-  } catch {
-    // Never fail or delay an installer download if analytics is unreachable.
+    if (!gaRes.ok) {
+      console.warn(
+        JSON.stringify({
+          event: "kode_installer_ga4_error",
+          status: gaRes.status,
+          measurement_id: measurementId,
+        })
+      );
+    }
+  } catch (err) {
+    console.warn(
+      JSON.stringify({
+        event: "kode_installer_ga4_exception",
+        message: err instanceof Error ? err.message : "unknown",
+      })
+    );
   }
 }
 
