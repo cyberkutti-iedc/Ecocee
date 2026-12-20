@@ -161,6 +161,22 @@ kode doctor`,
         },
       },
       {
+        id: "uninstall",
+        title: "Uninstalling Kode",
+        paragraphs: [
+          "To remove the Kode compiler binary and the installer PATH entry on macOS or Linux, run install.sh with --uninstall (or sudo apt remove kode if installed via .deb). On Windows, run install.ps1 -Uninstall or remove Kode from Windows Settings if installed with Kode-Setup.exe.",
+        ],
+        code: {
+          filename: "Terminal / PowerShell",
+          language: "bash",
+          code: `# macOS / Linux
+curl -fsSL https://kode.ecocee.in/install.sh | sh -s -- --uninstall
+
+# Windows (PowerShell)
+& ([scriptblock]::Create((irm https://kode.ecocee.in/install.ps1))) -Uninstall`,
+        },
+      },
+      {
         id: "build-from-source",
         title: "Building from source",
         paragraphs: [

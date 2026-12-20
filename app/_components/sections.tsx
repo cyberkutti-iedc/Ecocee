@@ -566,6 +566,8 @@ const PLATFORMS: Record<
     prereqTitle: string;
     prereqCmd: string;
     prereqDesc: string;
+    uninstallCmd: string;
+    uninstallNote: string;
   }
 > = {
   mac: {
@@ -575,6 +577,8 @@ const PLATFORMS: Record<
     prereqTitle: "Check your setup",
     prereqCmd: "kode doctor",
     prereqDesc: "If clang/cc is missing, run xcode-select --install, then verify with kode doctor.",
+    uninstallCmd: "curl -fsSL https://kode.ecocee.in/install.sh | sh -s -- --uninstall",
+    uninstallNote: "Removes ~/.local/share/kode, ~/.local/bin/kode, and the installer PATH entry.",
   },
   linux: {
     label: "Linux",
@@ -583,6 +587,8 @@ const PLATFORMS: Record<
     prereqTitle: "Check your setup",
     prereqCmd: "kode doctor",
     prereqDesc: "Requires clang 15+ or gcc on PATH. Run kode doctor to verify your compiler and linker.",
+    uninstallCmd: "curl -fsSL https://kode.ecocee.in/install.sh | sh -s -- --uninstall",
+    uninstallNote: "Removes the compiler and PATH entry (or run sudo apt remove kode if installed via .deb).",
   },
   windows: {
     label: "Windows (Preview)",
@@ -591,6 +597,8 @@ const PLATFORMS: Record<
     prereqTitle: "Or use Kode-Setup.exe",
     prereqCmd: "kode doctor",
     prereqDesc: "Kode-Setup.exe installs Kode, offers LLVM clang & MinGW-w64 gcc via winget, sets KODE_CLANG/KODE_CC, and runs kode doctor.",
+    uninstallCmd: "& ([scriptblock]::Create((irm https://kode.ecocee.in/install.ps1))) -Uninstall",
+    uninstallNote: "Removes the Kode binary and user PATH entry (or uninstall Kode via Windows Settings if installed with Kode-Setup.exe).",
   },
 };
 
@@ -733,6 +741,16 @@ export function Start() {
               <Copy text={current.prereqCmd} />
             </div>
           </div>
+
+          <div className="border-t border-[#1E0A33]/10 pt-5 dark:border-[#F4ECFC]/10">
+            <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#F5A623]`}>
+              Uninstall Kode
+            </span>
+            <p className={`mt-1.5 text-sm ${muted}`}>{current.uninstallNote}</p>
+            <div className="mt-3">
+              <Copy text={current.uninstallCmd} />
+            </div>
+          </div>
         </div>
 
         {/* First Program */}
@@ -792,6 +810,15 @@ export function Start() {
                 <p className={`mt-1.5 text-sm ${muted}`}>{current.prereqDesc}</p>
                 <div className="mt-3">
                   <Copy text={current.prereqCmd} />
+                </div>
+              </div>
+              <div className="border-t border-[#1E0A33]/10 pt-5 dark:border-[#F4ECFC]/10">
+                <span className={`${mono.className} text-xs font-semibold uppercase tracking-wider text-[#7B2FBE] dark:text-[#F5A623]`}>
+                  Uninstall Kode
+                </span>
+                <p className={`mt-1.5 text-sm ${muted}`}>{current.uninstallNote}</p>
+                <div className="mt-3">
+                  <Copy text={current.uninstallCmd} />
                 </div>
               </div>
             </div>
