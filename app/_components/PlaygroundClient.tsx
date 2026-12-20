@@ -119,7 +119,11 @@ export function PlaygroundClient() {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY_SOURCE);
-      if (saved && saved.trim().length > 0 && utf8ByteLength(saved) <= DEFAULT_PLAYGROUND_LIMITS.max_source_bytes) {
+      if (
+        saved &&
+        saved.trim().length > 0 &&
+        utf8ByteLength(saved) <= DEFAULT_PLAYGROUND_LIMITS.max_source_bytes
+      ) {
         setSource(saved);
         const match = PLAYGROUND_EXAMPLES.find((ex) => ex.code === saved);
         setSelectedExampleId(match ? match.id : "custom");
@@ -133,12 +137,11 @@ export function PlaygroundClient() {
     }
   }, []);
 
-  // Persist snippet and opt level to localStorage
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY_SOURCE, source);
     } catch {
-      // ignore quota / privacy mode errors
+      // ignore
     }
   }, [source]);
 
@@ -160,12 +163,11 @@ export function PlaygroundClient() {
       setBackendLatencyMs(pingRes.latencyMs);
       setBackendStatus("ready");
 
-      // Fetch compiler version + limits in the background
       try {
         const infoRes = await playgroundClient.info(controller.signal);
         setBackendInfo(infoRes.data);
       } catch {
-        // Non-fatal: ping already succeeded
+        // Non-fatal
       }
     } catch (err) {
       if (err instanceof PlaygroundApiError && err.code === "ABORTED") return;
@@ -188,7 +190,7 @@ export function PlaygroundClient() {
     void warmBackend();
   }, [warmBackend]);
 
-  // Live cooldown countdown for HTTP 429 RATE_LIMITED
+  // Cooldown countdown on HTTP 429 RATE_LIMITED
   useEffect(() => {
     if (rateLimitSecs <= 0) {
       if (backendStatus === "rate_limited") {
@@ -203,7 +205,6 @@ export function PlaygroundClient() {
     return () => window.clearInterval(id);
   }, [rateLimitSecs, backendStatus]);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
@@ -295,7 +296,7 @@ export function PlaygroundClient() {
             setRateLimitSecs(waitSecs);
             setErrorBanner({
               title: "Rate limit reached",
-              message: `${err.message} Retry automatically unlocks in ${waitSecs}s.`,
+              message: `${err.message} Retry unlocks in ${waitSecs}s.`,
               code: err.code,
             });
             return;
@@ -303,11 +304,10 @@ export function PlaygroundClient() {
 
           if (err.code === "SERVICE_BUSY") {
             setBackendStatus("busy");
-            const nextAttempt = attempt + 1;
-            setRetryAttempt(nextAttempt);
+            setRetryAttempt(attempt + 1);
             setErrorBanner({
               title: "Compiler busy",
-              message: `${err.message} All concurrent slots (${limits.max_concurrent_jobs}) are in use.`,
+              message: `${err.message} All ${limits.max_concurrent_jobs} concurrent slots are in use.`,
               code: err.code,
               retryable: true,
             });
@@ -319,7 +319,7 @@ export function PlaygroundClient() {
           }
 
           setErrorBanner({
-            title: err.code === "FORBIDDEN" ? "Origin blocked" : "Playground request failed",
+            title: err.code === "FORBIDDEN" ? "Origin blocked" : "Request failed",
             message: err.message,
             code: err.code,
             retryable: err.code === "NETWORK_ERROR" || err.code === "COMPILER_UNAVAILABLE",
@@ -357,7 +357,7 @@ export function PlaygroundClient() {
     }, delay);
   }, [retryAttempt, runRequest]);
 
-  // Global Cmd/Ctrl + Enter shortcut to run
+  // Global Cmd/Ctrl + Enter shortcut
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
@@ -376,8 +376,8 @@ export function PlaygroundClient() {
     if (!ex) return;
     setSelectedExampleId(ex.id);
     setSource(ex.code);
-    setArgsRaw(ex.args ?? "");
-    setStdin(ex.stdin ?? "");
+    setArgsRaw("");
+    setStdin("");
     setCompileResult(null);
     setExecutionResult(null);
     setErrorBanner(null);
@@ -414,14 +414,13 @@ export function PlaygroundClient() {
     for (let i = 0; i < clampedLine - 1; i += 1) {
       offset += lines[i].length + 1;
     }
-    const colOffset = column && column > 1 ? Math.min(column - 1, lines[clampedLine - 1].length) : 0;
+    const colOffset =
+      column && column > 1 ? Math.min(column - 1, lines[clampedLine - 1].length) : 0;
     const pos = offset + colOffset;
 
     editorRef.current.focus();
     editorRef.current.setSelectionRange(pos, pos);
-
-    const lineHeight = 22.75;
-    editorRef.current.scrollTop = Math.max(0, (clampedLine - 3) * lineHeight);
+    editorRef.current.scrollTop = Math.max(0, (clampedLine - 3) * 24);
     setHighlightedLine(clampedLine);
   };
 
@@ -429,7 +428,7 @@ export function PlaygroundClient() {
     try {
       await navigator.clipboard.writeText(source);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      window.setTimeout(() => setCopied(false), 1500);
     } catch {
       // clipboard unavailable
     }
@@ -440,11 +439,11 @@ export function PlaygroundClient() {
       return (
         <Badge
           variant="outline"
-          className="gap-1.5 border-[#2FCB9F]/50 bg-[#2FCB9F]/10 font-mono text-[11px] text-[#0B5A44] dark:text-[#A9F2DD]"
+          className="gap-1.5 border-[#2FCB9F]/45 bg-[#2FCB9F]/10 font-mono text-[11px] text-[#0B5A44] dark:text-[#A9F2DD]"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[#2FCB9F]" aria-hidden="true" />
           <span>
-            Ready{backendInfo?.compiler_version ? ` · ${backendInfo.compiler_version}` : ""}
+            {backendInfo?.compiler_version ?? "Ready"}
             {backendLatencyMs !== null ? ` · ${backendLatencyMs}ms` : ""}
           </span>
         </Badge>
@@ -457,7 +456,7 @@ export function PlaygroundClient() {
           className="gap-1.5 border-[rgba(30,10,51,0.14)] bg-[#EBDDFB]/60 font-mono text-[11px] text-[#5B4378] dark:border-[rgba(244,236,252,0.16)] dark:bg-[#190A2B] dark:text-[#BBA6D4]"
         >
           <Loader2 className="h-3 w-3 animate-spin" />
-          <span>Waking backend…</span>
+          <span>Connecting…</span>
         </Badge>
       );
     }
@@ -465,10 +464,10 @@ export function PlaygroundClient() {
       return (
         <Badge
           variant="outline"
-          className="gap-1.5 border-[#F5A623]/50 bg-[#F5A623]/10 font-mono text-[11px] text-[#6F4300] dark:text-[#FFE0A6]"
+          className="gap-1.5 border-[#F5A623]/45 bg-[#F5A623]/10 font-mono text-[11px] text-[#6F4300] dark:text-[#FFE0A6]"
         >
           <Clock className="h-3 w-3" />
-          <span>Queue busy</span>
+          <span>Busy</span>
         </Badge>
       );
     }
@@ -476,17 +475,17 @@ export function PlaygroundClient() {
       return (
         <Badge
           variant="outline"
-          className="gap-1.5 border-[#FF6F83]/50 bg-[#FF6F83]/10 font-mono text-[11px] text-[#7A1023] dark:text-[#FFC5CE]"
+          className="gap-1.5 border-[#FF6F83]/45 bg-[#FF6F83]/10 font-mono text-[11px] text-[#7A1023] dark:text-[#FFC5CE]"
         >
           <Clock className="h-3 w-3" />
-          <span>Cooldown {rateLimitSecs}s</span>
+          <span>{rateLimitSecs}s</span>
         </Badge>
       );
     }
     return (
       <Badge
         variant="outline"
-        className="gap-1.5 border-[#FF6F83]/50 bg-[#FF6F83]/10 font-mono text-[11px] text-[#7A1023] dark:text-[#FFC5CE]"
+        className="gap-1.5 border-[#FF6F83]/45 bg-[#FF6F83]/10 font-mono text-[11px] text-[#7A1023] dark:text-[#FFC5CE]"
       >
         <AlertCircle className="h-3 w-3" />
         <span>Offline</span>
@@ -497,122 +496,120 @@ export function PlaygroundClient() {
   const isDisabled = runningAction !== null || rateLimitSecs > 0 || autoRetrying;
 
   return (
-    <div className={`${sans.className} flex min-h-screen flex-col bg-[#F4F0F7] text-[#1E0A33] dark:bg-[#12081F] dark:text-[#F4ECFC]`}>
-      {/* Top header */}
-      <header className="sticky top-0 z-40 border-b border-[rgba(30,10,51,0.14)] bg-white dark:border-[rgba(244,236,252,0.16)] dark:bg-[#190A2B]">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
+    <div
+      className={`${sans.className} flex min-h-screen flex-col bg-[#F4F0F7] text-[#1E0A33] dark:bg-[#12081F] dark:text-[#F4ECFC]`}
+    >
+      {/* Clean single top bar */}
+      <header className="sticky top-0 z-40 border-b border-[rgba(30,10,51,0.12)] bg-white/95 backdrop-blur dark:border-[rgba(244,236,252,0.12)] dark:bg-[#190A2B]/95">
+        <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Link href="/kode" className="flex items-center gap-2 focus-visible:outline-none">
               <Image
                 src="/kode/logo.png"
                 alt="Kode logo"
-                width={30}
-                height={30}
+                width={28}
+                height={28}
                 className="h-7 w-7 rounded-[5px] object-contain"
                 priority
                 unoptimized
               />
-              <span className="text-[15px] font-semibold tracking-tight text-[#1E0A33] dark:text-[#F4ECFC]">
-                Kode
-              </span>
+              <span className="text-[15px] font-semibold tracking-tight">Kode</span>
             </Link>
-            <span className="text-[rgba(30,10,51,0.25)] dark:text-[rgba(244,236,252,0.25)]" aria-hidden="true">
+            <span className="text-[rgba(30,10,51,0.25)] dark:text-[rgba(244,236,252,0.25)]">
               /
             </span>
-            <h1 className="text-sm font-semibold text-[#7B2FBE] dark:text-[#C58BF2]">Playground</h1>
+            <h1 className="text-sm font-semibold text-[#7B2FBE] dark:text-[#C58BF2]">
+              Playground
+            </h1>
           </div>
 
           <nav aria-label="Playground navigation" className="flex items-center gap-4 text-sm">
-            <Link href="/kode/guide" className="hidden text-[#5B4378] dark:text-[#BBA6D4] hover:text-[#1E0A33] dark:text-[#F4ECFC] sm:inline">
+            <Link
+              href="/kode/guide"
+              className="hidden text-[#5B4378] transition-colors hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:text-[#F4ECFC] sm:inline"
+            >
               Docs
             </Link>
             <Link
               href="/kode/examples"
-              className="hidden text-[#5B4378] dark:text-[#BBA6D4] hover:text-[#1E0A33] dark:text-[#F4ECFC] sm:inline"
+              className="hidden text-[#5B4378] transition-colors hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:text-[#F4ECFC] sm:inline"
             >
               Examples
             </Link>
-            <div className="hidden sm:flex">{statusBadge}</div>
+            {statusBadge}
           </nav>
         </div>
       </header>
 
-      {/* Toolbar */}
-      <div className="border-b border-[rgba(30,10,51,0.14)] bg-white dark:border-[rgba(244,236,252,0.16)] dark:bg-[#190A2B]">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="w-[190px]">
-              <Select
-                value={selectedExampleId === "custom" ? undefined : selectedExampleId}
-                onValueChange={handleSelectExample}
-              >
-                <SelectTrigger aria-label="Choose a starter example">
-                  <SelectValue placeholder="Custom snippet" />
-                </SelectTrigger>
-                <SelectContent>
-                  {PLAYGROUND_EXAMPLES.map((ex) => (
-                    <SelectItem key={ex.id} value={ex.id}>
-                      {ex.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+      {/* Main workspace */}
+      <main className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-3 px-4 py-4 sm:px-6">
+        {/* Minimal 1-row toolbar: 3 example pills + actions */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div
+            role="group"
+            aria-label="Starter examples"
+            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(30,10,51,0.12)] bg-white p-1 dark:border-[rgba(244,236,252,0.14)] dark:bg-[#190A2B]"
+          >
+            {PLAYGROUND_EXAMPLES.map((ex) => {
+              const active = selectedExampleId === ex.id;
+              return (
+                <button
+                  key={ex.id}
+                  type="button"
+                  onClick={() => handleSelectExample(ex.id)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-[#7B2FBE] text-white dark:bg-[#C58BF2] dark:text-[#12081F]"
+                      : "text-[#5B4378] hover:bg-[#EBDDFB]/60 hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:bg-[#2B144A] dark:hover:text-[#F4ECFC]"
+                  }`}
+                >
+                  {ex.label}
+                </button>
+              );
+            })}
+          </div>
 
-            <div className="w-[125px]">
-              <Select
-                value={optLevel}
-                onValueChange={(value) => setOptLevel(value as OptLevel)}
-              >
-                <SelectTrigger aria-label="Optimization level">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="default">default</SelectItem>
-                  <SelectItem value="debug">debug</SelectItem>
-                  <SelectItem value="release">release</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={handleCopyCode}
-              className="h-9 border-[rgba(30,10,51,0.18)] bg-white dark:border-[rgba(244,236,252,0.18)] dark:bg-[#190A2B] text-[#1E0A33] dark:text-[#F4ECFC] hover:bg-[#EBDDFB]/50 dark:hover:bg-[#2B144A]/50"
-              aria-label="Copy source code"
+              className="h-9 px-2.5 text-[#5B4378] hover:bg-[#EBDDFB]/60 hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:bg-[#2B144A] dark:hover:text-[#F4ECFC]"
+              aria-label="Copy code"
             >
-              {copied ? <Check className="mr-1.5 h-3.5 w-3.5 text-[#2FCB9F]" /> : <Copy className="mr-1.5 h-3.5 w-3.5" />}
+              {copied ? (
+                <Check className="mr-1.5 h-3.5 w-3.5 text-[#2FCB9F]" />
+              ) : (
+                <Copy className="mr-1.5 h-3.5 w-3.5" />
+              )}
               {copied ? "Copied" : "Copy"}
             </Button>
 
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
-              onClick={() => handleSelectExample(PLAYGROUND_EXAMPLES[0].id)}
-              className="h-9 border-[rgba(30,10,51,0.18)] bg-white dark:border-[rgba(244,236,252,0.18)] dark:bg-[#190A2B] text-[#1E0A33] dark:text-[#F4ECFC] hover:bg-[#EBDDFB]/50 dark:hover:bg-[#2B144A]/50"
-              aria-label="Reset to Hello World"
+              onClick={() => handleSelectExample(defaultExample.id)}
+              className="h-9 px-2.5 text-[#5B4378] hover:bg-[#EBDDFB]/60 hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:bg-[#2B144A] dark:hover:text-[#F4ECFC]"
+              aria-label="Reset code"
             >
               <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
               Reset
             </Button>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {runningAction || autoRetrying ? (
+            {(runningAction || autoRetrying) && (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={cancelInFlight}
-                className="h-9 border-[#FF6F83]/50 bg-[#FF6F83]/10 text-[#7A1023] dark:text-[#FFC5CE] hover:bg-[#FF6F83]/20"
+                className="h-9 border-[#FF6F83]/50 bg-[#FF6F83]/10 text-[#7A1023] hover:bg-[#FF6F83]/20 dark:text-[#FFC5CE]"
               >
                 <Square className="mr-1.5 h-3.5 w-3.5" />
                 Cancel
               </Button>
-            ) : null}
+            )}
 
             <Button
               type="button"
@@ -620,7 +617,7 @@ export function PlaygroundClient() {
               size="sm"
               disabled={isDisabled}
               onClick={() => void runRequest("check")}
-              className="h-9 border-[rgba(30,10,51,0.18)] bg-white dark:border-[rgba(244,236,252,0.18)] dark:bg-[#190A2B] font-semibold text-[#1E0A33] dark:text-[#F4ECFC] hover:bg-[#EBDDFB]/50 dark:hover:bg-[#2B144A]/50"
+              className="h-9 border-[rgba(30,10,51,0.18)] bg-white font-semibold text-[#1E0A33] hover:bg-[#EBDDFB]/50 dark:border-[rgba(244,236,252,0.18)] dark:bg-[#190A2B] dark:text-[#F4ECFC] dark:hover:bg-[#2B144A]"
             >
               {runningAction === "check" ? (
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -635,7 +632,7 @@ export function PlaygroundClient() {
               size="sm"
               disabled={isDisabled}
               onClick={() => void runRequest("run")}
-              className="h-9 bg-[#7B2FBE] font-semibold text-white hover:bg-[#6623A1] dark:bg-[#C58BF2] dark:text-[#12081F] dark:hover:bg-[#D6A8F7]"
+              className="h-9 bg-[#7B2FBE] px-4 font-semibold text-white hover:bg-[#6623A1] dark:bg-[#C58BF2] dark:text-[#12081F] dark:hover:bg-[#D6A8F7]"
             >
               {runningAction === "run" ? (
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -644,24 +641,13 @@ export function PlaygroundClient() {
               )}
               {rateLimitSecs > 0 ? `Wait ${rateLimitSecs}s` : "Run"}
             </Button>
-
-            <span className="hidden font-mono text-[11px] text-[#5B4378] dark:text-[#BBA6D4] lg:inline">
-              ⌘/Ctrl + Enter
-            </span>
           </div>
         </div>
-      </div>
-
-      {/* Main split workspace */}
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-4 py-4 sm:px-6">
-        <div className="sm:hidden">{statusBadge}</div>
 
         {errorBanner && (
           <Alert
             variant={
-              errorBanner.code === "SERVICE_BUSY"
-                ? "warning"
-                : errorBanner.code === "RATE_LIMITED"
+              errorBanner.code === "SERVICE_BUSY" || errorBanner.code === "RATE_LIMITED"
                 ? "warning"
                 : "destructive"
             }
@@ -678,38 +664,42 @@ export function PlaygroundClient() {
                   size="sm"
                   variant="outline"
                   onClick={scheduleBusyRetry}
-                  className="h-8 border-current bg-white/80 text-xs"
+                  className="h-8 border-current bg-white/80 text-xs dark:bg-transparent"
                 >
                   <RefreshCw className="mr-1.5 h-3 w-3" />
-                  Retry with backoff
+                  Retry
                 </Button>
               )}
             </div>
           </Alert>
         )}
 
-        <div className="grid flex-1 gap-4 lg:grid-cols-2">
-          {/* Left: Code editor */}
+        {/* Split IDE Workspace */}
+        <div className="grid flex-1 gap-3 lg:grid-cols-2">
+          {/* Left: Editor */}
           <section
             aria-label="Kode source editor"
-            className="flex min-h-[420px] flex-col overflow-hidden rounded-lg border border-[rgba(30,10,51,0.18)] bg-[#1B0B2E] dark:border-[rgba(244,236,252,0.16)] dark:bg-[#130722] shadow-sm lg:min-h-[560px]"
+            className="flex min-h-[380px] flex-col overflow-hidden rounded-xl border border-[rgba(30,10,51,0.16)] bg-[#1B0B2E] shadow-sm dark:border-[rgba(244,236,252,0.14)] dark:bg-[#130722] lg:min-h-[540px]"
           >
-            <div className="flex items-center justify-between border-b border-[rgba(244,236,252,0.12)] bg-[#140823] dark:bg-[#0D0518] px-4 py-2 font-mono text-xs text-[#BBA6D4]">
+            <div className="flex items-center justify-between border-b border-[rgba(244,236,252,0.1)] bg-[#140823] px-4 py-2 font-mono text-[11px] text-[#BBA6D4] dark:bg-[#0D0518]">
               <span>main.kode</span>
-              <span
-                className={
-                  sourceBytes > limits.max_source_bytes ? "text-[#FF6F83]" : "text-[#BBA6D4]"
-                }
-              >
-                {sourceBytes.toLocaleString("en-US")} / {limits.max_source_bytes.toLocaleString("en-US")} B
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="hidden sm:inline opacity-75">⌘/Ctrl + Enter</span>
+                <span
+                  className={
+                    sourceBytes > limits.max_source_bytes ? "text-[#FF6F83]" : "text-[#BBA6D4]"
+                  }
+                >
+                  {sourceBytes.toLocaleString("en-US")} / {limits.max_source_bytes.toLocaleString("en-US")} B
+                </span>
+              </div>
             </div>
 
             <div className="relative flex flex-1 overflow-hidden">
               <div
                 ref={lineGutterRef}
                 aria-hidden="true"
-                className={`${mono.className} select-none overflow-hidden border-r border-[rgba(244,236,252,0.12)] bg-[#140823] dark:bg-[#0D0518] py-3.5 pl-3 pr-2.5 text-right text-[13px] leading-[22.75px] text-[#5B4378] dark:text-[#BBA6D4]`}
+                className={`${mono.className} select-none overflow-hidden border-r border-[rgba(244,236,252,0.08)] bg-[#140823] py-4 pl-3 pr-3 text-right text-[13.5px] leading-[24px] text-[#8B73A8] dark:bg-[#0D0518]`}
               >
                 {Array.from({ length: lineCount }, (_, idx) => {
                   const ln = idx + 1;
@@ -717,7 +707,7 @@ export function PlaygroundClient() {
                   return (
                     <div
                       key={ln}
-                      className={isHighlighted ? "rounded bg-[#7B2FBE]/40 px-1 text-[#FFE0A6]" : ""}
+                      className={isHighlighted ? "rounded bg-[#7B2FBE]/45 px-1 text-[#FFE0A6]" : ""}
                     >
                       {ln}
                     </div>
@@ -740,15 +730,15 @@ export function PlaygroundClient() {
                 autoComplete="off"
                 autoCorrect="off"
                 aria-label="Kode source code"
-                className={`${mono.className} flex-1 resize-none bg-transparent p-3.5 text-[13px] leading-[22.75px] text-[#F4ECFC] placeholder:text-[#5B4378] dark:text-[#BBA6D4] focus:outline-none`}
+                className={`${mono.className} flex-1 resize-none bg-transparent p-4 text-[13.5px] leading-[24px] text-[#F4ECFC] placeholder:text-[#8B73A8] focus:outline-none`}
               />
             </div>
           </section>
 
-          {/* Right: Results / Diagnostics / Args & Stdin */}
+          {/* Right: Output / Diagnostics / Options */}
           <section
-            aria-label="Playground output and diagnostics"
-            className="flex min-h-[420px] flex-col overflow-hidden rounded-lg border border-[rgba(30,10,51,0.14)] bg-white dark:border-[rgba(244,236,252,0.16)] dark:bg-[#190A2B] shadow-sm lg:min-h-[560px]"
+            aria-label="Playground output"
+            className="flex min-h-[380px] flex-col overflow-hidden rounded-xl border border-[rgba(30,10,51,0.14)] bg-white shadow-sm dark:border-[rgba(244,236,252,0.14)] dark:bg-[#190A2B] lg:min-h-[540px]"
           >
             <Tabs
               value={activeTab}
@@ -761,34 +751,27 @@ export function PlaygroundClient() {
                   <TabsTrigger value="diagnostics">
                     Diagnostics
                     {diagnostics.length > 0 && (
-                      <span className="ml-1.5 rounded-full bg-[#7B2FBE] dark:bg-[#C58BF2] dark:text-[#12081F] px-1.5 py-0.5 font-mono text-[10px] leading-none text-white">
+                      <span className="ml-1.5 rounded-full bg-[#7B2FBE] px-1.5 py-0.5 font-mono text-[10px] leading-none text-white dark:bg-[#C58BF2] dark:text-[#12081F]">
                         {diagnostics.length}
                       </span>
                     )}
                   </TabsTrigger>
-                  <TabsTrigger value="args">
-                    Args &amp; Stdin
-                    {parsedArgs.length > 0 && (
-                      <span className="ml-1.5 font-mono text-[10px] text-[#5B4378] dark:text-[#BBA6D4]">
-                        ({parsedArgs.length})
-                      </span>
-                    )}
-                  </TabsTrigger>
+                  <TabsTrigger value="options">Options</TabsTrigger>
                 </TabsList>
 
                 <div className="flex flex-wrap items-center gap-1.5">
                   {compileResult && (
                     <Badge
                       variant="outline"
-                      className="font-mono text-[10px] border-[rgba(30,10,51,0.14)] dark:border-[rgba(244,236,252,0.16)] text-[#5B4378] dark:text-[#BBA6D4]"
+                      className="border-[rgba(30,10,51,0.14)] font-mono text-[10px] text-[#5B4378] dark:border-[rgba(244,236,252,0.16)] dark:text-[#BBA6D4]"
                     >
-                      compile {compileResult.duration_ms}ms
+                      {compileResult.duration_ms}ms
                     </Badge>
                   )}
                   {typeof compileResult?.binary_size_bytes === "number" && (
                     <Badge
                       variant="outline"
-                      className="font-mono text-[10px] border-[rgba(30,10,51,0.14)] dark:border-[rgba(244,236,252,0.16)] text-[#5B4378] dark:text-[#BBA6D4]"
+                      className="border-[rgba(30,10,51,0.14)] font-mono text-[10px] text-[#5B4378] dark:border-[rgba(244,236,252,0.16)] dark:text-[#BBA6D4]"
                     >
                       {formatBytes(compileResult.binary_size_bytes)}
                     </Badge>
@@ -802,7 +785,7 @@ export function PlaygroundClient() {
                           : "border-[#FF6F83]/50 bg-[#FF6F83]/10 text-[#7A1023] dark:text-[#FFC5CE]"
                       }`}
                     >
-                      exit {executionResult.exit_code ?? "null"} · {executionResult.duration_ms}ms
+                      exit {executionResult.exit_code ?? "null"}
                     </Badge>
                   )}
                 </div>
@@ -810,18 +793,14 @@ export function PlaygroundClient() {
 
               <TabsContent value="output" className="flex-1 overflow-auto">
                 {runningAction ? (
-                  <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-2 rounded-md border border-dashed border-[rgba(30,10,51,0.16)] bg-[#F4F0F7] dark:border-[rgba(244,236,252,0.16)] dark:bg-[#12081F] p-6 text-center text-sm text-[#5B4378] dark:text-[#BBA6D4]">
+                  <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[rgba(30,10,51,0.16)] bg-[#F4F0F7] p-6 text-center text-sm text-[#5B4378] dark:border-[rgba(244,236,252,0.16)] dark:bg-[#12081F] dark:text-[#BBA6D4]">
                     <Loader2 className="h-5 w-5 animate-spin text-[#7B2FBE] dark:text-[#C58BF2]" />
-                    <p>
-                      {runningAction === "check"
-                        ? "Type-checking with kode check…"
-                        : "Compiling and running in sandbox…"}
-                    </p>
+                    <p>{runningAction === "check" ? "Checking…" : "Compiling & running…"}</p>
                   </div>
                 ) : !compileResult && !executionResult ? (
-                  <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-2 rounded-md border border-dashed border-[rgba(30,10,51,0.16)] bg-[#F4F0F7] dark:border-[rgba(244,236,252,0.16)] dark:bg-[#12081F] p-6 text-center text-sm text-[#5B4378] dark:text-[#BBA6D4]">
-                    <Terminal className="h-6 w-6 text-[#BBA6D4]" />
-                    <p>Click Run (or press ⌘/Ctrl + Enter) to compile and execute.</p>
+                  <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[rgba(30,10,51,0.16)] bg-[#F4F0F7] p-6 text-center text-sm text-[#5B4378] dark:border-[rgba(244,236,252,0.16)] dark:bg-[#12081F] dark:text-[#BBA6D4]">
+                    <Terminal className="h-6 w-6 opacity-50" />
+                    <p>Press Run (⌘/Ctrl + Enter) to see output.</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -844,15 +823,15 @@ export function PlaygroundClient() {
                     )}
 
                     {executionResult && (
-                      <div className="overflow-hidden rounded-md border border-[rgba(30,10,51,0.18)] bg-[#1B0B2E] dark:border-[rgba(244,236,252,0.16)] dark:bg-[#130722]">
-                        <div className="flex items-center justify-between border-b border-[rgba(244,236,252,0.12)] bg-[#140823] dark:bg-[#0D0518] px-3 py-1.5 font-mono text-[11px] text-[#BBA6D4]">
+                      <div className="overflow-hidden rounded-lg border border-[rgba(30,10,51,0.16)] bg-[#1B0B2E] dark:border-[rgba(244,236,252,0.14)] dark:bg-[#130722]">
+                        <div className="flex items-center justify-between border-b border-[rgba(244,236,252,0.1)] bg-[#140823] px-3.5 py-1.5 font-mono text-[11px] text-[#BBA6D4] dark:bg-[#0D0518]">
                           <span>stdout</span>
                           {executionResult.stdout_truncated && (
                             <span className="text-[#F5A623]">truncated</span>
                           )}
                         </div>
                         <pre
-                          className={`${mono.className} max-h-[340px] overflow-auto p-3.5 text-[13px] leading-6 text-[#F4ECFC] whitespace-pre-wrap break-words`}
+                          className={`${mono.className} max-h-[360px] overflow-auto p-4 text-[13px] leading-6 text-[#F4ECFC] whitespace-pre-wrap break-words`}
                         >
                           <code>{executionResult.stdout || "(no stdout)"}</code>
                         </pre>
@@ -860,13 +839,13 @@ export function PlaygroundClient() {
                     )}
 
                     {(executionResult?.stderr || compileResult?.stderr) && (
-                      <div className="overflow-hidden rounded-md border border-[#FF6F83]/45 bg-[#FF6F83]/10">
-                        <div className="flex items-center justify-between border-b border-[#FECACA] bg-[#FEE2E2] px-3 py-1.5 font-mono text-[11px] text-[#7A1023] dark:text-[#FFC5CE]">
-                          <span>{executionResult?.stderr ? "runtime stderr" : "compiler stderr"}</span>
+                      <div className="overflow-hidden rounded-lg border border-[#FF6F83]/40 bg-[#FF6F83]/10">
+                        <div className="flex items-center justify-between border-b border-[#FF6F83]/30 bg-[#FF6F83]/15 px-3.5 py-1.5 font-mono text-[11px] text-[#7A1023] dark:text-[#FFC5CE]">
+                          <span>{executionResult?.stderr ? "stderr" : "compiler log"}</span>
                           {executionResult?.stderr_truncated && <span>truncated</span>}
                         </div>
                         <pre
-                          className={`${mono.className} max-h-[260px] overflow-auto p-3.5 text-[12.5px] leading-5 text-[#7A1023] dark:text-[#FFC5CE] whitespace-pre-wrap break-words`}
+                          className={`${mono.className} max-h-[240px] overflow-auto p-4 text-[12.5px] leading-5 text-[#7A1023] dark:text-[#FFC5CE] whitespace-pre-wrap break-words`}
                         >
                           <code>{executionResult?.stderr || compileResult?.stderr}</code>
                         </pre>
@@ -893,9 +872,9 @@ export function PlaygroundClient() {
 
               <TabsContent value="diagnostics" className="flex-1 overflow-auto">
                 {diagnostics.length === 0 ? (
-                  <div className="flex min-h-[220px] flex-col items-center justify-center rounded-md border border-dashed border-[rgba(30,10,51,0.16)] bg-[#F4F0F7] dark:border-[rgba(244,236,252,0.16)] dark:bg-[#12081F] p-6 text-center text-sm text-[#5B4378] dark:text-[#BBA6D4]">
+                  <div className="flex min-h-[220px] flex-col items-center justify-center rounded-lg border border-dashed border-[rgba(30,10,51,0.16)] bg-[#F4F0F7] p-6 text-center text-sm text-[#5B4378] dark:border-[rgba(244,236,252,0.16)] dark:bg-[#12081F] dark:text-[#BBA6D4]">
                     <CheckCircle2 className="mb-2 h-5 w-5 text-[#2FCB9F]" />
-                    <p>No diagnostics reported.</p>
+                    <p>No diagnostics.</p>
                   </div>
                 ) : (
                   <ul className="space-y-2">
@@ -906,7 +885,7 @@ export function PlaygroundClient() {
                           <button
                             type="button"
                             onClick={() => jumpToLine(d.line, d.column)}
-                            className={`w-full rounded-md border p-3 text-left transition-colors ${
+                            className={`w-full rounded-lg border p-3 text-left transition-colors ${
                               isError
                                 ? "border-[#FF6F83]/45 bg-[#FF6F83]/10 hover:bg-[#FF6F83]/20"
                                 : "border-[#F5A623]/45 bg-[#F5A623]/10 hover:bg-[#F5A623]/20"
@@ -914,7 +893,7 @@ export function PlaygroundClient() {
                           >
                             <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
                               <span
-                                className={`rounded px-1.5 py-0.5 font-semibold uppercase text-[10px] ${
+                                className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
                                   isError
                                     ? "bg-[#FF6F83] text-[#1E0A33]"
                                     : "bg-[#F5A623] text-[#1E0A33]"
@@ -922,9 +901,7 @@ export function PlaygroundClient() {
                               >
                                 {d.severity}
                               </span>
-                              {d.code && (
-                                <span className="font-semibold text-[#1E0A33] dark:text-[#F4ECFC]">{d.code}</span>
-                              )}
+                              {d.code && <span className="font-semibold">{d.code}</span>}
                               {d.line !== null && (
                                 <span className="text-[#5B4378] dark:text-[#BBA6D4]">
                                   line {d.line}
@@ -932,7 +909,7 @@ export function PlaygroundClient() {
                                 </span>
                               )}
                             </div>
-                            <p className="mt-1.5 text-xs font-medium text-[#1E0A33] dark:text-[#F4ECFC]">{d.message}</p>
+                            <p className="mt-1.5 text-xs font-medium">{d.message}</p>
                             {d.help && (
                               <p className="mt-1 font-mono text-[11px] text-[#5B4378] dark:text-[#BBA6D4]">
                                 help: {d.help}
@@ -946,18 +923,41 @@ export function PlaygroundClient() {
                 )}
               </TabsContent>
 
-              <TabsContent value="args" className="flex-1 space-y-4 overflow-auto">
+              <TabsContent value="options" className="flex-1 space-y-4 overflow-auto">
+                <div>
+                  <label
+                    htmlFor="playground-opt"
+                    className="mb-1.5 block text-xs font-semibold"
+                  >
+                    Optimization level
+                  </label>
+                  <div className="w-[160px]">
+                    <Select
+                      value={optLevel}
+                      onValueChange={(value) => setOptLevel(value as OptLevel)}
+                    >
+                      <SelectTrigger id="playground-opt" aria-label="Optimization level">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="default">default</SelectItem>
+                        <SelectItem value="debug">debug</SelectItem>
+                        <SelectItem value="release">release</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
-                    <label
-                      htmlFor="playground-args"
-                      className="text-xs font-semibold text-[#1E0A33] dark:text-[#F4ECFC]"
-                    >
+                    <label htmlFor="playground-args" className="text-xs font-semibold">
                       CLI Arguments
                     </label>
                     <span
                       className={`font-mono text-[11px] ${
-                        parsedArgs.length > limits.max_args ? "text-[#FF6F83]" : "text-[#5B4378] dark:text-[#BBA6D4]"
+                        parsedArgs.length > limits.max_args
+                          ? "text-[#FF6F83]"
+                          : "text-[#5B4378] dark:text-[#BBA6D4]"
                       }`}
                     >
                       {parsedArgs.length} / {limits.max_args}
@@ -968,28 +968,22 @@ export function PlaygroundClient() {
                     type="text"
                     value={argsRaw}
                     onChange={(e) => setArgsRaw(e.target.value)}
-                    placeholder='e.g. --port 8080 "hello world"'
-                    className={`${mono.className} w-full rounded-md border border-[rgba(30,10,51,0.18)] bg-white dark:border-[rgba(244,236,252,0.18)] dark:bg-[#190A2B] px-3 py-2 text-xs text-[#1E0A33] dark:text-[#F4ECFC] placeholder:text-[#BBA6D4] focus:outline-none focus:ring-2 focus:ring-[#7B2FBE]/40 dark:focus:ring-[#C58BF2]/40`}
+                    placeholder='e.g. --name "Asha"'
+                    className={`${mono.className} w-full rounded-md border border-[rgba(30,10,51,0.18)] bg-white px-3 py-2 text-xs text-[#1E0A33] placeholder:text-[#8B73A8] focus:outline-none focus:ring-2 focus:ring-[#7B2FBE]/40 dark:border-[rgba(244,236,252,0.18)] dark:bg-[#12081F] dark:text-[#F4ECFC] dark:focus:ring-[#C58BF2]/40`}
                   />
-                  <p className="mt-1 text-[11px] text-[#5B4378] dark:text-[#BBA6D4]">
-                    Available inside Kode via <code>args()</code>. Supports quoted values.
-                  </p>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="playground-stdin"
-                    className="mb-1.5 block text-xs font-semibold text-[#1E0A33] dark:text-[#F4ECFC]"
-                  >
+                  <label htmlFor="playground-stdin" className="mb-1.5 block text-xs font-semibold">
                     Standard Input (stdin)
                   </label>
                   <textarea
                     id="playground-stdin"
-                    rows={6}
+                    rows={5}
                     value={stdin}
                     onChange={(e) => setStdin(e.target.value)}
                     placeholder="Optional input passed to your program…"
-                    className={`${mono.className} w-full rounded-md border border-[rgba(30,10,51,0.18)] bg-white dark:border-[rgba(244,236,252,0.18)] dark:bg-[#190A2B] p-3 text-xs text-[#1E0A33] dark:text-[#F4ECFC] placeholder:text-[#BBA6D4] focus:outline-none focus:ring-2 focus:ring-[#7B2FBE]/40 dark:focus:ring-[#C58BF2]/40`}
+                    className={`${mono.className} w-full rounded-md border border-[rgba(30,10,51,0.18)] bg-white p-3 text-xs text-[#1E0A33] placeholder:text-[#8B73A8] focus:outline-none focus:ring-2 focus:ring-[#7B2FBE]/40 dark:border-[rgba(244,236,252,0.18)] dark:bg-[#12081F] dark:text-[#F4ECFC] dark:focus:ring-[#C58BF2]/40`}
                   />
                 </div>
               </TabsContent>
@@ -997,27 +991,18 @@ export function PlaygroundClient() {
           </section>
         </div>
 
-        {/* Status / limits bar */}
-        <footer className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[rgba(30,10,51,0.14)] bg-white dark:border-[rgba(244,236,252,0.16)] dark:bg-[#190A2B] px-4 py-2 font-mono text-[11px] text-[#5B4378] dark:text-[#BBA6D4]">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>max source: {formatBytes(limits.max_source_bytes)}</span>
-            <span>compile timeout: {limits.compile_timeout_ms / 1000}s</span>
-            <span>exec timeout: {limits.exec_timeout_ms / 1000}s</span>
-            <span>
-              rate limit: {limits.rate_limit_requests}/{limits.rate_limit_window_secs ?? 60}s
-            </span>
-            {backendInfo?.target_arch && backendInfo?.target_os && (
-              <span>
-                target: {backendInfo.target_arch}-{backendInfo.target_os}
-              </span>
-            )}
-          </div>
+        {/* Compact status bar */}
+        <footer className="flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-[11px] text-[#5B4378] dark:text-[#BBA6D4]">
           <span>
-            {backendCount} backend{backendCount === 1 ? "" : "s"} configured · direct browser calls
+            {formatBytes(limits.max_source_bytes)} max · {limits.exec_timeout_ms / 1000}s limit ·{" "}
+            {limits.rate_limit_requests}/{limits.rate_limit_window_secs ?? 60}s
+            {backendInfo?.target_arch ? ` · ${backendInfo.target_arch}-${backendInfo.target_os}` : ""}
+          </span>
+          <span>
+            {backendCount} backend{backendCount === 1 ? "" : "s"}
           </span>
         </footer>
       </main>
     </div>
   );
 }
-
