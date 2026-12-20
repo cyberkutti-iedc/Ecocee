@@ -21,7 +21,7 @@ export const DOC_TOPICS_PART_1: DocTopic[] = [
         table: {
           headers: ["Property", "Specification"],
           rows: [
-            ["Current release", "v0.3.13 (Beta)"],
+            ["Current release", "v0.3.14 (Beta)"],
             ["Runtime ABI", "0006 (57 exported extern \"C\" functions)"],
             ["Memory model", "Deterministic reference counting (no GC)"],
             ["Compilation target", "Native executable via LLVM (< 1 MB stripped)"],
@@ -83,7 +83,7 @@ print(greet("Ecocee"))`,
         id: "beta-status",
         title: "Beta status and platform support",
         paragraphs: [
-          "Kode v0.3.13 is in active beta. The language, standard library, and CLI tooling are tested on macOS arm64 and Linux x86-64. Windows x86-64 builds are available in preview, while Linux arm64 and macOS Intel can be built from source.",
+          "Kode v0.3.14 is in active beta. The language, standard library, and CLI tooling are tested on macOS arm64 and Linux x86-64. Windows x86-64 builds are available in preview, while Linux arm64 and macOS Intel can be built from source.",
         ],
         callout: {
           variant: "note",
@@ -113,7 +113,7 @@ print(greet("Ecocee"))`,
           filename: "Terminal",
           language: "bash",
           code: `curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh`,
-          output: `Downloading kode-v0.3.13...
+          output: `Downloading kode-v0.3.14...
 Installed kode to ~/.local/bin/kode
 Run 'kode doctor' to verify your toolchain.`,
         },
@@ -133,7 +133,7 @@ Run 'kode doctor' to verify your toolchain.`,
           filename: "PowerShell",
           language: "powershell",
           code: `irm https://raw.githubusercontent.com/ecocee/Kode/main/setup.ps1 | iex`,
-          output: `Installing Kode v0.3.13...
+          output: `Installing Kode v0.3.14...
 Configured KODE_CLANG and KODE_CC
 Run 'kode doctor' to verify your environment.`,
         },
@@ -154,7 +154,7 @@ Run 'kode doctor' to verify your environment.`,
           language: "bash",
           code: `kode --version
 kode doctor`,
-          output: `kode 0.3.13 (abi 0006)
+          output: `kode 0.3.14 (abi 0006)
 [ok] kode compiler: ~/.local/bin/kode
 [ok] linker: clang 17.0.0
 [ok] runtime abi: 0006`,
@@ -242,9 +242,9 @@ hello, world`,
     return "\${project} v\${version} ready"
 }
 
-message = format_banner("Kode", "0.3.13")
+message = format_banner("Kode", "0.3.14")
 print(message)`,
-          output: `Kode v0.3.13 ready`,
+          output: `Kode v0.3.14 ready`,
           showLineNumbers: true,
         },
       },

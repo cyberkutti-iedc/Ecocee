@@ -48,14 +48,14 @@ const PLATFORM_INFO: Record<
   mac: {
     label: "macOS",
     downloadLabel: "Download for macOS",
-    downloadHref: `${REL}/kode-v0.3.13-macos-arm64.tar.gz`,
+    downloadHref: `${REL}/kode-v0.3.14-macos-arm64.tar.gz`,
     prompt: "$",
     cmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
   },
   linux: {
     label: "Linux",
     downloadLabel: "Download for Linux",
-    downloadHref: `${REL}/kode-v0.3.13-linux-x86_64.tar.gz`,
+    downloadHref: `${REL}/kode-v0.3.14-linux-x86_64.tar.gz`,
     prompt: "$",
     cmd: "curl -fsSL https://raw.githubusercontent.com/ecocee/Kode/main/setup.sh | sh",
   },
@@ -271,7 +271,7 @@ function ComboStage() {
             </g>
 
             <text x="58" y="-14" fill="#F5A623" fontSize="10" fontFamily="monospace" fontWeight="600">
-              v0.3.13
+              v0.3.14
             </text>
           </g>
         </svg>
@@ -453,7 +453,7 @@ export function Hero() {
                 onClick={() => trackGithubClick("kode")}
                 className="underline decoration-[#7B2FBE]/50 underline-offset-4 transition-colors hover:text-[#1E0A33] dark:decoration-[#C58BF2]/50 dark:hover:text-white"
               >
-                v0.3.13 on GitHub
+                v0.3.14 on GitHub
               </a>
               ).
             </span>

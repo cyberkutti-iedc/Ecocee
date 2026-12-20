@@ -8,6 +8,7 @@ import {
   AlertCircle,
   Check,
   CheckCircle2,
+  ChevronRight,
   Clock,
   Copy,
   Loader2,
@@ -56,9 +57,16 @@ const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap" });
 
 const STORAGE_KEY_SOURCE = "kode.playground.source.v1";
 const STORAGE_KEY_OPT = "kode.playground.opt_level.v1";
+const LIVE_CHECK_DEBOUNCE_MS = 450;
+const MAX_CACHE_ENTRIES = 25;
 
 type BackendStatus = "connecting" | "ready" | "busy" | "rate_limited" | "offline";
 type ActiveAction = "run" | "check" | null;
+
+interface CachedResult {
+  compile: CompileResult;
+  execution: ExecutionResult | null;
+}
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -71,7 +79,8 @@ export function PlaygroundClient() {
 
   const [selectedExampleId, setSelectedExampleId] = useState<string>(defaultExample.id);
   const [source, setSource] = useState<string>(defaultExample.code);
-  const [optLevel, setOptLevel] = useState<OptLevel>("default");
+  // Default to "debug" for faster compilation on Render Free tier
+  const [optLevel, setOptLevel] = useState<OptLevel>("debug");
   const [argsRaw, setArgsRaw] = useState<string>("");
   const [stdin, setStdin] = useState<string>("");
   const [activeTab, setActiveTab] = useState<string>("output");
@@ -80,12 +89,17 @@ export function PlaygroundClient() {
 
   const [backendStatus, setBackendStatus] = useState<BackendStatus>("connecting");
   const [backendInfo, setBackendInfo] = useState<InfoResponse | null>(null);
-  const [backendLatencyMs, setBackendLatencyMs] = useState<number | null>(null);
+  const [pingLatencyMs, setPingLatencyMs] = useState<number | null>(null);
   const [backendCount] = useState<number>(() => getConfiguredBackends().length);
 
   const [runningAction, setRunningAction] = useState<ActiveAction>(null);
+  const [elapsedMs, setElapsedMs] = useState<number>(0);
+  const [liveChecking, setLiveChecking] = useState<boolean>(false);
+  const [isCachedResult, setIsCachedResult] = useState<boolean>(false);
+
   const [compileResult, setCompileResult] = useState<CompileResult | null>(null);
   const [executionResult, setExecutionResult] = useState<ExecutionResult | null>(null);
+  const [liveDiagnostics, setLiveDiagnostics] = useState<Diagnostic[]>([]);
   const [errorBanner, setErrorBanner] = useState<{
     title: string;
     message: string;
@@ -99,8 +113,11 @@ export function PlaygroundClient() {
   const editorRef = useRef<HTMLTextAreaElement | null>(null);
   const lineGutterRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const liveCheckAbortRef = useRef<AbortController | null>(null);
   const retryTimerRef = useRef<number | null>(null);
   const lastModeRef = useRef<"run" | "check">("run");
+  const infoFetchedRef = useRef<boolean>(false);
+  const resultCacheRef = useRef<Map<string, CachedResult>>(new Map());
 
   const limits: PlaygroundLimits = useMemo(
     () => ({
@@ -113,7 +130,24 @@ export function PlaygroundClient() {
   const sourceBytes = useMemo(() => utf8ByteLength(source), [source]);
   const parsedArgs = useMemo(() => parseArgsLine(argsRaw), [argsRaw]);
   const lineCount = useMemo(() => Math.max(1, source.split("\n").length), [source]);
-  const diagnostics: Diagnostic[] = compileResult?.diagnostics ?? [];
+
+  const diagnostics: Diagnostic[] =
+    compileResult && compileResult.diagnostics.length > 0
+      ? compileResult.diagnostics
+      : liveDiagnostics;
+
+  const diagnosticByLine = useMemo(() => {
+    const map = new Map<number, "error" | "warning">();
+    for (const d of diagnostics) {
+      if (d.line && d.line > 0) {
+        const prev = map.get(d.line);
+        if (d.severity === "error" || !prev) {
+          map.set(d.line, d.severity === "error" ? "error" : "warning");
+        }
+      }
+    }
+    return map;
+  }, [diagnostics]);
 
   // Load persisted snippet from localStorage on mount
   useEffect(() => {
@@ -153,42 +187,128 @@ export function PlaygroundClient() {
     }
   }, [optLevel]);
 
-  // Eager non-blocking pre-warm on mount: GET /api/v1/ping and GET /api/v1/info
-  const warmBackend = useCallback(async () => {
+  // Fetch /api/v1/info in the background (or lazily when Options tab opens)
+  const fetchInfo = useCallback(async (signal?: AbortSignal) => {
+    if (infoFetchedRef.current) return;
+    infoFetchedRef.current = true;
+    try {
+      const infoRes = await playgroundClient.info(signal);
+      setBackendInfo(infoRes.data);
+    } catch {
+      infoFetchedRef.current = false;
+    }
+  }, []);
+
+  // Split /ping (instant liveness badge) vs /info (background compiler metadata)
+  useEffect(() => {
     const controller = new AbortController();
     setBackendStatus("connecting");
 
-    try {
-      const pingRes = await playgroundClient.ping(controller.signal);
-      setBackendLatencyMs(pingRes.latencyMs);
-      setBackendStatus("ready");
-
-      try {
-        const infoRes = await playgroundClient.info(controller.signal);
-        setBackendInfo(infoRes.data);
-      } catch {
-        // Non-fatal
-      }
-    } catch (err) {
-      if (err instanceof PlaygroundApiError && err.code === "ABORTED") return;
-      if (err instanceof PlaygroundApiError && err.code === "SERVICE_BUSY") {
-        setBackendStatus("busy");
-      } else if (err instanceof PlaygroundApiError && err.code === "RATE_LIMITED") {
-        setBackendStatus("rate_limited");
-        if (err.retryAfterSecs && err.retryAfterSecs > 0) {
-          setRateLimitSecs(err.retryAfterSecs);
+    playgroundClient
+      .ping(controller.signal)
+      .then((pingRes) => {
+        setPingLatencyMs(pingRes.latencyMs);
+        setBackendStatus("ready");
+        void fetchInfo(controller.signal);
+      })
+      .catch((err) => {
+        if (err instanceof PlaygroundApiError && err.code === "ABORTED") return;
+        if (err instanceof PlaygroundApiError && err.code === "SERVICE_BUSY") {
+          setBackendStatus("busy");
+        } else if (err instanceof PlaygroundApiError && err.code === "RATE_LIMITED") {
+          setBackendStatus("rate_limited");
+          if (err.retryAfterSecs && err.retryAfterSecs > 0) {
+            setRateLimitSecs(err.retryAfterSecs);
+          }
+        } else {
+          setBackendStatus("offline");
         }
-      } else {
-        setBackendStatus("offline");
-      }
-    }
+      });
 
     return () => controller.abort();
-  }, []);
+  }, [fetchInfo]);
 
+  // Lazily fetch /info when opening Options tab if not yet loaded
   useEffect(() => {
-    void warmBackend();
-  }, [warmBackend]);
+    if (activeTab === "options" && !backendInfo) {
+      void fetchInfo();
+    }
+  }, [activeTab, backendInfo, fetchInfo]);
+
+  // Ticking elapsed ms counter while Run/Check is in progress
+  useEffect(() => {
+    if (!runningAction) {
+      setElapsedMs(0);
+      return;
+    }
+    const started = performance.now();
+    const id = window.setInterval(() => {
+      setElapsedMs(Math.round(performance.now() - started));
+    }, 50);
+    return () => window.clearInterval(id);
+  }, [runningAction]);
+
+  // Debounced live Check (check_only: true) 450ms after typing inactivity
+  useEffect(() => {
+    if (runningAction || rateLimitSecs > 0) return;
+
+    const validation = validatePlaygroundInput(
+      { source, optLevel, checkOnly: true },
+      limits
+    );
+    if (!validation.ok) {
+      setLiveDiagnostics([]);
+      return;
+    }
+
+    const cacheKey = JSON.stringify({
+      mode: "check",
+      source,
+      opt_level: optLevel,
+      args: [],
+      stdin: "",
+    });
+    const cached = resultCacheRef.current.get(cacheKey);
+    if (cached) {
+      setLiveDiagnostics(cached.compile.diagnostics);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      liveCheckAbortRef.current?.abort();
+      const controller = new AbortController();
+      liveCheckAbortRef.current = controller;
+      setLiveChecking(true);
+
+      playgroundClient
+        .compile({ source, opt_level: optLevel, check_only: true }, controller.signal)
+        .then(({ data }) => {
+          setLiveDiagnostics(data.compile.diagnostics);
+          if (resultCacheRef.current.size >= MAX_CACHE_ENTRIES) {
+            const firstKey = resultCacheRef.current.keys().next().value;
+            if (firstKey !== undefined) resultCacheRef.current.delete(firstKey);
+          }
+          resultCacheRef.current.set(cacheKey, {
+            compile: data.compile,
+            execution: null,
+          });
+        })
+        .catch(() => {
+          // Live background check failures stay silent so typing isn't interrupted
+        })
+        .finally(() => {
+          if (liveCheckAbortRef.current === controller) {
+            liveCheckAbortRef.current = null;
+            setLiveChecking(false);
+          }
+        });
+    }, LIVE_CHECK_DEBOUNCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+      liveCheckAbortRef.current?.abort();
+    };
+  }, [source, optLevel, limits, runningAction, rateLimitSecs]);
 
   // Cooldown countdown on HTTP 429 RATE_LIMITED
   useEffect(() => {
@@ -208,6 +328,7 @@ export function PlaygroundClient() {
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
+      liveCheckAbortRef.current?.abort();
       if (retryTimerRef.current !== null) window.clearTimeout(retryTimerRef.current);
     };
   }, []);
@@ -223,9 +344,17 @@ export function PlaygroundClient() {
     setRunningAction(null);
   }, []);
 
+  const storeInCache = (key: string, value: CachedResult) => {
+    if (resultCacheRef.current.size >= MAX_CACHE_ENTRIES) {
+      const firstKey = resultCacheRef.current.keys().next().value;
+      if (firstKey !== undefined) resultCacheRef.current.delete(firstKey);
+    }
+    resultCacheRef.current.set(key, value);
+  };
+
   const runRequest = useCallback(
     async (mode: "run" | "check", attempt = 0) => {
-      if (rateLimitSecs > 0) return;
+      if (rateLimitSecs > 0 || runningAction) return;
 
       lastModeRef.current = mode;
       const checkOnly = mode === "check";
@@ -243,28 +372,55 @@ export function PlaygroundClient() {
         return;
       }
 
+      const cacheKey = JSON.stringify({
+        mode,
+        source,
+        opt_level: optLevel,
+        args: checkOnly ? [] : validation.args,
+        stdin: checkOnly ? "" : stdin,
+      });
+
+      const cached = resultCacheRef.current.get(cacheKey);
+      if (cached) {
+        setErrorBanner(null);
+        setHighlightedLine(null);
+        setIsCachedResult(true);
+        setCompileResult(cached.compile);
+        setExecutionResult(cached.execution);
+        setLiveDiagnostics(cached.compile.diagnostics);
+        setActiveTab(
+          !cached.compile.success && cached.compile.diagnostics.length > 0
+            ? "diagnostics"
+            : "output"
+        );
+        return;
+      }
+
+      liveCheckAbortRef.current?.abort();
       cancelInFlight();
       const controller = new AbortController();
       abortRef.current = controller;
 
       setRunningAction(mode);
+      setIsCachedResult(false);
       setErrorBanner(null);
       setHighlightedLine(null);
 
       try {
         if (checkOnly) {
-          const { data, latencyMs } = await playgroundClient.compile(
+          const { data } = await playgroundClient.compile(
             { source, opt_level: optLevel, check_only: true },
             controller.signal
           );
-          setBackendLatencyMs(latencyMs);
           setBackendStatus("ready");
           setRetryAttempt(0);
           setCompileResult(data.compile);
           setExecutionResult(null);
+          setLiveDiagnostics(data.compile.diagnostics);
+          storeInCache(cacheKey, { compile: data.compile, execution: null });
           setActiveTab(data.compile.diagnostics.length > 0 ? "diagnostics" : "output");
         } else {
-          const { data, latencyMs } = await playgroundClient.execute(
+          const { data } = await playgroundClient.execute(
             {
               source,
               opt_level: optLevel,
@@ -273,11 +429,12 @@ export function PlaygroundClient() {
             },
             controller.signal
           );
-          setBackendLatencyMs(latencyMs);
           setBackendStatus("ready");
           setRetryAttempt(0);
           setCompileResult(data.compile);
           setExecutionResult(data.execution);
+          setLiveDiagnostics(data.compile.diagnostics);
+          storeInCache(cacheKey, { compile: data.compile, execution: data.execution });
           setActiveTab(
             !data.compile.success && data.compile.diagnostics.length > 0
               ? "diagnostics"
@@ -338,7 +495,7 @@ export function PlaygroundClient() {
         }
       }
     },
-    [source, argsRaw, stdin, optLevel, limits, rateLimitSecs, cancelInFlight]
+    [source, argsRaw, stdin, optLevel, limits, rateLimitSecs, runningAction, cancelInFlight]
   );
 
   const scheduleBusyRetry = useCallback(() => {
@@ -380,6 +537,8 @@ export function PlaygroundClient() {
     setStdin("");
     setCompileResult(null);
     setExecutionResult(null);
+    setLiveDiagnostics([]);
+    setIsCachedResult(false);
     setErrorBanner(null);
     setHighlightedLine(null);
   };
@@ -443,8 +602,8 @@ export function PlaygroundClient() {
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[#2FCB9F]" aria-hidden="true" />
           <span>
-            {backendInfo?.compiler_version ?? "Ready"}
-            {backendLatencyMs !== null ? ` · ${backendLatencyMs}ms` : ""}
+            {backendInfo?.compiler_version ?? "kode 0.3.14"}
+            {pingLatencyMs !== null ? ` · ${pingLatencyMs}ms` : ""}
           </span>
         </Badge>
       );
@@ -682,7 +841,15 @@ export function PlaygroundClient() {
             className="flex min-h-[380px] flex-col overflow-hidden rounded-xl border border-[rgba(30,10,51,0.16)] bg-[#1B0B2E] shadow-sm dark:border-[rgba(244,236,252,0.14)] dark:bg-[#130722] lg:min-h-[540px]"
           >
             <div className="flex items-center justify-between border-b border-[rgba(244,236,252,0.1)] bg-[#140823] px-4 py-2 font-mono text-[11px] text-[#BBA6D4] dark:bg-[#0D0518]">
-              <span>main.kode</span>
+              <div className="flex items-center gap-2">
+                <span>main.kode</span>
+                {liveChecking && (
+                  <span className="inline-flex items-center gap-1 text-[#C58BF2]">
+                    <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                    checking
+                  </span>
+                )}
+              </div>
               <div className="flex items-center gap-3">
                 <span className="hidden sm:inline opacity-75">⌘/Ctrl + Enter</span>
                 <span
@@ -699,17 +866,27 @@ export function PlaygroundClient() {
               <div
                 ref={lineGutterRef}
                 aria-hidden="true"
-                className={`${mono.className} select-none overflow-hidden border-r border-[rgba(244,236,252,0.08)] bg-[#140823] py-4 pl-3 pr-3 text-right text-[13.5px] leading-[24px] text-[#8B73A8] dark:bg-[#0D0518]`}
+                className={`${mono.className} select-none overflow-hidden border-r border-[rgba(244,236,252,0.08)] bg-[#140823] py-4 pl-2.5 pr-3 text-right text-[13.5px] leading-[24px] text-[#8B73A8] dark:bg-[#0D0518]`}
               >
                 {Array.from({ length: lineCount }, (_, idx) => {
                   const ln = idx + 1;
                   const isHighlighted = highlightedLine === ln;
+                  const diagSeverity = diagnosticByLine.get(ln);
                   return (
                     <div
                       key={ln}
-                      className={isHighlighted ? "rounded bg-[#7B2FBE]/45 px-1 text-[#FFE0A6]" : ""}
+                      className={`flex items-center justify-end gap-1.5 ${
+                        isHighlighted ? "rounded bg-[#7B2FBE]/45 px-1 text-[#FFE0A6]" : ""
+                      }`}
                     >
-                      {ln}
+                      {diagSeverity && (
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            diagSeverity === "error" ? "bg-[#FF6F83]" : "bg-[#F5A623]"
+                          }`}
+                        />
+                      )}
+                      <span>{ln}</span>
                     </div>
                   );
                 })}
@@ -721,6 +898,7 @@ export function PlaygroundClient() {
                 onChange={(e) => {
                   setSource(e.target.value);
                   setSelectedExampleId("custom");
+                  setIsCachedResult(false);
                   if (highlightedLine !== null) setHighlightedLine(null);
                 }}
                 onKeyDown={handleEditorKeyDown}
@@ -760,7 +938,15 @@ export function PlaygroundClient() {
                 </TabsList>
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {compileResult && (
+                  {isCachedResult && (
+                    <Badge
+                      variant="outline"
+                      className="border-[#2FCB9F]/45 bg-[#2FCB9F]/10 font-mono text-[10px] text-[#0B5A44] dark:text-[#A9F2DD]"
+                    >
+                      Cached · 0ms
+                    </Badge>
+                  )}
+                  {compileResult && !isCachedResult && (
                     <Badge
                       variant="outline"
                       className="border-[rgba(30,10,51,0.14)] font-mono text-[10px] text-[#5B4378] dark:border-[rgba(244,236,252,0.16)] dark:text-[#BBA6D4]"
@@ -795,7 +981,14 @@ export function PlaygroundClient() {
                 {runningAction ? (
                   <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[rgba(30,10,51,0.16)] bg-[#F4F0F7] p-6 text-center text-sm text-[#5B4378] dark:border-[rgba(244,236,252,0.16)] dark:bg-[#12081F] dark:text-[#BBA6D4]">
                     <Loader2 className="h-5 w-5 animate-spin text-[#7B2FBE] dark:text-[#C58BF2]" />
-                    <p>{runningAction === "check" ? "Checking…" : "Compiling & running…"}</p>
+                    <p className="font-medium">
+                      {runningAction === "check"
+                        ? "Type-checking…"
+                        : "Compiling & linking…"}
+                    </p>
+                    <span className="font-mono text-xs tabular-nums opacity-80">
+                      {elapsedMs}ms
+                    </span>
                   </div>
                 ) : !compileResult && !executionResult ? (
                   <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[rgba(30,10,51,0.16)] bg-[#F4F0F7] p-6 text-center text-sm text-[#5B4378] dark:border-[rgba(244,236,252,0.16)] dark:bg-[#12081F] dark:text-[#BBA6D4]">
@@ -838,16 +1031,16 @@ export function PlaygroundClient() {
                       </div>
                     )}
 
-                    {(executionResult?.stderr || compileResult?.stderr) && (
+                    {executionResult?.stderr && (
                       <div className="overflow-hidden rounded-lg border border-[#FF6F83]/40 bg-[#FF6F83]/10">
                         <div className="flex items-center justify-between border-b border-[#FF6F83]/30 bg-[#FF6F83]/15 px-3.5 py-1.5 font-mono text-[11px] text-[#7A1023] dark:text-[#FFC5CE]">
-                          <span>{executionResult?.stderr ? "stderr" : "compiler log"}</span>
-                          {executionResult?.stderr_truncated && <span>truncated</span>}
+                          <span>stderr</span>
+                          {executionResult.stderr_truncated && <span>truncated</span>}
                         </div>
                         <pre
                           className={`${mono.className} max-h-[240px] overflow-auto p-4 text-[12.5px] leading-5 text-[#7A1023] dark:text-[#FFC5CE] whitespace-pre-wrap break-words`}
                         >
-                          <code>{executionResult?.stderr || compileResult?.stderr}</code>
+                          <code>{executionResult.stderr}</code>
                         </pre>
                       </div>
                     )}
@@ -862,9 +1055,24 @@ export function PlaygroundClient() {
                       <Alert variant="success">
                         <AlertTitle>Check passed</AlertTitle>
                         <AlertDescription>
-                          Zero errors reported in {compileResult.duration_ms}ms.
+                          Zero errors reported{isCachedResult ? " (cached)." : ` in ${compileResult.duration_ms}ms.`}
                         </AlertDescription>
                       </Alert>
+                    )}
+
+                    {/* Collapsed-by-default Compiler log */}
+                    {compileResult?.stderr && (
+                      <details className="group rounded-lg border border-[rgba(30,10,51,0.14)] bg-[#F4F0F7] dark:border-[rgba(244,236,252,0.14)] dark:bg-[#12081F]">
+                        <summary className="flex cursor-pointer list-none items-center gap-1.5 px-3.5 py-2 font-mono text-[11px] font-medium text-[#5B4378] dark:text-[#BBA6D4]">
+                          <ChevronRight className="h-3.5 w-3.5 transition-transform group-open:rotate-90" />
+                          <span>Compiler log</span>
+                        </summary>
+                        <pre
+                          className={`${mono.className} max-h-[200px] overflow-auto border-t border-[rgba(30,10,51,0.1)] p-3.5 text-[12px] leading-5 text-[#1E0A33] dark:border-[rgba(244,236,252,0.1)] dark:text-[#F4ECFC] whitespace-pre-wrap break-words`}
+                        >
+                          <code>{compileResult.stderr}</code>
+                        </pre>
+                      </details>
                     )}
                   </div>
                 )}
@@ -931,7 +1139,7 @@ export function PlaygroundClient() {
                   >
                     Optimization level
                   </label>
-                  <div className="w-[160px]">
+                  <div className="w-[180px]">
                     <Select
                       value={optLevel}
                       onValueChange={(value) => setOptLevel(value as OptLevel)}
@@ -940,8 +1148,8 @@ export function PlaygroundClient() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
+                        <SelectItem value="debug">debug (fastest)</SelectItem>
                         <SelectItem value="default">default</SelectItem>
-                        <SelectItem value="debug">debug</SelectItem>
                         <SelectItem value="release">release</SelectItem>
                       </SelectContent>
                     </Select>
@@ -967,7 +1175,10 @@ export function PlaygroundClient() {
                     id="playground-args"
                     type="text"
                     value={argsRaw}
-                    onChange={(e) => setArgsRaw(e.target.value)}
+                    onChange={(e) => {
+                      setArgsRaw(e.target.value);
+                      setIsCachedResult(false);
+                    }}
                     placeholder='e.g. --name "Asha"'
                     className={`${mono.className} w-full rounded-md border border-[rgba(30,10,51,0.18)] bg-white px-3 py-2 text-xs text-[#1E0A33] placeholder:text-[#8B73A8] focus:outline-none focus:ring-2 focus:ring-[#7B2FBE]/40 dark:border-[rgba(244,236,252,0.18)] dark:bg-[#12081F] dark:text-[#F4ECFC] dark:focus:ring-[#C58BF2]/40`}
                   />
@@ -979,13 +1190,30 @@ export function PlaygroundClient() {
                   </label>
                   <textarea
                     id="playground-stdin"
-                    rows={5}
+                    rows={4}
                     value={stdin}
-                    onChange={(e) => setStdin(e.target.value)}
+                    onChange={(e) => {
+                      setStdin(e.target.value);
+                      setIsCachedResult(false);
+                    }}
                     placeholder="Optional input passed to your program…"
                     className={`${mono.className} w-full rounded-md border border-[rgba(30,10,51,0.18)] bg-white p-3 text-xs text-[#1E0A33] placeholder:text-[#8B73A8] focus:outline-none focus:ring-2 focus:ring-[#7B2FBE]/40 dark:border-[rgba(244,236,252,0.18)] dark:bg-[#12081F] dark:text-[#F4ECFC] dark:focus:ring-[#C58BF2]/40`}
                   />
                 </div>
+
+                {backendInfo && (
+                  <div className="rounded-lg border border-[rgba(30,10,51,0.12)] bg-[#F4F0F7] p-3 font-mono text-[11px] text-[#5B4378] dark:border-[rgba(244,236,252,0.12)] dark:bg-[#12081F] dark:text-[#BBA6D4]">
+                    <div>
+                      target: {backendInfo.target_arch}-{backendInfo.target_os}
+                    </div>
+                    <div>
+                      sandbox:{" "}
+                      {typeof backendInfo.sandbox === "string"
+                        ? backendInfo.sandbox
+                        : String((backendInfo.sandbox as Record<string, unknown>)?.mode ?? "rlimit")}
+                    </div>
+                  </div>
+                )}
               </TabsContent>
             </Tabs>
           </section>
@@ -999,7 +1227,7 @@ export function PlaygroundClient() {
             {backendInfo?.target_arch ? ` · ${backendInfo.target_arch}-${backendInfo.target_os}` : ""}
           </span>
           <span>
-            {backendCount} backend{backendCount === 1 ? "" : "s"}
+            {backendCount} backend{backendCount === 1 ? "" : "s"} · opt={optLevel}
           </span>
         </footer>
       </main>

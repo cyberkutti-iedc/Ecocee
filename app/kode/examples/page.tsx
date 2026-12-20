@@ -3,7 +3,7 @@ import { loadKodeExamples } from "@/lib/kode-examples";
 import { ExamplesClient } from "../../_components/ExamplesClient";
 
 const URL = "https://kode.ecocee.in/examples";
-const TITLE = "Kode Examples — Official Programs & CLI Apps (v0.3.13) | Ecocee";
+const TITLE = "Kode Examples — Official Programs & CLI Apps (v0.3.14) | Ecocee";
 const DESC =
   "Browse all 14 official Kode programs: hello world, language tour, CSV reporting, concurrent channel pipelines, task store CLI, double-entry ledger, JSON HTTP API, and PostgreSQL client.";
 
