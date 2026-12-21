@@ -19,8 +19,8 @@ import {
 
 /**
  * Kode landing page sections below hero.tsx.
- * Updated for Kode v0.3.14 (beta, ABI 0006, Apache-2.0) with beginner tour,
- * benchmarks, v0.3.14 downloads, beta limitations, and links to /kode/guide.
+ * Updated for Kode v0.3.15 (beta, ABI 0006, Apache-2.0) with beginner tour,
+ * benchmarks, v0.3.15 downloads, beta limitations, and links to /kode/guide.
  */
 
 const sans = Figtree({ subsets: ["latin"], display: "swap" });
@@ -28,7 +28,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap" });
 
 const GH = "https://github.com/ecocee/Kode";
 const DOC = `${GH}/blob/main/docs`;
-const VERSION = "0.3.14";
+const VERSION = "0.3.15";
 
 const wrap = "mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10";
 const h2 = "text-[clamp(1.9rem,3.6vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.03em]";
@@ -552,7 +552,7 @@ export function Agents() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. Install, Setup & Release v0.3.14 Downloads                       */
+/* 6. Install, Setup & Release v0.3.15 Downloads                       */
 /* ------------------------------------------------------------------ */
 
 type Platform = "mac" | "linux" | "windows";
@@ -1023,7 +1023,7 @@ export function KodeFAQ() {
     },
     {
       q: "Is Kode production-ready or still in beta?",
-      a: "Kode is in beta (v0.3.14, Runtime ABI 0006, 57 exported extern \"C\" functions, < 1 MB stripped binary). macOS arm64 and Linux x86-64 are tested; Windows is a preview target, and the self-hosted compiler is front-end only.",
+      a: "Kode is in beta (v0.3.15, Runtime ABI 0006, 57 exported extern \"C\" functions, < 1 MB stripped binary). macOS arm64 and Linux x86-64 are tested; Windows is a preview target, and the self-hosted compiler is front-end only.",
     },
     {
       q: "What are the current limitations?",

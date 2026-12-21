@@ -602,7 +602,7 @@ export function PlaygroundClient() {
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[#2FCB9F]" aria-hidden="true" />
           <span>
-            {backendInfo?.compiler_version ?? "kode 0.3.14"}
+            {backendInfo?.compiler_version ?? "kode 0.3.15"}
             {pingLatencyMs !== null ? ` · ${pingLatencyMs}ms` : ""}
           </span>
         </Badge>

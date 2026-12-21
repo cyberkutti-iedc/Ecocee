@@ -46,9 +46,10 @@ loop appends many pieces, push them into a builder and call `build()` once.
 
 | Lists and maps | |
 |---|---|
-| `xs.sort()` | for `[int]`, `[float]`, `[string]` |
-| `xs.pop()` `xs.clear()` `xs.reverse()` | not for `[bool]` |
-| `xs.contains(v)` `xs.index_of(v)` | for `[int]`, `[float]`, `[string]`; `index_of` is -1 when missing |
+| `xs.sort()` | for `[int]`, `[float]`, `[string]`, `[bool]` |
+| `xs.pop()` `xs.clear()` `xs.reverse()` | now also for `[bool]` |
+| `xs.contains(v)` `xs.index_of(v)` | for `[int]`, `[float]`, `[string]`, `[bool]`; `index_of` is -1 when missing |
+| List methods on `[int?]`, `[float?]`, `[bool?]` | now work and return correct values |
 | `xs.insert(i, v)` `xs.remove_at(i)` | raise an error when the index is out of range |
 | `xs.first()` `xs.last()` | the item, or a catchable error on an empty list |
 | `words.join(sep)` | for `[string]` |
