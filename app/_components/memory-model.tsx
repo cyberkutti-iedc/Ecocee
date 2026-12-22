@@ -64,7 +64,7 @@ export function MemoryModel() {
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#5B4378] dark:text-[#BBA6D4] sm:text-[17px]">
             Every value carries a reference count. When the count reaches zero the
             value is freed at once. Adjust the counts below to see deterministic
-            cleanup. (Weak references for cycles are planned for v0.4.0.)
+            cleanup. (`weak` class fields, ADR 0038, let you break cycles; unbroken strong cycles still leak, because there is no cycle collector.)
           </p>
         </div>
 

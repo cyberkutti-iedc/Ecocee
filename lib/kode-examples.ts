@@ -118,6 +118,14 @@ const EXAMPLE_DEFS: Omit<KodeExampleItem, "code" | "githubUrl">[] = [
     summary: "PostgreSQL client with parameterized queries, NULL handling, and caught errors (migrating to kode-pg).",
     runCommand: "kode run examples/db/postgres.kode",
   },
+  {
+    id: "overview",
+    file: "std/overview.kode",
+    title: "Standard Library Overview",
+    category: "std",
+    summary: "A tour of the standard library: math, strings, collections, JSON, time, and encoding.",
+    runCommand: "kode run examples/std/overview.kode",
+  },
 ];
 
 export function loadKodeExamples(): KodeExampleItem[] {

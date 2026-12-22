@@ -528,7 +528,7 @@ export function Hero() {
           </div>
 
           <p className="mt-4 text-xs text-[#5B4378] dark:text-[#BBA6D4]">
-            Free and open source (Apache-2.0). Needs Rust 1.91+ and a C compiler. Windows support is a preview.
+            Free and open source (Apache-2.0). The installer needs nothing pre-installed and installs clang if it is missing. Rust 1.91+ is only needed to build from source. Windows support is a preview.
           </p>
         </div>
 

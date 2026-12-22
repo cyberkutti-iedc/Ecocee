@@ -172,7 +172,7 @@ export function Code() {
 type BenchSortKey = "default" | "kodeMs" | "cMs" | "goMs" | "rssMb";
 
 const INITIAL_BENCHMARKS = [
-  { name: "fib(38)", kode: "4 ms", kodeMs: 4, c: "59 ms", cMs: 59, go: "145 ms", goMs: 145, node: "366 ms", py: "3,115 ms", rss: "1.77 MB", rssMb: 1.77 },
+  { name: "fib(38)", kode: "67 ms", kodeMs: 67, c: "58 ms", cMs: 58, go: "90 ms", goMs: 90, node: "195 ms", py: "4,768 ms", rss: "1.94 MB", rssMb: 1.94 },
   { name: "loop_mod", kode: "12 ms", kodeMs: 12, c: "12 ms", cMs: 12, go: "30 ms", goMs: 30, node: "52 ms", py: "4,011 ms", rss: "1.77 MB", rssMb: 1.77 },
   { name: "mandel", kode: "17 ms", kodeMs: 17, c: "13 ms", cMs: 13, go: "15 ms", goMs: 15, node: "34 ms", py: "1,062 ms", rss: "1.76 MB", rssMb: 1.76 },
   { name: "collatz", kode: "255 ms", kodeMs: 255, c: "221 ms", cMs: 221, go: "298 ms", goMs: 298, node: "2,249 ms", py: "14,429 ms", rss: "1.76 MB", rssMb: 1.76 },
@@ -214,7 +214,7 @@ export function Speed() {
     { val: 1.01, decimals: 2, suffix: "×", label: "vs C (-O2) on tight loops" },
     { val: 295, decimals: 0, suffix: " KB", label: "Release binary size (stripped)" },
     { val: 1.76, decimals: 2, suffix: " MB", label: "Peak memory (vs Python 14.5 MB, Node 48 MB)" },
-    { val: 0.01, decimals: 2, suffix: "×", label: "StringBuilder vs + text concat" },
+    { val: 75, decimals: 0, suffix: "×", label: "StringBuilder faster than + text concat (2.6 ms vs 194.6 ms)" },
   ];
 
   return (
@@ -385,7 +385,7 @@ export function Speed() {
           </AnimatePresence>
         )}
         <p className="mt-4 border-t border-white/10 pt-4 text-xs text-[#BBA6D4]">
-          Note: In <code className="font-mono text-[#F5A623]">fib(38)</code>, Kode&apos;s optimizer inlines one recursive step before LLVM; <code className="font-mono text-[#F5A623]">sieve</code> is a known outlier. Full numbers and unoptimized runs are in <code className="font-mono text-[#F5A623]">benchmarks/report.md</code>.
+          Note: <code className="font-mono text-[#F5A623]">fib(38)</code> was measured with its input read at runtime (argv, so it cannot be constant-folded) on an Apple M5 (10 cores, macOS 27.2 / arm64) with hyperfine 2.0.0: <code className="font-mono text-[#F5A623]">hyperfine --warmup 1 --runs 5 &apos;/tmp/fib_kode 38&apos; &apos;/tmp/fib_c 38&apos; &apos;/tmp/fib_go 38&apos; &apos;node benchmarks/fib/main.js 38&apos; &apos;python3 benchmarks/fib/main.py 38&apos;</code>. Kode&apos;s optimizer still inlines one recursive step before LLVM; <code className="font-mono text-[#F5A623]">sieve</code> is a known outlier. Full numbers and unoptimized runs are in <code className="font-mono text-[#F5A623]">benchmarks/report.md</code>.
         </p>
       </div>
     </Sec>
@@ -418,19 +418,19 @@ export function Inside() {
     },
     {
       title: "Examples",
-      desc: "14 verified programs: CLI tools, HTTP Router API, channels, and PostgreSQL.",
+      desc: "15 verified programs: CLI tools, HTTP Router API, channels, PostgreSQL, and the standard library.",
       href: "/kode/examples",
       internal: true,
     },
     {
       title: "Error Index",
-      desc: "All 98 compiler error codes explained, also via kode explain.",
+      desc: "All 106 compiler error codes explained, also via kode explain.",
       href: `${DOC}/reference/errors/index.md`,
       internal: false,
     },
     {
       title: "ADRs & Status",
-      desc: "56 architecture decisions, platform support, and measured compiler limits.",
+      desc: "64 architecture decisions, platform support, and measured compiler limits.",
       href: `${DOC}/STATUS.md`,
       internal: false,
     },
@@ -516,7 +516,7 @@ export function Agents() {
             Clear errors for humans and AI agents.
           </h2>
           <p className={lead}>
-            JSON error output (<code className="font-mono text-sm">--format=json</code>), 98 documented error codes with hints, and a stdio language server (<code className="font-mono text-sm">kode lsp</code>) let AI coding tools inspect and fix code on their own.
+            JSON error output (<code className="font-mono text-sm">--format=json</code>), 106 documented error codes with hints, and a stdio language server (<code className="font-mono text-sm">kode lsp</code>) let AI coding tools inspect and fix code on their own.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a
@@ -836,6 +836,19 @@ export function Start() {
         )}
       </div>
 
+      {/* Use a coding agent */}
+      <div className="mt-8 flex flex-col justify-between gap-4 border border-[#1E0A33]/10 bg-white p-6 dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E] sm:flex-row sm:items-center">
+        <div className="max-w-xl">
+          <h3 className="text-lg font-semibold tracking-tight">Use a coding agent</h3>
+          <p className={`mt-1 text-sm ${muted}`}>
+            Paste this line into your coding agent to install Kode and verify the setup.
+          </p>
+        </div>
+        <div className="min-w-[300px]">
+          <Copy text="Read https://kode.ecocee.in/setup.md and set up Kode." />
+        </div>
+      </div>
+
       {/* Official VS Code Extension */}
       <div className="mt-8 flex flex-col justify-between gap-6 border border-[#1E0A33]/10 bg-white p-6 dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E] lg:flex-row lg:items-center">
         <div className="max-w-xl">
@@ -931,13 +944,13 @@ export function Roadmap() {
     {
       tag: "Next",
       version: "v0.4.0-alpha",
-      body: "Weak references for cycle safety, bundled LLVM 21.1 toolchain, and expanded standard library.",
+      body: "Bundled LLVM 21.1 toolchain and expanded standard library.",
       current: false,
     },
     {
       tag: "Goal",
-      version: "v1.0",
-      body: "Self-hosting compiler written in Kode, verified Windows binaries, and stable v1.0 spec.",
+      version: "Long-term",
+      body: "Self-hosting compiler written in Kode, verified Windows binaries, and a stable spec.",
       current: false,
     },
   ];
@@ -1019,7 +1032,7 @@ export function KodeFAQ() {
     },
     {
       q: "How do I install Kode on macOS, Linux, or Windows?",
-      a: "On macOS and Linux, run curl -fsSL https://kode.ecocee.in/setup.sh | sh. On Windows (preview), run irm https://kode.ecocee.in/setup.ps1 | iex or download Kode-Setup.exe.",
+      a: "On macOS and Linux, run curl -fsSL https://kode.ecocee.in/setup.sh | sh. On Windows (preview), run irm https://kode.ecocee.in/setup.ps1 | iex or download Kode-Setup.exe. Coding agents can read https://kode.ecocee.in/setup.md.",
     },
     {
       q: "Is Kode production-ready or still in beta?",
@@ -1027,7 +1040,7 @@ export function KodeFAQ() {
     },
     {
       q: "What are the current limitations?",
-      a: "No JIT or shared runtime, reference counting with weak for cycles, wrapping integer overflow, no C FFI ownership boundary, no DWARF or backtraces, self-hosted compiler is front-end only, Windows is a preview target, and PostgreSQL ships as an official-package design (docs/database.md). See docs/planning/PRODUCTION_READINESS.md.",
+      a: "No JIT or shared runtime, reference counting with `weak` fields to break cycles (unbroken strong cycles leak; there is no cycle collector), checked arithmetic by default, no C FFI ownership boundary, no DWARF or backtraces, self-hosted compiler is front-end only, Windows is a preview target, and PostgreSQL ships as an official-package design (docs/database.md). See docs/planning/PRODUCTION_READINESS.md.",
     },
     {
       q: "What license is Kode under?",

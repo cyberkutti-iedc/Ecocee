@@ -46,7 +46,7 @@ Kode is developed and published by Ecocee.
 
 ## Kode — Programming Language
 
-Kode is a statically typed, ahead-of-time compiled programming language developed by Ecocee. It compiles through LLVM to a single native executable with deterministic reference counting (no garbage collector) and structured JSON compiler diagnostics for coding agents. Current version: 0.3.14 (beta, Runtime ABI 0006), Apache-2.0 licensed.
+Kode is a statically typed, ahead-of-time compiled programming language developed by Ecocee. It compiles through LLVM to a single native executable with deterministic reference counting (no garbage collector) and structured JSON compiler diagnostics for coding agents. Current version: 0.3.15 (beta, Runtime ABI 0006), Apache-2.0 licensed.
 
 - Website: https://kode.ecocee.in/
 - Documentation: https://kode.ecocee.in/guide
@@ -80,7 +80,7 @@ No.
 
 ### Is Kode production-ready?
 
-Kode is in beta (v0.3.14). Prebuilt releases: macOS arm64 (tested), Linux x86-64 (tested), Windows x86-64 (preview). Linux arm64 and macOS Intel build from source.
+Kode is in beta (v0.3.15). Prebuilt releases: macOS arm64 (tested), Linux x86-64 (tested), Windows x86-64 (preview). Linux arm64 and macOS Intel build from source.
 
 ### Which operating systems does Kode support?
 
@@ -103,7 +103,7 @@ Kode aims for high-level readability with native performance via LLVM, with no G
 
 ### Capabilities status
 
-- Implemented: static typing, AOT compilation via LLVM, reference-counted memory, tasks/channels, HTTP, PostgreSQL client, JSON diagnostics, language server, 98 compiler error codes.
+- Implemented: static typing, AOT compilation via LLVM, reference-counted memory, tasks/channels, HTTP, PostgreSQL client, JSON diagnostics, language server, 106 compiler error codes.
 - Preview: Windows x86-64 builds.
 - Not used: garbage collector, JIT, interpreted mode.
 

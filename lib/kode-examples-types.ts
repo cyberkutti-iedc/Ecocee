@@ -4,7 +4,8 @@ export type ExampleCategory =
   | "data"
   | "concurrency"
   | "apps"
-  | "web-db";
+  | "web-db"
+  | "std";
 
 export interface KodeExampleItem {
   id: string;
@@ -24,5 +25,6 @@ export const EXAMPLE_CATEGORIES: { id: ExampleCategory; label: string }[] = [
   { id: "concurrency", label: "Concurrency" },
   { id: "apps", label: "Applications" },
   { id: "web-db", label: "Web & DB" },
+  { id: "std", label: "Standard Library" },
 ];
 
