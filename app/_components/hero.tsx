@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Figtree, JetBrains_Mono } from "next/font/google";
 import { motion, useReducedMotion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { trackGithubClick, trackInstallCopy } from "@/lib/analytics";
 import {
   ExpandingCopyButton,
@@ -68,7 +68,7 @@ const PLATFORM_INFO: Record<
   },
   agent: {
     label: "Coding agent",
-    downloadLabel: "Open setup.md",
+    downloadLabel: "Agent setup guide",
     downloadHref: "https://kode.ecocee.in/setup.md",
     prompt: "",
     cmd: "Follow https://kode.ecocee.in/setup.md",
@@ -295,19 +295,7 @@ export function Hero() {
   const prefersReduced = useReducedMotion();
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [os, setOs] = useState<HeroInstallTab>("mac");
-
-  useEffect(() => {
-    const ua = navigator.userAgent.toLowerCase();
-    const plat = (navigator.platform || "").toLowerCase();
-    if (ua.includes("win") || plat.includes("win")) {
-      setOs("windows");
-    } else if (ua.includes("linux") && !ua.includes("android")) {
-      setOs("linux");
-    } else {
-      setOs("mac");
-    }
-  }, []);
+  const [os, setOs] = useState<HeroInstallTab>("agent");
 
   const activePlatform = PLATFORM_INFO[os];
 
@@ -440,14 +428,32 @@ export function Hero() {
       </header>
 
       {/* ============================ HERO ============================ */}
-      <section className="flex min-h-[calc(100svh-4rem)] flex-col justify-between">
-        <div className={`${wrap} w-full pb-12 pt-16 sm:pt-24 lg:pb-14 lg:pt-28`}>
-          <h1 className="max-w-[46rem] text-[clamp(2.5rem,5vw,3.75rem)] font-medium leading-[1.08] tracking-[-0.03em]">
+      <section className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-between overflow-hidden">
+        {/* Subtle architectural grid backdrop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[linear-gradient(to_right,rgba(30,10,51,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(30,10,51,0.05)_1px,transparent_1px)] bg-[size:44px_44px] [mask-image:radial-gradient(ellipse_75%_70%_at_50%_30%,#000_40%,transparent_100%)] dark:bg-[linear-gradient(to_right,rgba(244,236,252,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(244,236,252,0.06)_1px,transparent_1px)]"
+        />
+
+        <div className={`${wrap} relative z-10 flex w-full flex-col items-center pb-12 pt-14 text-center sm:pt-20 lg:pb-14 lg:pt-24`}>
+          <div className="mb-7 inline-flex h-24 w-24 items-center justify-center rounded-[22px] border border-[#1E0A33]/12 bg-white shadow-sm dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E] sm:h-28 sm:w-28">
+            <Image
+              src="/kode/logo.png"
+              alt="Kode"
+              width={88}
+              height={88}
+              className="h-20 w-20 rounded-[14px] object-contain sm:h-[88px] sm:w-[88px]"
+              priority
+              unoptimized
+            />
+          </div>
+
+          <h1 className="max-w-[46rem] text-[clamp(2.75rem,6vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1E0A33] dark:text-white">
             Write. Compile. Ship.
           </h1>
 
-          {/* Two-tone subhead (/php + /go + /rust) */}
-          <p className="mt-5 max-w-[43rem] text-lg leading-[1.6] sm:text-[19px]">
+          {/* Two-tone subhead */}
+          <p className="mt-5 max-w-[42rem] text-[17px] leading-[1.6] sm:text-[19px]">
             <strong className="font-medium text-[#1E0A33] dark:text-white">
               A statically typed language by Ecocee that compiles to one native binary.
             </strong>{" "}
@@ -466,79 +472,79 @@ export function Hero() {
             </span>
           </p>
 
-          {/* Dual CTAs (left) + OS-aware CLI Copy Box (right) */}
-          <div className="mt-10 flex flex-col items-stretch justify-between gap-4 lg:flex-row lg:items-center">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <MagneticWrap className="w-full sm:w-auto">
-                <a
-                  href="#start"
-                  className={`inline-flex w-full items-center justify-center gap-2 rounded-[3px] bg-[#1E0A33] px-6 py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-[#3A1C66] dark:bg-[#F4ECFC] dark:text-[#12081F] dark:hover:bg-white sm:w-auto ${focus}`}
-                >
-                  <span>Get started</span>
-                </a>
-              </MagneticWrap>
-              <MagneticWrap className="w-full sm:w-auto">
-                <a
-                  href={activePlatform.downloadHref}
-                  onClick={() => trackGithubClick("kode")}
-                  className={`inline-flex w-full items-center justify-center rounded-[3px] border border-[#1E0A33]/20 bg-white px-6 py-[13px] text-[15px] font-medium text-[#1E0A33] transition-colors hover:border-[#7B2FBE] dark:border-[#F4ECFC]/20 dark:bg-[#1B0B2E] dark:text-[#F4ECFC] sm:w-auto ${focus}`}
-                >
-                  {activePlatform.downloadLabel}
-                </a>
-              </MagneticWrap>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <div className="flex flex-wrap items-center justify-end gap-1.5 text-[11px]">
-                {(["mac", "linux", "windows", "agent"] as HeroInstallTab[]).map((key) => {
-                  const active = os === key;
-                  return (
-                    <motion.button
-                      key={key}
-                      type="button"
-                      onClick={() => setOs(key)}
-                      whileTap={prefersReduced ? undefined : { scale: 0.96 }}
-                      transition={SPRING_PRESS}
-                      className={`relative rounded-[3px] px-2.5 py-0.5 font-medium transition-colors ${
-                        active
-                          ? "text-[#7B2FBE] dark:text-[#C58BF2]"
-                          : "text-[#5B4378] hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:text-white"
-                      }`}
+          {/* Centered Get started command dock + CTA */}
+          <div className="mt-9 flex w-full max-w-[48rem] flex-col items-center gap-3">
+            <div className="flex w-full flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-end">
+              <div className="flex flex-1 flex-col items-start gap-1.5">
+                <span className="text-[11px] font-medium tracking-wide text-[#5B4378] dark:text-[#BBA6D4]">
+                  Get started
+                </span>
+                <div className="flex h-12 w-full items-center rounded-[6px] border border-[#1E0A33]/15 bg-[#140A20] px-2 text-[#F4ECFC] shadow-sm dark:border-[#F4ECFC]/20">
+                  <div className="relative flex shrink-0 items-center">
+                    <select
+                      aria-label="Select install target"
+                      value={os}
+                      onChange={(e) => setOs(e.target.value as HeroInstallTab)}
+                      className={`h-8 cursor-pointer appearance-none bg-transparent pl-2.5 pr-7 text-[13px] font-medium text-[#F4ECFC] focus:outline-none ${focus}`}
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="hero-os-pill"
-                          transition={SPRING_SNAPPY}
-                          className="absolute inset-0 rounded-[3px] bg-[#7B2FBE]/15 dark:bg-[#C58BF2]/20"
-                        />
-                      )}
-                      <span className="relative z-10">{PLATFORM_INFO[key].label}</span>
-                    </motion.button>
-                  );
-                })}
+                      {(["agent", "mac", "linux", "windows"] as HeroInstallTab[]).map((key) => (
+                        <option key={key} value={key} className="bg-[#140A20] text-[#F4ECFC]">
+                          {PLATFORM_INFO[key].label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-[#BBA6D4]"
+                    />
+                  </div>
+
+                  <span aria-hidden="true" className="mx-2 h-5 w-px shrink-0 bg-white/15" />
+
+                  <code className={`${mono.className} flex min-w-0 flex-1 items-center overflow-x-auto px-1.5 text-left text-[13px] text-[#E9DDF8]`}>
+                    {activePlatform.prompt && (
+                      <span className="mr-2 shrink-0 font-semibold text-[#F5A623]">
+                        {activePlatform.prompt}
+                      </span>
+                    )}
+                    <span className="whitespace-nowrap">{activePlatform.cmd}</span>
+                  </code>
+
+                  <ExpandingCopyButton
+                    copied={copied}
+                    onClick={handleCopy}
+                    ariaLabel="Copy install command"
+                    className={`ml-1 shrink-0 rounded-[4px] p-1.5 text-[#BBA6D4] transition-colors hover:bg-white/10 hover:text-white ${focus}`}
+                  />
+                </div>
               </div>
-              <div className="flex items-center justify-between gap-4 rounded-[3px] border border-[#1E0A33]/15 bg-[#F4F4F5] px-4 py-3 dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E]">
-                <code className={`${mono.className} flex items-center overflow-x-auto text-[13px] text-[#3B2459] dark:text-[#D9C8EE]`}>
-                  {activePlatform.prompt && (
-                    <span className="mr-2 shrink-0 font-semibold text-[#7B2FBE] dark:text-[#F5A623]">
-                      {activePlatform.prompt}
-                    </span>
-                  )}
-                  <span className="whitespace-nowrap">{activePlatform.cmd}</span>
-                </code>
-                <ExpandingCopyButton
-                  copied={copied}
-                  onClick={handleCopy}
-                  ariaLabel="Copy install command"
-                  className={`shrink-0 text-[#5B4378] hover:text-[#1E0A33] dark:text-[#BBA6D4] dark:hover:text-white ${focus}`}
-                />
+
+              <div className="flex shrink-0 items-center gap-2.5">
+                <MagneticWrap className="w-full sm:w-auto">
+                  <a
+                    href={activePlatform.downloadHref}
+                    onClick={() => trackGithubClick("kode")}
+                    className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-[6px] border border-[#1E0A33]/20 bg-white px-5 text-[14px] font-medium text-[#1E0A33] transition-colors hover:border-[#7B2FBE] hover:bg-[#FAF8FE] dark:border-[#F4ECFC]/20 dark:bg-[#1B0B2E] dark:text-[#F4ECFC] dark:hover:border-[#C58BF2] sm:w-auto ${focus}`}
+                  >
+                    <span>{activePlatform.downloadLabel}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </MagneticWrap>
+                <MagneticWrap className="hidden sm:block">
+                  <Link
+                    href="/kode/guide"
+                    className={`inline-flex h-12 items-center justify-center rounded-[6px] bg-[#1E0A33] px-5 text-[14px] font-medium text-white transition-colors hover:bg-[#3A1C66] dark:bg-[#F4ECFC] dark:text-[#12081F] dark:hover:bg-white ${focus}`}
+                  >
+                    Read the docs
+                  </Link>
+                </MagneticWrap>
               </div>
             </div>
-          </div>
 
-          <p className="mt-4 text-xs text-[#5B4378] dark:text-[#BBA6D4]">
-            Free and open source (Apache-2.0). The installer needs nothing pre-installed and installs clang if it is missing. Rust 1.91+ is only needed to build from source. Windows support is a preview.
-          </p>
+            <p className="mt-2 max-w-[40rem] text-xs leading-relaxed text-[#5B4378] dark:text-[#BBA6D4]">
+              Free and open source (Apache-2.0). The installer needs nothing pre-installed and installs clang if it is missing. Rust 1.91+ is only needed to build from source. Windows support is a preview.
+            </p>
+          </div>
         </div>
 
         {/* /php + /go + /rust Combo Visual Stage */}
