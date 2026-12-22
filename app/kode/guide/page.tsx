@@ -4,7 +4,7 @@ import { DocsShell } from "../_components/DocsShell";
 import { DocArticle } from "../_components/DocArticle";
 
 const URL = "https://kode.ecocee.in/guide";
-const TITLE = "Kode Documentation & Language Guide (v0.3.15) | Ecocee";
+const TITLE = "Kode Documentation & Language Guide (v0.3.16) | Ecocee";
 const DESC =
   "Official documentation for the Kode programming language by Ecocee: installation, syntax, types, functions, classes, structs, error handling, standard library, memory model, and CLI reference.";
 

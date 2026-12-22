@@ -19,8 +19,8 @@ import {
 
 /**
  * Kode landing page sections below hero.tsx.
- * Updated for Kode v0.3.15 (beta, ABI 0006, Apache-2.0) with beginner tour,
- * benchmarks, v0.3.15 downloads, beta limitations, and links to /kode/guide.
+ * Updated for Kode v0.3.16 (beta, ABI 0006, Apache-2.0) with beginner tour,
+ * benchmarks, v0.3.16 downloads, beta limitations, and links to /kode/guide.
  */
 
 const sans = Figtree({ subsets: ["latin"], display: "swap" });
@@ -28,7 +28,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap" });
 
 const GH = "https://github.com/ecocee/Kode";
 const DOC = `${GH}/blob/main/docs`;
-const VERSION = "0.3.15";
+const VERSION = "0.3.16";
 
 const wrap = "mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10";
 const h2 = "text-[clamp(1.9rem,3.6vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.03em]";
@@ -430,8 +430,14 @@ export function Inside() {
     },
     {
       title: "ADRs & Status",
-      desc: "64 architecture decisions, platform support, and measured compiler limits.",
+      desc: "67 architecture decisions, platform support, and measured compiler limits.",
       href: `${DOC}/STATUS.md`,
+      internal: false,
+    },
+    {
+      title: "Agent Setup",
+      desc: "Verified install, kode doctor, write/check/run/test/build path, and links for coding agents.",
+      href: `${DOC}/agents/setup.md`,
       internal: false,
     },
   ];
@@ -552,7 +558,7 @@ export function Agents() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. Install, Setup & Release v0.3.15 Downloads                       */
+/* 6. Install, Setup & Release v0.3.16 Downloads                       */
 /* ------------------------------------------------------------------ */
 
 type Platform = "mac" | "linux" | "windows";
@@ -938,7 +944,7 @@ export function Roadmap() {
     {
       tag: "Beta (Current)",
       version: `v${VERSION}`,
-      body: "MIR ownership verifier (cross-block dataflow + ABI contract test), ASan/UBSan/TSan via KODE_SANITIZE, PostgreSQL moved to official-package design (docs/database.md), and restructured docs.",
+      body: "MIR ownership verifier (cross-block dataflow + ABI contract test), ASan/UBSan/TSan via KODE_SANITIZE, PostgreSQL moved to official-package design (docs/database.md), opt-in cycle collector, self-hosted LLVM IR emitter (SH-1), [bool] and optional scalar list methods, and restructured docs.",
       current: true,
     },
     {
@@ -1036,11 +1042,11 @@ export function KodeFAQ() {
     },
     {
       q: "Is Kode production-ready or still in beta?",
-      a: "Kode is in beta (v0.3.15, Runtime ABI 0006, 57 exported extern \"C\" functions, < 1 MB stripped binary). macOS arm64 and Linux x86-64 are tested; Windows is a preview target, and the self-hosted compiler is front-end only.",
+      a: "Kode is in beta (v0.3.16, Runtime ABI 0006, 57 exported extern \"C\" functions, < 1 MB stripped binary). macOS arm64 and Linux x86-64 are tested; Windows is a preview target, and the self-hosted compiler emits LLVM IR for arithmetic, booleans, and function calls (SH-1) but has no full code generator or bootstrap.",
     },
     {
       q: "What are the current limitations?",
-      a: "No JIT or shared runtime, reference counting with `weak` fields to break cycles (unbroken strong cycles leak; there is no cycle collector), checked arithmetic by default, no C FFI ownership boundary, no DWARF or backtraces, self-hosted compiler is front-end only, Windows is a preview target, and PostgreSQL ships as an official-package design (docs/database.md). See docs/planning/PRODUCTION_READINESS.md.",
+      a: "No JIT or shared runtime, reference counting with `weak` fields to break cycles (unbroken strong cycles leak; there is no cycle collector), checked arithmetic by default, no C FFI ownership boundary, no DWARF or backtraces, self-hosted compiler emits LLVM IR for arithmetic, booleans, and function calls (SH-1) but has no full code generator or bootstrap, Windows is a preview target, and PostgreSQL ships as an official-package design (docs/database.md). See docs/planning/PRODUCTION_READINESS.md.",
     },
     {
       q: "What license is Kode under?",
