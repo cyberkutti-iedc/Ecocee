@@ -33,10 +33,10 @@ const GH = "https://github.com/ecocee/Kode";
 const DOCS = `${GH}/tree/main/docs`;
 const REL = `${GH}/releases/latest/download`;
 
-type PlatformOS = "mac" | "linux" | "windows";
+type HeroInstallTab = "mac" | "linux" | "windows" | "agent";
 
 const PLATFORM_INFO: Record<
-  PlatformOS,
+  HeroInstallTab,
   {
     label: string;
     downloadLabel: string;
@@ -65,6 +65,13 @@ const PLATFORM_INFO: Record<
     downloadHref: `${REL}/Kode-Setup.exe`,
     prompt: "PS>",
     cmd: "irm https://kode.ecocee.in/setup.ps1 | iex",
+  },
+  agent: {
+    label: "Coding agent",
+    downloadLabel: "Open setup.md",
+    downloadHref: "https://kode.ecocee.in/setup.md",
+    prompt: "",
+    cmd: "Follow https://kode.ecocee.in/setup.md",
   },
 };
 
@@ -288,7 +295,7 @@ export function Hero() {
   const prefersReduced = useReducedMotion();
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [os, setOs] = useState<PlatformOS>("mac");
+  const [os, setOs] = useState<HeroInstallTab>("mac");
 
   useEffect(() => {
     const ua = navigator.userAgent.toLowerCase();
@@ -482,8 +489,8 @@ export function Hero() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-end gap-1.5 text-[11px]">
-                {(["mac", "linux", "windows"] as PlatformOS[]).map((key) => {
+              <div className="flex flex-wrap items-center justify-end gap-1.5 text-[11px]">
+                {(["mac", "linux", "windows", "agent"] as HeroInstallTab[]).map((key) => {
                   const active = os === key;
                   return (
                     <motion.button
@@ -512,9 +519,11 @@ export function Hero() {
               </div>
               <div className="flex items-center justify-between gap-4 rounded-[3px] border border-[#1E0A33]/15 bg-[#F4F4F5] px-4 py-3 dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E]">
                 <code className={`${mono.className} flex items-center overflow-x-auto text-[13px] text-[#3B2459] dark:text-[#D9C8EE]`}>
-                  <span className="mr-2 shrink-0 font-semibold text-[#7B2FBE] dark:text-[#F5A623]">
-                    {activePlatform.prompt}
-                  </span>
+                  {activePlatform.prompt && (
+                    <span className="mr-2 shrink-0 font-semibold text-[#7B2FBE] dark:text-[#F5A623]">
+                      {activePlatform.prompt}
+                    </span>
+                  )}
                   <span className="whitespace-nowrap">{activePlatform.cmd}</span>
                 </code>
                 <ExpandingCopyButton
