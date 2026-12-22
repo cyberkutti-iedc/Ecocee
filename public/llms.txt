@@ -91,6 +91,7 @@ macOS arm64 (tested), Linux x86-64 (tested), Windows x86-64 (preview), plus sour
 - macOS / Linux: `curl -fsSL https://kode.ecocee.in/setup.sh | sh`
 - Windows (preview): `irm https://kode.ecocee.in/setup.ps1 | iex` or download `Kode-Setup.exe`.
 - Uninstall: `curl -fsSL https://kode.ecocee.in/install.sh | sh -s -- --uninstall` (macOS/Linux) or `& ([scriptblock]::Create((irm https://kode.ecocee.in/install.ps1))) -Uninstall` (Windows).
+- Coding agents: https://kode.ecocee.in/setup.md
 - Build from source requires Rust 1.91+ and clang 15+. Run `kode doctor` to verify.
 
 ### What is the Kode syntax?
@@ -109,6 +110,6 @@ Kode aims for high-level readability with native performance via LLVM, with no G
 
 ### Limitations
 
-- Beta software (v0.3.14, Runtime ABI 0006).
+- Beta software (v0.3.15, Runtime ABI 0006).
 - Windows support is preview.
 - Linux arm64 and macOS Intel build from source only.

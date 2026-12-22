@@ -2,7 +2,7 @@ const LINES = [
   "Setup for coding agents: https://kode.ecocee.in/setup.md",
   "Repository instructions for agents: https://github.com/ecocee/Kode/blob/main/AGENTS.md",
   "Cheat sheet: https://github.com/ecocee/Kode/blob/main/docs/reference/cheatsheet.md",
-  "Language spec: https://github.com/ecocee/Kode/blob/main/docs/reference/spec/README.md",
+  "Language spec: https://github.com/ecocee/Kode/tree/main/docs/reference/spec",
   "Examples: https://github.com/ecocee/Kode/tree/main/examples",
   "Error index: https://github.com/ecocee/Kode/blob/main/docs/reference/errors/index.md",
   "Status: https://github.com/ecocee/Kode/blob/main/docs/STATUS.md",

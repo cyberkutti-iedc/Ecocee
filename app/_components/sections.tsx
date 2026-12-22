@@ -143,7 +143,7 @@ export function Code() {
             </MagneticWrap>
             <MagneticWrap>
               <Link href="/kode/examples" className={btnLine}>
-                <span>All 14 examples</span>
+                <span>All 15 examples</span>
               </Link>
             </MagneticWrap>
             <MagneticWrap>
