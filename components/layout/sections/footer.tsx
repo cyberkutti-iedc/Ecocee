@@ -4,6 +4,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { trackContactClick } from "@/lib/analytics";
+import { ChristmasFooterBanner } from "@/components/christmas/ChristmasAccents";
 
 const footerGroups = [
   {
@@ -44,6 +45,7 @@ export const FooterSection = () => {
 
   return (
     <footer className="bg-black text-white">
+      <ChristmasFooterBanner variant="ecocee" />
       <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
         {/* Main footer */}
         <div className="grid grid-cols-1 gap-14 border-b border-white/15 py-16 md:grid-cols-2 lg:grid-cols-12 lg:gap-10 lg:py-20">
@@ -55,11 +57,11 @@ export const FooterSection = () => {
               className="mb-7 inline-flex items-center"
             >
               <Image
-                src="/logo.png"
+                src="/ecocee-christmas-logo.png"
                 alt="Ecocee"
-                width={160}
-                height={40}
-                className="h-16 w-auto brightness-0 invert lg:h-20"
+                width={180}
+                height={102}
+                className="h-16 w-auto rounded-[8px] object-contain lg:h-20"
               />
             </Link>
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "../kode.css";
 import { ShowcaseClient } from "../../_components/ShowcaseClient";
+import { ChristmasFooterBanner } from "@/components/christmas/ChristmasAccents";
 import { fetchApprovedShowcaseProjects } from "@/lib/kode-showcase";
 
 const URL = "https://kode.ecocee.in/showcase";
@@ -70,6 +71,7 @@ export default async function KodeShowcasePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <ShowcaseClient projects={projects} />
+      <ChristmasFooterBanner variant="kode" />
     </div>
   );
 }

@@ -17,6 +17,7 @@ import { FAQSection, FAQList } from "@/components/layout/sections/faq";
 import { ClientsSection } from "@/components/layout/sections/clients";
 import { CTASection } from "@/components/layout/sections/cta";
 import { FooterSection } from "@/components/layout/sections/footer";
+import { HolidayReleaseSection } from "@/components/christmas/ChristmasAccents";
 
 import {
   organizationSchema,
@@ -94,8 +95,9 @@ export default function Home() {
         }}
       />
 
-      <main className="min-h-screen bg-white text-[#17251b]">
+      <main className="christmas-ecocee-theme min-h-screen bg-white text-[#17251b]">
         <HeroSection />
+        <HolidayReleaseSection variant="ecocee" />
         <CapabilitiesSection />
         <ClientsSection />
         <EngineeringSection />

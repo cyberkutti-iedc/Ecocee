@@ -7,6 +7,7 @@ import { Figtree, JetBrains_Mono } from "next/font/google";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { trackGithubClick, trackInstallCopy } from "@/lib/analytics";
+import { ChristmasCoutureStage } from "@/components/christmas/ChristmasCoutureStage";
 import {
   ExpandingCopyButton,
   MagneticWrap,
@@ -327,6 +328,9 @@ export function Hero() {
                 unoptimized
               />
               <span className="text-[19px] font-semibold tracking-tight">Kode</span>
+              <span className="hidden rounded-[3px] border border-[#7B2FBE]/25 bg-[#7B2FBE]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#7B2FBE] dark:border-[#F5A623]/30 dark:bg-[#F5A623]/15 dark:text-[#F5A623] sm:inline-block">
+                Winter 2026
+              </span>
             </Link>
 
             <nav aria-label="Primary" className="hidden items-center gap-6 text-[14.5px] lg:flex">
@@ -435,7 +439,16 @@ export function Hero() {
           className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[linear-gradient(to_right,rgba(30,10,51,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(30,10,51,0.05)_1px,transparent_1px)] bg-[size:44px_44px] [mask-image:radial-gradient(ellipse_75%_70%_at_50%_30%,#000_40%,transparent_100%)] dark:bg-[linear-gradient(to_right,rgba(244,236,252,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(244,236,252,0.06)_1px,transparent_1px)]"
         />
 
-        <div className={`${wrap} relative z-10 flex w-full flex-col items-center pb-12 pt-14 text-center sm:pt-20 lg:pb-14 lg:pt-24`}>
+        <div className={`${wrap} relative z-10 flex w-full flex-col items-center pb-12 pt-8 text-center sm:pt-10 lg:pb-14 lg:pt-12`}>
+          {/* Top 16:9 Purple Christmas Couture Stage */}
+          <div className="mb-10 w-full max-w-[1040px] overflow-hidden rounded-[8px] border border-[#7B2FBE]/25 shadow-xl dark:border-[#C58BF2]/20">
+            <ChristmasCoutureStage
+              theme="purple"
+              ctaLabel="TRY KODE."
+              ctaHref="#start"
+            />
+          </div>
+
           <div className="mb-7 inline-flex h-24 w-24 items-center justify-center rounded-[22px] border border-[#1E0A33]/12 bg-white shadow-sm dark:border-[#F4ECFC]/15 dark:bg-[#1B0B2E] sm:h-28 sm:w-28">
             <Image
               src="/kode/logo.png"

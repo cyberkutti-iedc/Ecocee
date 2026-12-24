@@ -114,12 +114,12 @@ export const Navbar = () => {
             className="group relative flex shrink-0 items-center"
           >
             <Image
-              src="/logo.png"
+              src="/ecocee-christmas-logo.png"
               alt="Ecocee"
               width={160}
-              height={40}
+              height={91}
               priority
-              className="h-auto w-[112px] object-contain brightness-0 sm:w-[126px]"
+              className="h-10 w-auto rounded-[6px] object-contain sm:h-11"
             />
           </Link>
 
@@ -210,11 +210,11 @@ export const Navbar = () => {
                 onClick={closeMenu}
               >
                 <Image
-                  src="/logo.png"
+                  src="/ecocee-christmas-logo.png"
                   alt="Ecocee"
                   width={140}
-                  height={35}
-                  className="h-auto w-[112px] brightness-0"
+                  height={80}
+                  className="h-10 w-auto rounded-[6px] object-contain"
                 />
               </Link>
 

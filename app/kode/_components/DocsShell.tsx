@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { MorphIcon, SPRING_PRESS, SPRING_SNAPPY } from "../../_components/motion-primitives";
+import { ChristmasFooterBanner } from "@/components/christmas/ChristmasAccents";
 import {
   ALL_DOC_TOPICS,
   DOC_GROUPS,
@@ -614,6 +615,7 @@ export function DocsShell({
           </div>
         </div>
       )}
+      <ChristmasFooterBanner variant="kode" />
       </div>
     </div>
   );

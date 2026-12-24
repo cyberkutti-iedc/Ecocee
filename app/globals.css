@@ -311,3 +311,17 @@ svg {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============================================================
+   WINTER / CHRISTMAS 2026 SEASONAL THEME
+   ============================================================ */
+
+.christmas-ecocee-theme > section:nth-of-type(even) {
+  background-color: #fffafa;
+  border-top: 2px solid rgba(185, 28, 28, 0.14);
+}
+
+.christmas-ecocee-theme > section:nth-of-type(odd):not(:first-of-type) {
+  background-color: #f9fcf9;
+  border-top: 2px solid rgba(21, 128, 61, 0.14);
+}

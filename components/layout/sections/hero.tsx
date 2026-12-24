@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { trackContactClick } from "@/lib/analytics";
+import { ChristmasCoutureStage } from "@/components/christmas/ChristmasCoutureStage";
 
 export default function HeroSection() {
   const prefersReducedMotion = useReducedMotion();
@@ -27,7 +28,38 @@ export default function HeroSection() {
       className="relative overflow-hidden bg-white text-[#171717]"
       aria-labelledby="hero-heading"
     >
-      <div className="mx-auto max-w-[1600px] px-6 pb-8 pt-32 sm:px-10 sm:pt-36 lg:px-16 lg:pt-40 xl:px-24">
+      <div className="mx-auto max-w-[1600px] px-4 pb-8 pt-24 sm:px-10 sm:pt-28 lg:px-16 lg:pt-32 xl:px-24">
+        {/* Top 16:9 Red Christmas Couture Stage */}
+        <motion.div
+          initial={
+            prefersReducedMotion
+              ? false
+              : { opacity: 0, y: 18 }
+          }
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.85,
+            ease,
+          }}
+          className="mb-12 sm:mb-16"
+        >
+          <div className="relative aspect-video w-full overflow-hidden rounded-[6px] bg-[#991B1B] shadow-md">
+            <ChristmasCoutureStage
+              theme="red"
+              ctaLabel="EXPLORE ECOCEE."
+              ctaHref="/solutions"
+            />
+          </div>
+
+          <div className="flex flex-col justify-between gap-3 border-b border-black/15 py-4 sm:flex-row sm:items-center">
+            <p className="text-xs font-medium text-black/65">
+              Ideas, engineered into reality.
+            </p>
+            <p className="text-xs uppercase tracking-[0.15em] text-[#52525B]">
+              Intelligence, Software, Hardware
+            </p>
+          </div>
+        </motion.div>
 
         {/* Intro */}
         <div className="grid grid-cols-1 items-end gap-12 lg:grid-cols-12 lg:gap-8">
@@ -108,64 +140,6 @@ export default function HeroSection() {
             </div>
           </motion.div>
         </div>
-
-        {/* Video canvas */}
-        <motion.div
-          initial={
-            prefersReducedMotion
-              ? false
-              : { opacity: 0, y: 24 }
-          }
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: prefersReducedMotion ? 0 : 1,
-            delay: 0.32,
-            ease,
-          }}
-          className="mt-16 sm:mt-20 lg:mt-24"
-        >
-          <div className="relative aspect-video w-full overflow-hidden bg-[#f1eee7]">
-
-            {prefersReducedMotion ? (
-              <Image
-                src="/poster.png"
-                alt="Abstract visual representing Ecocee's engineering work"
-                fill
-                priority
-                sizes="(max-width: 768px) 100vw, 90vw"
-                className="object-cover"
-              />
-            ) : (
-              <video
-                className="absolute inset-0 h-full w-full object-cover"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                poster="/poster.png"
-                aria-hidden="true"
-                tabIndex={-1}
-              >
-                <source
-                  src="/video.mp4"
-                  type="video/mp4"
-                />
-              </video>
-            )}
-          </div>
-
-          {/* Video caption */}
-          <div className="flex flex-col justify-between gap-4 border-b border-black/15 py-5 sm:flex-row sm:items-center">
-            <p className="text-xs font-medium text-black/65">
-              Ideas, engineered into reality.
-            </p>
-
-            <p className="text-xs uppercase tracking-[0.15em] text-[#52525B]">
-              Intelligence, Software, Hardware
-            </p>
-          </div>
-        </motion.div>
 
         {/* Bottom information */}
         <div className="mt-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">

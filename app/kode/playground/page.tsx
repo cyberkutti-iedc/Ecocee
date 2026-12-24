@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "../kode.css";
 import { PlaygroundClient } from "../../_components/PlaygroundClient";
+import { ChristmasFooterBanner } from "@/components/christmas/ChristmasAccents";
 
 const URL = "https://kode.ecocee.in/playground";
 const TITLE = "Kode Playground — Compile & Run Kode Online | Ecocee";
@@ -39,6 +40,7 @@ export default function KodePlaygroundPage() {
   return (
     <div className="kode">
       <PlaygroundClient />
+      <ChristmasFooterBanner variant="kode" />
     </div>
   );
 }

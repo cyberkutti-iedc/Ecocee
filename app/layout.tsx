@@ -10,6 +10,7 @@ import { NavbarWrapper } from "@/components/layout/NavbarWrapper";
 import { CookieBanner } from "@/components/ui/cookie-banner";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
+import { ChristmasOverlay } from "@/components/christmas/ChristmasOverlay";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -167,6 +168,7 @@ export default function RootLayout({
           </main>
 
           <CookieBanner />
+          <ChristmasOverlay />
           <Analytics />
 
           <Toaster

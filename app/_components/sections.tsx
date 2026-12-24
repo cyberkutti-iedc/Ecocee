@@ -8,6 +8,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpDown, Minus, Plus, RotateCcw, X } from "lucide-react";
 import { CodeTabs, Copy } from "./client";
 import { trackGithubClick } from "@/lib/analytics";
+import { ChristmasFooterBanner, HolidayReleaseSection } from "@/components/christmas/ChristmasAccents";
 import {
   MagneticWrap,
   MorphIcon,
@@ -57,11 +58,21 @@ function Sec({
     <section
       id={id}
       aria-labelledby={label}
-      className={`${sans.className} scroll-mt-16 border-b border-[#1E0A33]/10 py-16 text-[#1E0A33] dark:border-[#F4ECFC]/10 dark:text-[#F4ECFC] lg:py-24 ${
-        alt ? "bg-[#F9F6FC] dark:bg-[#160A24]" : "bg-white dark:bg-[#12081F]"
+      className={`${sans.className} scroll-mt-16 border-b border-t-2 border-b-[#1E0A33]/10 py-16 text-[#1E0A33] dark:border-b-[#F4ECFC]/10 dark:text-[#F4ECFC] lg:py-24 ${
+        alt
+          ? "border-t-[#7B2FBE]/25 bg-[#FBF7FD] dark:border-t-[#F5A623]/25 dark:bg-[#190B2A]"
+          : "border-t-[#15803D]/20 bg-white dark:border-t-[#C58BF2]/20 dark:bg-[#12081F]"
       }`}
     >
-      <div className={wrap}>{children}</div>
+      <div className={wrap}>
+        <div className="mb-6 flex items-center justify-end">
+          <span className={`${mono.className} inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7B2FBE]/70 dark:text-[#F5A623]/80`}>
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#15803D] dark:bg-[#F5A623]" />
+            Winter 2026
+          </span>
+        </div>
+        {children}
+      </div>
     </section>
   );
 }
@@ -1148,7 +1159,10 @@ export function Footer() {
   ];
 
   return (
-    <footer className={`${sans.className} overflow-hidden border-t border-[#1E0A33]/10 bg-[#140A20] text-[#F4ECFC] dark:border-[#F4ECFC]/10`}>
+    <>
+      <HolidayReleaseSection variant="kode" />
+      <footer className={`${sans.className} overflow-hidden border-t border-[#1E0A33]/10 bg-[#140A20] text-[#F4ECFC] dark:border-[#F4ECFC]/10`}>
+      <ChristmasFooterBanner variant="kode" />
       <div className={`${wrap} pt-16 lg:pt-20`}>
         <div className="grid gap-14 py-10 lg:grid-cols-[1.15fr_2fr] lg:gap-20 lg:py-14">
           <div>
@@ -1259,11 +1273,11 @@ export function Footer() {
             className={`group inline-flex w-fit items-center gap-3 transition-opacity hover:opacity-85 ${focus}`}
           >
             <Image
-              src="/logo.png"
+              src="/ecocee-christmas-logo.png"
               alt="Ecocee"
-              width={36}
+              width={64}
               height={36}
-              className="h-[36px] w-[36px] object-contain"
+              className="h-[36px] w-auto rounded-[5px] object-contain"
             />
             <span>
               <span className="block text-[11px] uppercase tracking-wider text-[#8E78A5]">
@@ -1281,5 +1295,6 @@ export function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }
