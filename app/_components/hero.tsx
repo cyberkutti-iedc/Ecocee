@@ -49,14 +49,14 @@ const PLATFORM_INFO: Record<
   mac: {
     label: "macOS",
     downloadLabel: "Download for macOS",
-    downloadHref: `${REL}/kode-v0.3.16-macos-arm64.tar.gz`,
+    downloadHref: `${REL}/kode-v0.3.17-macos-arm64.tar.gz`,
     prompt: "$",
     cmd: "curl -fsSL https://kode.ecocee.in/setup.sh | sh",
   },
   linux: {
     label: "Linux",
     downloadLabel: "Download for Linux",
-    downloadHref: `${REL}/kode-v0.3.16-linux-x86_64.tar.gz`,
+    downloadHref: `${REL}/kode-v0.3.17-linux-x86_64.tar.gz`,
     prompt: "$",
     cmd: "curl -fsSL https://kode.ecocee.in/setup.sh | sh",
   },
@@ -279,7 +279,7 @@ function ComboStage() {
             </g>
 
             <text x="58" y="-14" fill="#F5A623" fontSize="10" fontFamily="monospace" fontWeight="600">
-              v0.3.16
+              v0.3.17
             </text>
           </g>
         </svg>
@@ -473,13 +473,13 @@ export function Hero() {
             <span className="text-[#5B4378] dark:text-[#BBA6D4]">
               No runtime to install, no garbage collector, and a small language that fits on one page. Currently in beta ({" "}
               <a
-                href={GH}
+                href={`${GH}/releases/tag/v0.3.17`}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackGithubClick("kode")}
                 className="underline decoration-[#7B2FBE]/50 underline-offset-4 transition-colors hover:text-[#1E0A33] dark:decoration-[#C58BF2]/50 dark:hover:text-white"
               >
-                v0.3.16 on GitHub
+                v0.3.17 on GitHub
               </a>
               ).
             </span>

@@ -20,8 +20,8 @@ import {
 
 /**
  * Kode landing page sections below hero.tsx.
- * Updated for Kode v0.3.16 (beta, ABI 0006, Apache-2.0) with beginner tour,
- * benchmarks, v0.3.16 downloads, beta limitations, and links to /kode/guide.
+ * Updated for Kode v0.3.17 (beta, ABI 0006, Apache-2.0) with beginner tour,
+ * benchmarks, v0.3.17 downloads, beta limitations, and links to /kode/guide.
  */
 
 const sans = Figtree({ subsets: ["latin"], display: "swap" });
@@ -29,7 +29,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap" });
 
 const GH = "https://github.com/ecocee/Kode";
 const DOC = `${GH}/blob/main/docs`;
-const VERSION = "0.3.16";
+const VERSION = "0.3.17";
 
 const wrap = "mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10";
 const h2 = "text-[clamp(1.9rem,3.6vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.03em]";
@@ -183,11 +183,11 @@ export function Code() {
 type BenchSortKey = "default" | "kodeMs" | "cMs" | "goMs" | "rssMb";
 
 const INITIAL_BENCHMARKS = [
-  { name: "fib(38)", kode: "67 ms", kodeMs: 67, c: "58 ms", cMs: 58, go: "90 ms", goMs: 90, node: "195 ms", py: "4,768 ms", rss: "1.94 MB", rssMb: 1.94 },
-  { name: "loop_mod", kode: "12 ms", kodeMs: 12, c: "12 ms", cMs: 12, go: "30 ms", goMs: 30, node: "52 ms", py: "4,011 ms", rss: "1.77 MB", rssMb: 1.77 },
-  { name: "mandel", kode: "17 ms", kodeMs: 17, c: "13 ms", cMs: 13, go: "15 ms", goMs: 15, node: "34 ms", py: "1,062 ms", rss: "1.76 MB", rssMb: 1.76 },
-  { name: "collatz", kode: "255 ms", kodeMs: 255, c: "221 ms", cMs: 221, go: "298 ms", goMs: 298, node: "2,249 ms", py: "14,429 ms", rss: "1.76 MB", rssMb: 1.76 },
-  { name: "sieve", kode: "30 ms", kodeMs: 30, c: "13 ms", cMs: 13, go: "22 ms", goMs: 22, node: "334 ms", py: "2,020 ms", rss: "13.7 MB", rssMb: 13.7 },
+  { name: "fib(38)", kode: "125 ms", kodeMs: 125, c: "109 ms", cMs: 109, go: "178 ms", goMs: 178, node: "440 ms", py: "3,933 ms", rss: "1.78 MB", rssMb: 1.78 },
+  { name: "loop_mod", kode: "17 ms", kodeMs: 17, c: "20 ms", cMs: 20, go: "44 ms", goMs: 44, node: "81 ms", py: "3,889 ms", rss: "1.73 MB", rssMb: 1.73 },
+  { name: "mandel", kode: "20 ms", kodeMs: 20, c: "16 ms", cMs: 16, go: "19 ms", goMs: 19, node: "45 ms", py: "1,113 ms", rss: "1.77 MB", rssMb: 1.77 },
+  { name: "collatz", kode: "322 ms", kodeMs: 322, c: "227 ms", cMs: 227, go: "330 ms", goMs: 330, node: "2,662 ms", py: "14,722 ms", rss: "1.77 MB", rssMb: 1.77 },
+  { name: "sieve", kode: "33 ms", kodeMs: 33, c: "18 ms", cMs: 18, go: "34 ms", goMs: 34, node: "230 ms", py: "2,196 ms", rss: "11.3 MB", rssMb: 11.3 },
 ];
 
 export function Speed() {
@@ -222,9 +222,9 @@ export function Speed() {
   };
 
   const highlights = [
-    { val: 1.01, decimals: 2, suffix: "×", label: "vs C (-O2) on tight loops" },
-    { val: 295, decimals: 0, suffix: " KB", label: "Release binary size (stripped)" },
-    { val: 1.76, decimals: 2, suffix: " MB", label: "Peak memory (vs Python 14.5 MB, Node 48 MB)" },
+    { val: 0.83, decimals: 2, suffix: "×", label: "vs C (-O2) on loop_mod (17 ms vs 20 ms)" },
+    { val: 286, decimals: 0, suffix: " KB", label: "Windows hello --release binary (ld.lld, ADR 0068)" },
+    { val: 1.73, decimals: 2, suffix: " MB", label: "Peak RSS on loop_mod (vs Python 14.1 MB, Node 47.3 MB)" },
     { val: 75, decimals: 0, suffix: "×", label: "StringBuilder faster than + text concat (2.6 ms vs 194.6 ms)" },
   ];
 
@@ -441,7 +441,7 @@ export function Inside() {
     },
     {
       title: "ADRs & Status",
-      desc: "67 architecture decisions, platform support, and measured compiler limits.",
+      desc: "69 architecture decisions, platform support, and measured compiler limits.",
       href: `${DOC}/STATUS.md`,
       internal: false,
     },
@@ -520,10 +520,11 @@ export function Inside() {
 
 export function Agents() {
   const lines = [
+    "npx skills add ecocee/kode-language-skill",
     "kode check service.kode --format=json",
-    "kode explain E0220",
-    "kode doctor",
-    "kode build service.kode --release",
+    "kode lsp",
+    "kode test && kode fmt --check . && kode doctor",
+    "KODE_LEAK_CHECK=1 kode run service.kode",
   ];
   return (
     <Sec id="agents" label="ag-t">
@@ -533,17 +534,36 @@ export function Agents() {
             Clear errors for humans and AI agents.
           </h2>
           <p className={lead}>
-            JSON error output (<code className="font-mono text-sm">--format=json</code>), 106 documented error codes with hints, and a stdio language server (<code className="font-mono text-sm">kode lsp</code>) let AI coding tools inspect and fix code on their own.
+            Install the official Kode Agent Skill for Claude Code, Codex, Cursor, Gemini CLI, and OpenCode, or wire up <code className="font-mono text-sm">kode check --format=json</code>, <code className="font-mono text-sm">kode lsp</code>, <code className="font-mono text-sm">kode test</code>, <code className="font-mono text-sm">kode fmt</code>, <code className="font-mono text-sm">kode doctor</code>, and <code className="font-mono text-sm">KODE_LEAK_CHECK=1</code>.
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-5 max-w-md">
+            <Copy text="npx skills add ecocee/kode-language-skill" />
+          </div>
+          <div className="mt-6 flex flex-wrap gap-3">
             <a
-              href={`${GH}/blob/main/AGENTS.md`}
+              href="https://github.com/ecocee/kode-language-skill"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackGithubClick("kode")}
               className={btnDark}
             >
-              <span>Read AGENTS.md</span>
+              <span>Kode Agent Skill</span>
+            </a>
+            <a
+              href="https://kode.ecocee.in/setup.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={btnLine}
+            >
+              <span>setup.md</span>
+            </a>
+            <a
+              href="https://kode.ecocee.in/llms.txt"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={btnLine}
+            >
+              <span>llms.txt</span>
             </a>
             <Link href="/kode/guide/cli-and-compiler" className={btnLine}>
               <span>CLI reference</span>
@@ -554,7 +574,7 @@ export function Agents() {
         <div
           className={`${mono.className} rounded-[4px] border border-[#1E0A33]/15 bg-[#140A20] p-6 text-[13.5px] leading-8 text-[#F4ECFC] dark:border-[#F4ECFC]/15 sm:p-8`}
           role="img"
-          aria-label="Commands an agent can run: check with JSON output, explain an error code, run doctor, and build"
+          aria-label="Agent skill install and compiler commands: check with JSON output, lsp, test, fmt, doctor, and leak check"
         >
           {lines.map((l) => (
             <div key={l} className="overflow-x-auto whitespace-nowrap">
@@ -569,7 +589,7 @@ export function Agents() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. Install, Setup & Release v0.3.16 Downloads                       */
+/* 6. Install, Setup & Release v0.3.17 Downloads                       */
 /* ------------------------------------------------------------------ */
 
 type Platform = "mac" | "linux" | "windows";
@@ -599,7 +619,7 @@ const PLATFORMS: Record<
   },
   linux: {
     label: "Linux",
-    note: "Tested on x86-64 (.tar.gz and .deb available below). ARM64 builds from source.",
+    note: "Linux x86-64 and arm64 (glibc) supported (.tar.gz and .deb). Compiler-only installer: install.sh.",
     installCmd: "curl -fsSL https://kode.ecocee.in/setup.sh | sh",
     prereqTitle: "Check your setup",
     prereqCmd: "kode doctor",
@@ -609,7 +629,7 @@ const PLATFORMS: Record<
   },
   windows: {
     label: "Windows (Preview)",
-    note: "Preview: builds run in CI, not yet verified by hand. Installs compiler + LLVM + MinGW-w64.",
+    note: "Preview (Windows x86-64 & wasm32-wasi). Hello --release shrinks to 286 KB with ld.lld.",
     installCmd: "irm https://kode.ecocee.in/setup.ps1 | iex",
     prereqTitle: "Or use Kode-Setup.exe",
     prereqCmd: "kode doctor",
@@ -854,14 +874,22 @@ export function Start() {
       </div>
 
       {/* Use a coding agent */}
-      <div className="mt-8 flex flex-col justify-between gap-4 border border-[#1E0A33]/10 bg-white p-6 dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E] sm:flex-row sm:items-center">
+      <div className="mt-8 flex flex-col justify-between gap-4 border border-[#1E0A33]/10 bg-white p-6 dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E] lg:flex-row lg:items-center">
         <div className="max-w-xl">
-          <h3 className="text-lg font-semibold tracking-tight">Use a coding agent</h3>
+          <h3 className="text-lg font-semibold tracking-tight">Use a coding agent or Agent Skill</h3>
           <p className={`mt-1 text-sm ${muted}`}>
-            Paste this line into your coding agent to install Kode and verify the setup.
+            Add the official skill to Claude Code, Codex, Cursor, Gemini CLI, or OpenCode, or point your agent to{" "}
+            <a href="https://kode.ecocee.in/setup.md" target="_blank" rel="noopener noreferrer" className={link}>
+              setup.md
+            </a>{" "}
+            and{" "}
+            <a href="https://kode.ecocee.in/llms.txt" target="_blank" rel="noopener noreferrer" className={link}>
+              llms.txt
+            </a>.
           </p>
         </div>
-        <div className="min-w-[300px]">
+        <div className="flex min-w-[300px] flex-col gap-2">
+          <Copy text="npx skills add ecocee/kode-language-skill" />
           <Copy text="Read https://kode.ecocee.in/setup.md and set up Kode." />
         </div>
       </div>
@@ -955,7 +983,7 @@ export function Roadmap() {
     {
       tag: "Beta (Current)",
       version: `v${VERSION}`,
-      body: "MIR ownership verifier (cross-block dataflow + ABI contract test), ASan/UBSan/TSan via KODE_SANITIZE, PostgreSQL moved to official-package design (docs/database.md), opt-in cycle collector, self-hosted LLVM IR emitter (SH-1), [bool] and optional scalar list methods, and restructured docs.",
+      body: "Custom comparator list.sort(cmp) (ADR 0070), growable scoped bump arenas & loop-item borrowing (ADR 0069), smaller Windows binaries via ld.lld (286 KB hello, 887 KB web API, ADR 0068), selfhost/ compiler progress, opt-in cycle collector (KODE_CYCLE_COLLECT=1), const fn, and extern fn C FFI.",
       current: true,
     },
     {
@@ -1053,7 +1081,7 @@ export function KodeFAQ() {
     },
     {
       q: "Is Kode production-ready or still in beta?",
-      a: "Kode is in beta (v0.3.16, Runtime ABI 0006, 57 exported extern \"C\" functions, < 1 MB stripped binary). macOS arm64 and Linux x86-64 are tested; Windows is a preview target, and the self-hosted compiler emits LLVM IR for arithmetic, booleans, and function calls (SH-1) but has no full code generator or bootstrap.",
+      a: "Kode is in beta (v0.3.17, Runtime ABI 0006, Apache-2.0). macOS arm64 and Linux (x86-64, arm64) are supported; Windows x86-64 and wasm32-wasi are preview targets, and selfhost/ is in progress.",
     },
     {
       q: "What are the current limitations?",
