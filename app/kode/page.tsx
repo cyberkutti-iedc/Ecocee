@@ -55,12 +55,12 @@ const softwareApplicationSchema = {
   name: "Kode",
   description: DESC,
   url: URL,
-  version: "0.3.17",
+  version: "0.3.18",
   applicationCategory: "DeveloperApplication",
   applicationSubCategory: "Compiler",
   operatingSystem: "macOS, Linux, Windows (preview)",
   runtimePlatform: "macOS arm64, Linux x86-64, Windows x86-64 (preview)",
-  downloadUrl: "https://github.com/ecocee/Kode/releases/tag/v0.3.17",
+  downloadUrl: "https://github.com/ecocee/Kode/releases/tag/v0.3.18",
   codeRepository: "https://github.com/ecocee/Kode",
   softwareRequirements: "Rust 1.91+ and clang 15+ to build from source; one-line setup via setup.sh / setup.ps1 or Kode-Setup.exe",
   license: "https://www.apache.org/licenses/LICENSE-2.0",
@@ -149,7 +149,7 @@ const faqPageSchema = {
       name: "Which platforms are supported?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Prebuilt v0.3.17 releases are published for macOS arm64 (supported), Linux x86-64 and arm64 (supported, tar.gz and .deb), and Windows x86-64 / wasm32-wasi (preview, plus Kode-Setup.exe).",
+        text: "Prebuilt v0.3.18 releases are published for macOS arm64, Linux (x86-64, aarch64, .deb, musl static), and Windows x86-64 (Kode-Setup.exe & tar.gz); wasm32-wasi is preview.",
       },
     },
     {

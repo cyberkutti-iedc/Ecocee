@@ -26,7 +26,7 @@ export function HolidayReleaseSection({
                 id="holiday-kode-heading"
                 className="text-[clamp(1.75rem,3.2vw,2.5rem)] font-medium leading-[1.12] tracking-[-0.03em]"
               >
-                Winter 2026 release: Kode v0.3.17
+                Winter 2026 release: Kode v0.3.18
               </h2>
               <p className="mt-3 max-w-md text-base leading-relaxed text-[#5B4378] dark:text-[#BBA6D4]">
                 What shipped ahead of the holidays across the compiler, browser playground, and installer.
@@ -95,13 +95,13 @@ export function HolidayReleaseSection({
               Winter 2026 engineering highlights.
             </h2>
             <p className="mt-4 max-w-md text-base leading-relaxed text-[#52525B]">
-              Closing the year with production AI systems, private infrastructure deployments, and Kode v0.3.17.
+              Closing the year with production AI systems, private infrastructure deployments, and Kode v0.3.18.
             </p>
           </div>
 
           <div className="grid divide-y divide-black/10 border border-black/10 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-7">
             <div className="p-7">
-              <h3 className="text-sm font-semibold text-black">Kode Language v0.3.17</h3>
+              <h3 className="text-sm font-semibold text-black">Kode Language v0.3.18</h3>
               <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
                 Single-binary native compiler with reference-counted memory and JSON diagnostics for agents.
               </p>

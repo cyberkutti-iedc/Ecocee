@@ -35,7 +35,7 @@ const JSON_TEMPLATE = `{
     "githubUsername": "username",
     "githubUrl": "https://github.com/username"
   },
-  "kodeVersion": "0.3.17",
+  "kodeVersion": "0.3.18",
   "tags": ["cli", "native"],
   "approved": false,
   "submittedAt": "2026-12-09"

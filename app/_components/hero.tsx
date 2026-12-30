@@ -49,14 +49,14 @@ const PLATFORM_INFO: Record<
   mac: {
     label: "macOS",
     downloadLabel: "Download for macOS",
-    downloadHref: `${REL}/kode-v0.3.17-macos-arm64.tar.gz`,
+    downloadHref: `${REL}/kode-v0.3.18-macos-arm64.tar.gz`,
     prompt: "$",
     cmd: "curl -fsSL https://kode.ecocee.in/setup.sh | sh",
   },
   linux: {
     label: "Linux",
     downloadLabel: "Download for Linux",
-    downloadHref: `${REL}/kode-v0.3.17-linux-x86_64.tar.gz`,
+    downloadHref: `${REL}/kode-v0.3.18-linux-x86_64.tar.gz`,
     prompt: "$",
     cmd: "curl -fsSL https://kode.ecocee.in/setup.sh | sh",
   },
@@ -279,7 +279,7 @@ function ComboStage() {
             </g>
 
             <text x="58" y="-14" fill="#F5A623" fontSize="10" fontFamily="monospace" fontWeight="600">
-              v0.3.17
+              v0.3.18
             </text>
           </g>
         </svg>
@@ -473,13 +473,13 @@ export function Hero() {
             <span className="text-[#5B4378] dark:text-[#BBA6D4]">
               No runtime to install, no garbage collector, and a small language that fits on one page. Currently in beta ({" "}
               <a
-                href={`${GH}/releases/tag/v0.3.17`}
+                href={`${GH}/releases/tag/v0.3.18`}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackGithubClick("kode")}
                 className="underline decoration-[#7B2FBE]/50 underline-offset-4 transition-colors hover:text-[#1E0A33] dark:decoration-[#C58BF2]/50 dark:hover:text-white"
               >
-                v0.3.17 on GitHub
+                v0.3.18 on GitHub
               </a>
               ).
             </span>
@@ -555,7 +555,7 @@ export function Hero() {
             </div>
 
             <p className="mt-2 max-w-[40rem] text-xs leading-relaxed text-[#5B4378] dark:text-[#BBA6D4]">
-              Free and open source (Apache-2.0). The installer needs nothing pre-installed and installs clang if it is missing. Rust 1.91+ is only needed to build from source. Windows support is a preview.
+              Free and open source (Apache-2.0). The installer needs nothing pre-installed and installs clang if it is missing. Rust 1.91+ is only needed to build from source. Windows x86-64, macOS arm64, and Linux are supported.
             </p>
           </div>
         </div>

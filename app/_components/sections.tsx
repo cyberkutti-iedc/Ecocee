@@ -20,8 +20,8 @@ import {
 
 /**
  * Kode landing page sections below hero.tsx.
- * Updated for Kode v0.3.17 (beta, ABI 0006, Apache-2.0) with beginner tour,
- * benchmarks, v0.3.17 downloads, beta limitations, and links to /kode/guide.
+ * Updated for Kode v0.3.18 (beta, ABI 0006, Apache-2.0) with beginner tour,
+ * benchmarks, v0.3.18 downloads, incremental caching, std/prop, and links to /kode/guide.
  */
 
 const sans = Figtree({ subsets: ["latin"], display: "swap" });
@@ -29,7 +29,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap" });
 
 const GH = "https://github.com/ecocee/Kode";
 const DOC = `${GH}/blob/main/docs`;
-const VERSION = "0.3.17";
+const VERSION = "0.3.18";
 
 const wrap = "mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-10";
 const h2 = "text-[clamp(1.9rem,3.6vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.03em]";
@@ -126,6 +126,50 @@ export function Why() {
           </SpotlightCell>
         ))}
       </div>
+
+      {/* What's New in v0.3.18 */}
+      <div className="mt-8 border border-[#1E0A33]/10 bg-white dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E0A33]/10 px-6 py-4 dark:border-[#F4ECFC]/10">
+          <h3 className="text-sm font-semibold tracking-tight">
+            What&apos;s new in v{VERSION}
+          </h3>
+          <a
+            href={`${GH}/releases/tag/v${VERSION}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackGithubClick("kode")}
+            className={`${mono.className} text-xs ${link}`}
+          >
+            CHANGELOG &amp; Release Notes ↗
+          </a>
+        </div>
+        <div className="grid divide-y divide-[#1E0A33]/10 dark:divide-[#F4ECFC]/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="p-6">
+            <h4 className="text-sm font-semibold">Sub-ms Incremental Checking &amp; Caching (ADR 0073)</h4>
+            <p className={`mt-1.5 text-sm leading-relaxed ${muted}`}>
+              Selective semantic checking, per-function LLVM object caching, and test result caching (<code className="font-mono text-xs">--no-cache</code> / <code className="font-mono text-xs">KODE_INCREMENTAL_CACHE=off</code>). Stat-verified <code className="font-mono text-xs">KODEICF 2</code> clean-check fast-path: <strong className="font-medium text-[#1E0A33] dark:text-white">4.04 s cold → 0.08–0.10 ms warm</strong> on 4,000,011 lines.
+            </p>
+          </div>
+          <div className="p-6">
+            <h4 className="text-sm font-semibold">Seeded Property Testing &amp; Shrinking (<code className="font-mono text-xs">std/prop</code>, ADR 0075)</h4>
+            <p className={`mt-1.5 text-sm leading-relaxed ${muted}`}>
+              <code className="font-mono text-xs">Tape</code>, <code className="font-mono text-xs">check(trials, prop)</code>, <code className="font-mono text-xs">decode_token</code>, automatic choice-tape shrinking, and <code className="font-mono text-xs">kt1_...</code> replay tokens (<code className="font-mono text-xs">kode test --seed &lt;N&gt;</code>, <code className="font-mono text-xs">--replay &lt;token&gt;</code>).
+            </p>
+          </div>
+          <div className="border-t border-[#1E0A33]/10 p-6 dark:border-[#F4ECFC]/10">
+            <h4 className="text-sm font-semibold">Developer Workflow &amp; Diagnostics (ADR 0075)</h4>
+            <p className={`mt-1.5 text-sm leading-relaxed ${muted}`}>
+              <code className="font-mono text-xs">kode cache status|prune</code>, <code className="font-mono text-xs">kode show &lt;name&gt; --callers</code>, <code className="font-mono text-xs">kode lint --dead</code>, <code className="font-mono text-xs">--self-profile</code>, <code className="font-mono text-xs">kode test --failed|--last|--slowest|--deterministic-tasks</code>, call-graph <code className="font-mono text-xs">--list</code>, and <code className="font-mono text-xs">debug_assert</code>.
+            </p>
+          </div>
+          <div className="border-t border-[#1E0A33]/10 p-6 dark:border-[#F4ECFC]/10">
+            <h4 className="text-sm font-semibold">Optional Scalars in Closures &amp; Maps (ADR 0072 / 0074)</h4>
+            <p className={`mt-1.5 text-sm leading-relaxed ${muted}`}>
+              <code className="font-mono text-xs">int?</code>, <code className="font-mono text-xs">float?</code>, and <code className="font-mono text-xs">bool?</code> now work natively in closure captures and map values (<code className="font-mono text-xs">{"{string: int?}"}</code>, <code className="font-mono text-xs">{"{string: float?}"}</code>, <code className="font-mono text-xs">{"{string: bool?}"}</code>).
+            </p>
+          </div>
+        </div>
+      </div>
     </Sec>
   );
 }
@@ -183,11 +227,11 @@ export function Code() {
 type BenchSortKey = "default" | "kodeMs" | "cMs" | "goMs" | "rssMb";
 
 const INITIAL_BENCHMARKS = [
-  { name: "fib(38)", kode: "125 ms", kodeMs: 125, c: "109 ms", cMs: 109, go: "178 ms", goMs: 178, node: "440 ms", py: "3,933 ms", rss: "1.78 MB", rssMb: 1.78 },
-  { name: "loop_mod", kode: "17 ms", kodeMs: 17, c: "20 ms", cMs: 20, go: "44 ms", goMs: 44, node: "81 ms", py: "3,889 ms", rss: "1.73 MB", rssMb: 1.73 },
-  { name: "mandel", kode: "20 ms", kodeMs: 20, c: "16 ms", cMs: 16, go: "19 ms", goMs: 19, node: "45 ms", py: "1,113 ms", rss: "1.77 MB", rssMb: 1.77 },
-  { name: "collatz", kode: "322 ms", kodeMs: 322, c: "227 ms", cMs: 227, go: "330 ms", goMs: 330, node: "2,662 ms", py: "14,722 ms", rss: "1.77 MB", rssMb: 1.77 },
-  { name: "sieve", kode: "33 ms", kodeMs: 33, c: "18 ms", cMs: 18, go: "34 ms", goMs: 34, node: "230 ms", py: "2,196 ms", rss: "11.3 MB", rssMb: 11.3 },
+  { name: "fib(38)", kode: "66 ms", kodeMs: 66, c: "57 ms", cMs: 57, go: "98 ms", goMs: 98, node: "266 ms", py: "2,653 ms", rss: "1.84 MB", rssMb: 1.84 },
+  { name: "loop_mod", kode: "12 ms", kodeMs: 12, c: "11 ms", cMs: 11, go: "29 ms", goMs: 29, node: "50 ms", py: "2,750 ms", rss: "1.69 MB", rssMb: 1.69 },
+  { name: "mandel", kode: "12 ms", kodeMs: 12, c: "11 ms", cMs: 11, go: "13 ms", goMs: 13, node: "31 ms", py: "689 ms", rss: "1.69 MB", rssMb: 1.69 },
+  { name: "collatz", kode: "222 ms", kodeMs: 222, c: "149 ms", cMs: 149, go: "227 ms", goMs: 227, node: "1,769 ms", py: "13,420 ms", rss: "1.69 MB", rssMb: 1.69 },
+  { name: "sieve", kode: "19 ms", kodeMs: 19, c: "11 ms", cMs: 11, go: "21 ms", goMs: 21, node: "150 ms", py: "1,629 ms", rss: "11.4 MB", rssMb: 11.4 },
 ];
 
 export function Speed() {
@@ -222,10 +266,10 @@ export function Speed() {
   };
 
   const highlights = [
-    { val: 0.83, decimals: 2, suffix: "×", label: "vs C (-O2) on loop_mod (17 ms vs 20 ms)" },
+    { val: 1.05, decimals: 2, suffix: "×", label: "vs C (-O2) on loop_mod (11.7 ms vs 11.1 ms)" },
+    { val: 0.08, decimals: 2, suffix: " ms", label: "Warm KODEICF 2 clean-check on 4M lines (4.04 s cold)" },
+    { val: 1.69, decimals: 2, suffix: " MB", label: "Peak RSS on loop_mod (vs Python 14.2 MB, Node 47.4 MB)" },
     { val: 286, decimals: 0, suffix: " KB", label: "Windows hello --release binary (ld.lld, ADR 0068)" },
-    { val: 1.73, decimals: 2, suffix: " MB", label: "Peak RSS on loop_mod (vs Python 14.1 MB, Node 47.3 MB)" },
-    { val: 75, decimals: 0, suffix: "×", label: "StringBuilder faster than + text concat (2.6 ms vs 194.6 ms)" },
   ];
 
   return (
@@ -441,7 +485,7 @@ export function Inside() {
     },
     {
       title: "ADRs & Status",
-      desc: "69 architecture decisions, platform support, and measured compiler limits.",
+      desc: "75 architecture decisions, 84 run-pass / 138 compile-fail tests, and platform status.",
       href: `${DOC}/STATUS.md`,
       internal: false,
     },
@@ -521,20 +565,20 @@ export function Inside() {
 export function Agents() {
   const lines = [
     "npx skills add ecocee/kode-language-skill",
-    "kode check service.kode --format=json",
-    "kode lsp",
-    "kode test && kode fmt --check . && kode doctor",
-    "KODE_LEAK_CHECK=1 kode run service.kode",
+    "kode check service.kode --format=json --self-profile",
+    "kode show handle_req --callers && kode lint --dead",
+    "kode test --seed 42 --deterministic-tasks",
+    "kode cache status && kode cache prune --dry-run",
   ];
   return (
     <Sec id="agents" label="ag-t">
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
         <div>
           <h2 id="ag-t" className={h2}>
-            Clear errors for humans and AI agents.
+            Clear errors and fast incremental tooling.
           </h2>
           <p className={lead}>
-            Install the official Kode Agent Skill for Claude Code, Codex, Cursor, Gemini CLI, and OpenCode, or wire up <code className="font-mono text-sm">kode check --format=json</code>, <code className="font-mono text-sm">kode lsp</code>, <code className="font-mono text-sm">kode test</code>, <code className="font-mono text-sm">kode fmt</code>, <code className="font-mono text-sm">kode doctor</code>, and <code className="font-mono text-sm">KODE_LEAK_CHECK=1</code>.
+            Install the official Kode Agent Skill for Claude Code, Codex, Cursor, Gemini CLI, and OpenCode, or use <code className="font-mono text-sm">kode check --format=json</code>, <code className="font-mono text-sm">kode show --callers</code>, <code className="font-mono text-sm">kode lint --dead</code>, <code className="font-mono text-sm">--self-profile</code>, <code className="font-mono text-sm">kode cache status|prune</code>, and seeded <code className="font-mono text-sm">std/prop</code> tests.
           </p>
           <div className="mt-5 max-w-md">
             <Copy text="npx skills add ecocee/kode-language-skill" />
@@ -589,7 +633,7 @@ export function Agents() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. Install, Setup & Release v0.3.17 Downloads                       */
+/* 6. Install, Setup & Release v0.3.18 Downloads                       */
 /* ------------------------------------------------------------------ */
 
 type Platform = "mac" | "linux" | "windows";
@@ -619,21 +663,21 @@ const PLATFORMS: Record<
   },
   linux: {
     label: "Linux",
-    note: "Linux x86-64 and arm64 (glibc) supported (.tar.gz and .deb). Compiler-only installer: install.sh.",
+    note: "Linux x86-64 and aarch64 supported (.tar.gz, .deb, and musl static targets). Update anytime with kode self-update --apply.",
     installCmd: "curl -fsSL https://kode.ecocee.in/setup.sh | sh",
-    prereqTitle: "Check your setup",
-    prereqCmd: "kode doctor",
-    prereqDesc: "Requires clang 15+ or gcc on PATH. Run kode doctor to verify your compiler and linker.",
+    prereqTitle: "Update or verify setup",
+    prereqCmd: "kode self-update --apply && kode doctor",
+    prereqDesc: "Requires clang 15+ or gcc on PATH. Use kode self-update --apply for in-place upgrades and kode doctor to verify.",
     uninstallCmd: "curl -fsSL https://kode.ecocee.in/install.sh | sh -s -- --uninstall",
     uninstallNote: "Removes the compiler and PATH entry (or run sudo apt remove kode if installed via .deb).",
   },
   windows: {
-    label: "Windows (Preview)",
-    note: "Preview (Windows x86-64 & wasm32-wasi). Hello --release shrinks to 286 KB with ld.lld.",
+    label: "Windows",
+    note: "Supported on Windows x86-64 (Kode-Setup.exe & .tar.gz). Installs compiler + LLVM + MinGW-w64; wasm32-wasi is preview.",
     installCmd: "irm https://kode.ecocee.in/setup.ps1 | iex",
-    prereqTitle: "Or use Kode-Setup.exe",
-    prereqCmd: "kode doctor",
-    prereqDesc: "Kode-Setup.exe installs Kode, offers LLVM clang & MinGW-w64 gcc via winget, sets KODE_CLANG/KODE_CC, and runs kode doctor.",
+    prereqTitle: "Or use Kode-Setup.exe / self-update",
+    prereqCmd: "kode self-update --apply && kode doctor",
+    prereqDesc: "Kode-Setup.exe installs Kode, LLVM clang & MinGW-w64 gcc via winget, sets KODE_CLANG/KODE_CC, and runs kode doctor.",
     uninstallCmd: "& ([scriptblock]::Create((irm https://kode.ecocee.in/install.ps1))) -Uninstall",
     uninstallNote: "Removes the Kode binary and user PATH entry (or uninstall Kode via Windows Settings if installed with Kode-Setup.exe).",
   },
@@ -656,7 +700,7 @@ const RELEASE_ASSETS = [
     href: `${GH}/releases/download/v${VERSION}/kode-v${VERSION}-linux-x86_64.deb`,
   },
   {
-    platform: "Windows (x86-64 preview archive)",
+    platform: "Windows (x86-64 archive)",
     file: `kode-v${VERSION}-windows-x86_64.tar.gz`,
     href: `${GH}/releases/download/v${VERSION}/kode-v${VERSION}-windows-x86_64.tar.gz`,
   },
@@ -983,7 +1027,7 @@ export function Roadmap() {
     {
       tag: "Beta (Current)",
       version: `v${VERSION}`,
-      body: "Custom comparator list.sort(cmp) (ADR 0070), growable scoped bump arenas & loop-item borrowing (ADR 0069), smaller Windows binaries via ld.lld (286 KB hello, 887 KB web API, ADR 0068), selfhost/ compiler progress, opt-in cycle collector (KODE_CYCLE_COLLECT=1), const fn, and extern fn C FFI.",
+      body: "Sub-ms incremental checking & KODEICF 2 caching (4.04 s cold -> 0.08–0.10 ms warm on 4M lines, ADR 0073), std/prop seeded property testing with automatic shrinking & kt1_... replay tokens (ADR 0075), kode cache status|prune, kode show --callers, kode lint --dead, --self-profile, --deterministic-tasks, debug_assert, and optional scalars in closure captures (ADR 0072) & map values (ADR 0074).",
       current: true,
     },
     {
@@ -1025,7 +1069,7 @@ export function Roadmap() {
       </div>
 
       <p className={lead}>
-        Kode is beta software developed in the open by Ecocee. Language and tooling work today on macOS and Linux; Windows builds and the self-hosted front end are partial.
+        Kode is beta software developed in the open by Ecocee. Language and tooling work today on macOS, Linux, and Windows; <code className="font-mono text-sm">wasm32-wasi</code> is preview and the self-hosted front end is partial.
       </p>
 
       <div className="mt-10 grid divide-y divide-[#1E0A33]/10 border border-[#1E0A33]/10 dark:divide-[#F4ECFC]/10 dark:border-[#F4ECFC]/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
@@ -1056,6 +1100,50 @@ export function Roadmap() {
           </div>
         ))}
       </div>
+
+      {/* What's New in v0.3.18 */}
+      <div className="mt-8 border border-[#1E0A33]/10 bg-white dark:border-[#F4ECFC]/10 dark:bg-[#1B0B2E]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E0A33]/10 px-6 py-4 dark:border-[#F4ECFC]/10">
+          <h3 className="text-sm font-semibold tracking-tight">
+            What&apos;s new in v{VERSION}
+          </h3>
+          <a
+            href={`${GH}/releases/tag/v${VERSION}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackGithubClick("kode")}
+            className={`${mono.className} text-xs ${link}`}
+          >
+            CHANGELOG &amp; Release Notes ↗
+          </a>
+        </div>
+        <div className="grid divide-y divide-[#1E0A33]/10 dark:divide-[#F4ECFC]/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="p-6">
+            <h4 className="text-sm font-semibold">Sub-ms Incremental Checking &amp; Caching (ADR 0073)</h4>
+            <p className={`mt-1.5 text-sm leading-relaxed ${muted}`}>
+              Selective semantic checking, per-function LLVM object caching, and test result caching (<code className="font-mono text-xs">--no-cache</code> / <code className="font-mono text-xs">KODE_INCREMENTAL_CACHE=off</code>). Stat-verified <code className="font-mono text-xs">KODEICF 2</code> clean-check fast-path: <strong className="font-medium text-[#1E0A33] dark:text-white">4.04 s cold → 0.08–0.10 ms warm</strong> on 4,000,011 lines.
+            </p>
+          </div>
+          <div className="p-6">
+            <h4 className="text-sm font-semibold">Seeded Property Testing &amp; Shrinking (<code className="font-mono text-xs">std/prop</code>, ADR 0075)</h4>
+            <p className={`mt-1.5 text-sm leading-relaxed ${muted}`}>
+              <code className="font-mono text-xs">Tape</code>, <code className="font-mono text-xs">check(trials, prop)</code>, <code className="font-mono text-xs">decode_token</code>, automatic choice-tape shrinking, and <code className="font-mono text-xs">kt1_...</code> replay tokens (<code className="font-mono text-xs">kode test --seed &lt;N&gt;</code>, <code className="font-mono text-xs">--replay &lt;token&gt;</code>).
+            </p>
+          </div>
+          <div className="border-t border-[#1E0A33]/10 p-6 dark:border-[#F4ECFC]/10">
+            <h4 className="text-sm font-semibold">Developer Workflow &amp; Diagnostics (ADR 0075)</h4>
+            <p className={`mt-1.5 text-sm leading-relaxed ${muted}`}>
+              <code className="font-mono text-xs">kode cache status|prune</code>, <code className="font-mono text-xs">kode show &lt;name&gt; --callers</code>, <code className="font-mono text-xs">kode lint --dead</code>, <code className="font-mono text-xs">--self-profile</code>, <code className="font-mono text-xs">kode test --failed|--last|--slowest|--deterministic-tasks</code>, call-graph <code className="font-mono text-xs">--list</code>, and <code className="font-mono text-xs">debug_assert</code>.
+            </p>
+          </div>
+          <div className="border-t border-[#1E0A33]/10 p-6 dark:border-[#F4ECFC]/10">
+            <h4 className="text-sm font-semibold">Optional Scalars in Closures &amp; Maps (ADR 0072 / 0074)</h4>
+            <p className={`mt-1.5 text-sm leading-relaxed ${muted}`}>
+              <code className="font-mono text-xs">int?</code>, <code className="font-mono text-xs">float?</code>, and <code className="font-mono text-xs">bool?</code> now work natively in closure captures and map values (<code className="font-mono text-xs">{"{string: int?}"}</code>, <code className="font-mono text-xs">{"{string: float?}"}</code>, <code className="font-mono text-xs">{"{string: bool?}"}</code>).
+            </p>
+          </div>
+        </div>
+      </div>
     </Sec>
   );
 }
@@ -1081,7 +1169,7 @@ export function KodeFAQ() {
     },
     {
       q: "Is Kode production-ready or still in beta?",
-      a: "Kode is in beta (v0.3.17, Runtime ABI 0006, Apache-2.0). macOS arm64 and Linux (x86-64, arm64) are supported; Windows x86-64 and wasm32-wasi are preview targets, and selfhost/ is in progress.",
+      a: "Kode is in beta (v0.3.18, Runtime ABI 0006, Apache-2.0). macOS arm64, Linux (x86-64, aarch64, .deb, musl static), and Windows x86-64 are supported; wasm32-wasi is preview, and selfhost/ is in progress.",
     },
     {
       q: "What are the current limitations?",
